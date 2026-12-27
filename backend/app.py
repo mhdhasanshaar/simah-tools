@@ -4,7 +4,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 import yt_dlp
 from fastapi import FastAPI, HTTPException, Query
@@ -14,11 +14,24 @@ from starlette.background import BackgroundTask
 
 app = FastAPI(title="Simah Downloader API")
 
-_COOKIE_FILE = None
-if os.environ.get("YT_COOKIES"):
-    _fd, _COOKIE_FILE = tempfile.mkstemp(suffix=".txt")
-    with os.fdopen(_fd, "w", encoding="utf-8") as _f:
-        _f.write(os.environ["YT_COOKIES"])
+
+def _write_cookie_env(env_name):
+    raw = os.environ.get(env_name)
+    if not raw or not raw.strip():
+        return None
+    fd, path = tempfile.mkstemp(prefix=f"{env_name.lower()}_", suffix=".txt")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(raw)
+    return path
+
+
+_COOKIE_FILES = {
+    "youtube": _write_cookie_env("YT_COOKIES"),
+    "instagram": _write_cookie_env("IG_COOKIES") or _write_cookie_env("YT_COOKIES"),
+    "facebook": _write_cookie_env("FB_COOKIES") or _write_cookie_env("YT_COOKIES"),
+    "tiktok": _write_cookie_env("TT_COOKIES") or _write_cookie_env("YT_COOKIES"),
+    "default": _write_cookie_env("YT_COOKIES"),
+}
 
 _POT_READY = False
 
@@ -55,6 +68,45 @@ app.add_middleware(
     expose_headers=["Content-Disposition"],
 )
 
+_BROWSER_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36"
+)
+
+
+def _detect_platform(url):
+    host = (urlparse(url or "").hostname or "").lower()
+    if any(d in host for d in ("youtube.com", "youtu.be")):
+        return "youtube"
+    if "instagram.com" in host or "instagr.am" in host:
+        return "instagram"
+    if any(d in host for d in ("facebook.com", "fb.watch", "fb.com")):
+        return "facebook"
+    if "tiktok.com" in host:
+        return "tiktok"
+    if any(d in host for d in ("x.com", "twitter.com")):
+        return "twitter"
+    if "soundcloud.com" in host:
+        return "soundcloud"
+    return "default"
+
+
+def _resolve_redirect(url):
+    """Expand short share links such as facebook.com/share/r/... or fb.watch/..."""
+    try:
+        import urllib.request
+        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": _BROWSER_UA})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return resp.geturl() or url
+    except Exception:
+        try:
+            import urllib.request
+            req = urllib.request.Request(url, method="GET", headers={"User-Agent": _BROWSER_UA})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.geturl() or url
+        except Exception:
+            return url
+
 
 def yt_id(url):
     m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})", url or "")
@@ -67,22 +119,25 @@ def srt_ts(s):
     return f"{s // 3600:02d}:{(s % 3600) // 60:02d}:{s % 60:02d},{ms:03d}"
 
 
-def _build_opts(base_opts, player_clients=None):
+def _build_opts(base_opts, platform="default", player_clients=None):
     opts = dict(base_opts)
-    if _COOKIE_FILE:
-        opts["cookiefile"] = _COOKIE_FILE
+    opts.setdefault("http_headers", {"User-Agent": _BROWSER_UA})
+    cookie_file = _COOKIE_FILES.get(platform) or _COOKIE_FILES.get("default")
+    if cookie_file:
+        opts["cookiefile"] = cookie_file
+
     ext_args = {}
-    if player_clients:
-        ext_args["youtube"] = {"player_client": player_clients}
-    if _POT_READY:
-        ext_args["youtubepot-bgutilhttp"] = {"base_url": "http://127.0.0.1:4416"}
+    if platform == "youtube":
+        if player_clients:
+            ext_args["youtube"] = {"player_client": player_clients}
+        if _POT_READY:
+            ext_args["youtubepot-bgutilhttp"] = {"base_url": "http://127.0.0.1:4416"}
     if ext_args:
         opts["extractor_args"] = ext_args
     return opts
 
 
 def _is_real_video_format(fmt):
-    """Ignore storyboard images / mhtml sheets that yt-dlp sometimes lists."""
     vcodec = (fmt.get("vcodec") or "").lower()
     ext = (fmt.get("ext") or "").lower()
     protocol = (fmt.get("protocol") or "").lower()
@@ -101,9 +156,8 @@ def _is_real_audio_format(fmt):
     return acodec not in ("", "none")
 
 
-# Try multiple YouTube player clients in order when the first one returns only storyboards
-_CLIENT_STRATEGIES = [
-    None,                    # yt-dlp default (usually best after updates)
+_YT_CLIENT_STRATEGIES = [
+    None,
     ["tv_embedded", "web"],
     ["android_vr", "android"],
     ["ios", "mweb"],
@@ -111,18 +165,28 @@ _CLIENT_STRATEGIES = [
 
 
 def _extract_with_fallback(url, base_opts, download=False):
+    platform = _detect_platform(url)
+    if platform == "facebook" and any(x in url for x in ("/share/", "fb.watch")):
+        url = _resolve_redirect(url)
+
+    strategies = _YT_CLIENT_STRATEGIES if platform == "youtube" else [None]
     last_err = None
-    for clients in _CLIENT_STRATEGIES:
+
+    for clients in strategies:
         try:
-            opts = _build_opts(base_opts, player_clients=clients)
+            opts = _build_opts(base_opts, platform=platform, player_clients=clients)
             with yt_dlp.YoutubeDL(opts) as ydl:
+                # NOTE: Never use process=False here — Facebook Reels & some extractors
+                # only populate real formats when process=True (the default).
                 info = ydl.extract_info(url, download=download)
                 if info and info.get("entries"):
                     info = next((e for e in info["entries"] if e), info)
                 if download:
                     return info
                 formats = info.get("formats") or []
-                if any(_is_real_video_format(f) or _is_real_audio_format(f) for f in formats):
+                if formats and any(_is_real_video_format(f) or _is_real_audio_format(f) for f in formats):
+                    return info
+                if info.get("url"):
                     return info
                 last_err = RuntimeError("No playable video/audio formats returned (storyboard only)")
         except Exception as e:
@@ -134,8 +198,9 @@ def _extract_with_fallback(url, base_opts, download=False):
 def root():
     return {
         "service": "Simah Downloader API",
+        "yt_dlp_version": getattr(yt_dlp.version, "__version__", "unknown"),
         "pot_ready": _POT_READY,
-        "cookies_loaded": bool(_COOKIE_FILE),
+        "cookies": {k: bool(v) for k, v in _COOKIE_FILES.items() if k != "default"},
         "endpoints": ["/api/analyze", "/api/download", "/api/transcript"],
     }
 

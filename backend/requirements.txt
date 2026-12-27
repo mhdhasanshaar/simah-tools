@@ -1,6 +1,6 @@
 fastapi
 uvicorn
-yt-dlp>=2025.01.01
+yt-dlp>=2026.12.12
 youtube-transcript-api
 gradio
 spaces

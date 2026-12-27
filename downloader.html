@@ -239,15 +239,14 @@
           </div>
         </div>
 
-        <!-- Supported Platforms Row -->
+        <!-- Supported Platforms Row with Live Engine Status -->
         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 font-latin">YouTube</span>
-          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 font-latin">Instagram</span>
-          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 font-latin">Facebook</span>
-          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 font-latin">TikTok</span>
-          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 font-latin">X</span>
-          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 font-latin">SoundCloud</span>
-          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">روابط صوت وصور مباشرة</span>
+          <span title="محرك مباشر بدون علامة مائية (TikWM)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">TikTok</span> مباشر</span>
+          <span title="محرك مباشر (FxTwitter API)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">X / Twitter</span> مباشر</span>
+          <span title="يعمل عبر خادم سِمة" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">SoundCloud</span></span>
+          <span title="تحميل ومعالجة محلية داخل المتصفح" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>روابط وصور مباشرة</span>
+          <span title="الترانسكربت والصورة المصغّرة يعملان فوراً؛ الفيديو يعتمد على تحديث خادمك" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-[11px] font-bold text-amber-800 dark:text-amber-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span class="font-latin">YouTube</span></span>
+          <span title="يعتمد على تحديث yt-dlp وإضافة كوكيز في Hugging Face Space" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-[11px] font-bold text-amber-800 dark:text-amber-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span class="font-latin">Instagram / Facebook</span></span>
           <label class="px-3 py-1 rounded-full bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[11px] font-extrabold text-[#4E1D4E] dark:text-purple-300 cursor-pointer hover:bg-[#4E1D4E]/20 transition">
             <span>+ رفع صورة للتحويل</span>
             <input id="quick-image-upload" type="file" accept="image/*" class="hidden" />
@@ -455,6 +454,19 @@
         </div>
       </div>
 
+      <!-- CASE D: MULTI-PHOTO GALLERY WORKSPACE (TikTok Slideshows / X Photos) -->
+      <div id="panel-gallery" class="hidden bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-100 dark:border-zinc-800">
+          <div>
+            <span id="gal-extractor" class="font-latin inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300 mb-1">Photos</span>
+            <h3 id="gal-title" class="text-base sm:text-lg font-black text-zinc-900 dark:text-white"></h3>
+            <p id="gal-uploader" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400"></p>
+          </div>
+          <span id="gal-count" class="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-xs font-bold text-zinc-600 dark:text-zinc-300"></span>
+        </div>
+        <div id="gal-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
     </section>
 
     <!-- ========================================================= -->
@@ -588,6 +600,8 @@
         currentUrl: '',
         currentData: null,
         isDirectAudio: false,
+        directAudioUrl: '',
+        directAudioName: 'simah-audio.mp3',
         imgQuality: 0.92,
         abortController: null,
       };
@@ -966,8 +980,9 @@
       // ---------------------------------------------------------
       function showOnlyPanel(panelId) {
         document.getElementById('result-workspace').classList.remove('hidden');
-        ['panel-video', 'panel-audio', 'panel-image'].forEach((id) => {
-          document.getElementById(id).classList.toggle('hidden', id !== panelId);
+        ['panel-video', 'panel-audio', 'panel-image', 'panel-gallery'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', id !== panelId);
         });
       }
 
@@ -990,52 +1005,104 @@
         document.getElementById('vid-title').textContent = data.title || 'فيديو جاهز للتحميل';
         document.getElementById('vid-uploader').textContent = data.uploader || '';
 
-        // Populate MP4 Quality Cards & warn if backend only returned storyboard heights (<240p)
-        const rawQualities = Array.isArray(data.qualities) ? data.qualities.filter((n) => Number(n) > 0) : [];
-        const onlyStoryboard = rawQualities.length > 0 && Math.max(...rawQualities) < 240;
-        const warnEl = document.getElementById('mp4-warning');
-        if (onlyStoryboard) {
-          warnEl.classList.remove('hidden');
-          warnEl.innerHTML = `تنبيه: الخادم أعاد دقات معاينة فقط (<span class="font-latin">${rawQualities.join('p, ')}p</span>) ولم يستخرج مسارات الفيديو/الصوت الفعلية من هذا الرابط — غالباً يوتيوب يقيّد الخادم الحالي (يحتاج تحديث <code class="font-latin bg-amber-200/60 dark:bg-amber-900/60 px-1 rounded">app.py</code> أو إضافة <code class="font-latin bg-amber-200/60 dark:bg-amber-900/60 px-1 rounded">YT_COOKIES</code> في Hugging Face Space). يمكنك مع ذلك تحميل <strong>الترانسكربت (TXT / SRT / MD)</strong> و<strong>الصورة المصغّرة</strong> مباشرة.`;
-        } else {
-          warnEl.classList.add('hidden');
-          warnEl.textContent = '';
-        }
+        state.directAudioUrl = data.directAudioUrl || '';
+        state.directAudioName = data.directAudioName || 'simah-audio.mp3';
 
-        const qualities = rawQualities.length ? (onlyStoryboard ? [1080, 720, 480] : rawQualities) : [1080, 720, 480];
+        const warnEl = document.getElementById('mp4-warning');
         const mp4Grid = document.getElementById('mp4-grid');
-        mp4Grid.innerHTML = qualities
-          .map((q) => {
-            const meta = getQualityMeta(q);
-            return `
+
+        if (Array.isArray(data.qualityItems) && data.qualityItems.length) {
+          // Direct CDN items (TikTok / X / Twitter)
+          if (data.warningNote) {
+            warnEl.classList.remove('hidden');
+            warnEl.innerHTML = data.warningNote;
+          } else {
+            warnEl.classList.add('hidden');
+            warnEl.textContent = '';
+          }
+
+          mp4Grid.innerHTML = data.qualityItems
+            .map((item, idx) => `
               <div class="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 flex flex-col justify-between gap-3.5">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <p class="font-latin text-base font-black text-zinc-900 dark:text-white">${meta.tag} <span class="text-[#4E1D4E] dark:text-purple-400 text-xs">${meta.label}</span></p>
-                    <p class="text-[11px] font-semibold text-zinc-500 mt-0.5">فيديو وصوت مدمجان</p>
+                    <p class="font-latin text-base font-black text-zinc-900 dark:text-white">${item.tag} <span class="text-[#4E1D4E] dark:text-purple-400 text-xs">${item.label || ''}</span></p>
+                    <p class="text-[11px] font-semibold text-zinc-500 mt-0.5">${item.subtitle || 'تحميل مباشر وسريع'}</p>
                   </div>
-                  <span class="font-latin px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300">MP4</span>
+                  <span class="font-latin px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${item.badge || 'MP4'}</span>
                 </div>
-                <button type="button" data-q="${q}" class="btn-dl-mp4 w-full py-2.5 rounded-xl bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold transition active:scale-95">
-                  تحميل MP4
+                <button type="button" data-qidx="${idx}" class="btn-dl-mp4 w-full py-2.5 rounded-xl bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold transition active:scale-95">
+                  ${item.btnLabel || 'تحميل مباشر MP4'}
                 </button>
               </div>
-            `;
-          })
-          .join('');
+            `)
+            .join('');
 
-        mp4Grid.querySelectorAll('.btn-dl-mp4').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const q = btn.dataset.q;
-            const dlUrl = `${state.apiBase}/api/download?url=${encodeURIComponent(state.currentUrl)}&mode=video&quality=${q}`;
-            executeDownload(dlUrl, {
-              btn,
-              fallbackName: `simah-video-${q}p.mp4`,
-              loadingLabel: 'جاري تجهيز MP4...',
-              toastMsg: 'جاري تجهيز وتحميل الفيديو من الخادم...',
+          mp4Grid.querySelectorAll('.btn-dl-mp4').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const item = data.qualityItems[Number(btn.dataset.qidx)];
+              if (!item || !item.directUrl) return;
+              executeDownload(item.directUrl, {
+                btn,
+                fallbackName: item.filename || 'simah-video.mp4',
+                loadingLabel: 'جاري التحميل...',
+                toastMsg: 'بدأ تحميل الفيديو مباشرة...',
+                allowExternalFallback: true,
+              });
             });
           });
-        });
+        } else {
+          // Backend yt-dlp items (YouTube / Instagram / Facebook / other)
+          const rawQualities = Array.isArray(data.qualities) ? data.qualities.filter((n) => Number(n) > 0) : [];
+          const onlyStoryboard = Boolean(data.warningNote) || (rawQualities.length > 0 && Math.max(...rawQualities) < 240);
+          if (onlyStoryboard) {
+            warnEl.classList.remove('hidden');
+            warnEl.innerHTML = data.warningNote || `تنبيه: الخادم أعاد دقات معاينة فقط (<span class="font-latin">${rawQualities.join('p, ')}p</span>) ولم يستخرج مسارات الفيديو/الصوت الفعلية من هذا الرابط — غالباً يوتيوب يقيّد الخادم الحالي (يحتاج تحديث <code class="font-latin bg-amber-200/60 dark:bg-amber-900/60 px-1 rounded">app.py</code> أو إضافة <code class="font-latin bg-amber-200/60 dark:bg-amber-900/60 px-1 rounded">YT_COOKIES</code> في Hugging Face Space). يمكنك مع ذلك تحميل <strong>الترانسكربت (TXT / SRT / MD)</strong> و<strong>الصورة المصغّرة</strong> مباشرة.`;
+          } else {
+            warnEl.classList.add('hidden');
+            warnEl.textContent = '';
+          }
+
+          const qualities = rawQualities.length ? (Math.max(...rawQualities) < 240 ? [1080, 720, 480] : rawQualities) : [1080, 720, 480];
+          mp4Grid.innerHTML = qualities
+            .map((q) => {
+              const meta = getQualityMeta(q);
+              return `
+                <div class="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 flex flex-col justify-between gap-3.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <p class="font-latin text-base font-black text-zinc-900 dark:text-white">${meta.tag} <span class="text-[#4E1D4E] dark:text-purple-400 text-xs">${meta.label}</span></p>
+                      <p class="text-[11px] font-semibold text-zinc-500 mt-0.5">فيديو وصوت مدمجان</p>
+                    </div>
+                    <span class="font-latin px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300">MP4</span>
+                  </div>
+                  <button type="button" data-q="${q}" class="btn-dl-mp4 w-full py-2.5 rounded-xl bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold transition active:scale-95">
+                    تحميل MP4
+                  </button>
+                </div>
+              `;
+            })
+            .join('');
+
+          mp4Grid.querySelectorAll('.btn-dl-mp4').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const q = btn.dataset.q;
+              const dlUrl = `${state.apiBase}/api/download?url=${encodeURIComponent(state.currentUrl)}&mode=video&quality=${q}`;
+              executeDownload(dlUrl, {
+                btn,
+                fallbackName: `simah-video-${q}p.mp4`,
+                loadingLabel: 'جاري تجهيز MP4...',
+                toastMsg: 'جاري تجهيز وتحميل الفيديو من الخادم...',
+              });
+            });
+          });
+        }
+
+        // Toggle MP3 tab notice for X/Twitter (no separate MP3 endpoint unless backend runs)
+        const mp3Btn = document.getElementById('btn-vid-download-mp3');
+        if (mp3Btn) {
+          mp3Btn.textContent = data.directAudioUrl ? 'تحميل الصوت MP3 مباشرة' : 'استخراج وتحميل MP3 الآن';
+        }
 
         mountTranscriptWidget('vid-transcript-mount', Boolean(data.has_transcript));
       }
@@ -1085,7 +1152,250 @@
       }
 
       // ---------------------------------------------------------
-      // ANALYZE URL (CLIENT-SIDE IMAGE/AUDIO DETECT + BACKEND API)
+      // GALLERY RENDERER (TikTok Slideshows / X Photos)
+      // ---------------------------------------------------------
+      function renderGalleryWorkspace(data) {
+        showOnlyPanel('panel-gallery');
+        document.getElementById('gal-extractor').textContent = data.extractor || 'Photos';
+        document.getElementById('gal-title').textContent = data.title || 'صور جاهزة للتحميل';
+        document.getElementById('gal-uploader').textContent = data.uploader || '';
+        const imgs = Array.isArray(data.images) ? data.images : [];
+        document.getElementById('gal-count').textContent = `${imgs.length} صور`;
+
+        const grid = document.getElementById('gal-grid');
+        grid.innerHTML = imgs
+          .map(
+            (src, idx) => `
+          <div class="rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 overflow-hidden flex flex-col">
+            <div class="aspect-square bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center overflow-hidden">
+              <img src="${src}" alt="صورة ${idx + 1}" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-3 flex items-center gap-2">
+              <button type="button" data-gidx="${idx}" data-gfmt="image/jpeg" class="btn-gal-dl flex-1 py-2 rounded-xl bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold transition">تحميل JPG</button>
+              <button type="button" data-gidx="${idx}" data-gfmt="image/png" class="btn-gal-dl px-3 py-2 rounded-xl bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 text-xs font-bold transition">PNG</button>
+            </div>
+          </div>`
+          )
+          .join('');
+
+        grid.querySelectorAll('.btn-gal-dl').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const src = imgs[Number(btn.dataset.gidx)];
+            convertAndDownloadImage(src, btn.dataset.gfmt, `simah-photo-${Number(btn.dataset.gidx) + 1}`, 0.94);
+          });
+        });
+      }
+
+      // ---------------------------------------------------------
+      // PLATFORM HELPERS & DIRECT ADAPTERS
+      // ---------------------------------------------------------
+      function detectPlatform(url) {
+        try {
+          const host = new URL(url).hostname.toLowerCase();
+          if (host.includes('tiktok.com')) return 'tiktok';
+          if (host.includes('x.com') || host.includes('twitter.com') || host.includes('fxtwitter.com') || host.includes('vxtwitter.com')) return 'twitter';
+          if (host.includes('youtube.com') || host.includes('youtu.be')) return 'youtube';
+          if (host.includes('instagram.com') || host.includes('instagr.am')) return 'instagram';
+          if (host.includes('facebook.com') || host.includes('fb.watch') || host.includes('fb.com')) return 'facebook';
+          if (host.includes('soundcloud.com')) return 'soundcloud';
+        } catch {}
+        return 'other';
+      }
+
+      function extractYouTubeId(url) {
+        const m = String(url || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+        return m ? m[1] : null;
+      }
+
+      function formatBytes(bytes) {
+        const b = Number(bytes) || 0;
+        if (!b) return '';
+        if (b >= 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(1)} MB`;
+        return `${Math.max(1, Math.round(b / 1024))} KB`;
+      }
+
+      // Direct TikTok Adapter (TikWM public CORS API — NO watermark HD/SD MP4 + MP3 + slideshows)
+      async function analyzeTikTokDirect(url) {
+        const res = await fetch(`https://www.tikwm.com/api/?hd=1&url=${encodeURIComponent(url)}`);
+        if (!res.ok) throw new Error(`TikWM HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json || json.code !== 0 || !json.data) {
+          throw new Error((json && json.msg) || 'لم يعثر محرك TikTok على الفيديو');
+        }
+        const d = json.data;
+        const safeId = String(d.id || 'tiktok').replace(/[^0-9a-zA-Z_-]/g, '');
+        const author = d.author ? (d.author.nickname || d.author.unique_id || '') : '';
+        const cover = d.origin_cover || d.cover || '';
+
+        if (Array.isArray(d.images) && d.images.length) {
+          return {
+            type: 'gallery',
+            title: d.title || 'منشور صور تيك توك',
+            uploader: author,
+            thumbnail: cover || d.images[0],
+            extractor: 'TikTok Photos',
+            images: d.images,
+          };
+        }
+
+        const qualityItems = [];
+        if (d.hdplay) {
+          qualityItems.push({
+            tag: 'HD',
+            label: 'بدون علامة مائية',
+            subtitle: d.hd_size ? `حجم تقريبي: ${formatBytes(d.hd_size)}` : 'أعلى جودة متاحة',
+            badge: 'MP4 HD',
+            btnLabel: 'تحميل HD مباشر',
+            directUrl: d.hdplay,
+            filename: `simah-tiktok-hd-${safeId}.mp4`,
+          });
+        }
+        if (d.play) {
+          qualityItems.push({
+            tag: 'SD',
+            label: 'بدون علامة مائية',
+            subtitle: d.size ? `حجم تقريبي: ${formatBytes(d.size)}` : 'جودة سريعة للتحميل',
+            badge: 'MP4',
+            btnLabel: 'تحميل MP4 مباشر',
+            directUrl: d.play,
+            filename: `simah-tiktok-${safeId}.mp4`,
+          });
+        }
+        if (d.wmplay && qualityItems.length < 3) {
+          qualityItems.push({
+            tag: 'WM',
+            label: 'مع علامة مائية',
+            subtitle: d.wm_size ? `حجم تقريبي: ${formatBytes(d.wm_size)}` : 'نسخة بديلة',
+            badge: 'MP4',
+            btnLabel: 'تحميل نسخة بديلة',
+            directUrl: d.wmplay,
+            filename: `simah-tiktok-wm-${safeId}.mp4`,
+          });
+        }
+        if (!qualityItems.length) throw new Error('لم يتم العثور على رابط فيديو داخل TikWM');
+
+        return {
+          type: 'video',
+          title: d.title || 'فيديو تيك توك',
+          uploader: author,
+          duration: d.duration || 0,
+          thumbnail: cover,
+          extractor: 'TikTok',
+          qualityItems,
+          directAudioUrl: d.music || '',
+          directAudioName: `simah-tiktok-audio-${safeId}.mp3`,
+          has_transcript: false,
+        };
+      }
+
+      // Direct X / Twitter Adapter (FxTwitter open-source CORS API)
+      async function analyzeXTwitterDirect(url) {
+        const m = String(url).match(/(?:x|twitter|fxtwitter|vxtwitter)\.com\/(?:([^/]+)\/)?status\/(\d+)/i);
+        if (!m) throw new Error('صيغة رابط X/Twitter غير مدعومة');
+        const user = m[1] || 'i';
+        const statusId = m[2];
+        const res = await fetch(`https://api.fxtwitter.com/${encodeURIComponent(user)}/status/${encodeURIComponent(statusId)}`);
+        if (!res.ok) throw new Error(`FxTwitter HTTP ${res.status}`);
+        const json = await res.json();
+        const tweet = json && json.tweet;
+        if (!tweet) throw new Error('لم يتم العثور على التغريدة');
+
+        const title = (tweet.text || 'منشور X').slice(0, 120);
+        const uploader = tweet.author ? `${tweet.author.name || ''} (@${tweet.author.screen_name || ''})` : '';
+        const media = tweet.media || {};
+        const videos = Array.isArray(media.videos) ? media.videos : [];
+        const photos = Array.isArray(media.photos) ? media.photos : [];
+
+        if (videos.length) {
+          const v = videos[0];
+          const variants = Array.isArray(v.variants) ? v.variants : Array.isArray(v.formats) ? v.formats : [];
+          const mp4s = variants
+            .filter((x) => x && x.url && (String(x.content_type || x.container || '').includes('mp4') || String(x.url).includes('.mp4')))
+            .sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
+
+          const qualityItems = [];
+          const seen = new Set();
+          mp4s.forEach((x, idx) => {
+            if (seen.has(x.url)) return;
+            seen.add(x.url);
+            const kbps = x.bitrate ? Math.round(Number(x.bitrate) / 1000) : 0;
+            qualityItems.push({
+              tag: idx === 0 ? 'أعلى جودة' : `جودة ${idx + 1}`,
+              label: kbps ? `${kbps} kbps` : (v.width && v.height ? `${v.width}×${v.height}` : ''),
+              subtitle: v.type === 'gif' ? 'صورة متحركة بصيغة MP4' : 'فيديو مباشر من X',
+              badge: v.type === 'gif' ? 'GIF/MP4' : 'MP4',
+              btnLabel: 'تحميل MP4 مباشر',
+              directUrl: x.url,
+              filename: `simah-x-${statusId}-${idx + 1}.mp4`,
+            });
+          });
+          if (!qualityItems.length && v.url) {
+            qualityItems.push({
+              tag: 'MP4',
+              label: v.width && v.height ? `${v.width}×${v.height}` : 'أصلية',
+              subtitle: 'فيديو مباشر من X',
+              badge: 'MP4',
+              btnLabel: 'تحميل MP4 مباشر',
+              directUrl: v.url,
+              filename: `simah-x-${statusId}.mp4`,
+            });
+          }
+          return {
+            type: 'video',
+            title,
+            uploader,
+            duration: v.duration || 0,
+            thumbnail: v.thumbnail_url || '',
+            extractor: 'X / Twitter',
+            qualityItems,
+            has_transcript: false,
+          };
+        }
+
+        if (photos.length) {
+          return {
+            type: 'gallery',
+            title,
+            uploader,
+            thumbnail: photos[0].url,
+            extractor: 'X Photos',
+            images: photos.map((p) => p.url).filter(Boolean),
+          };
+        }
+
+        throw new Error('لا يحتوي هذا المنشور على فيديو أو صور قابلة للتحميل.');
+      }
+
+      // YouTube oEmbed fallback for instant title + thumbnail even if backend is restricted
+      async function fetchYouTubeOEmbed(url) {
+        try {
+          const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`);
+          if (!res.ok) return null;
+          return await res.json();
+        } catch {
+          return null;
+        }
+      }
+
+      function platformSpecificErrorHint(platform, url, rawMsg) {
+        const msg = String(rawMsg || '');
+        if (platform === 'facebook') {
+          const shareHint = /\/share\/|fb\.watch/i.test(url)
+            ? ' ملاحظة: رابط المشاركة المختصر (share/r أو fb.watch) يفشل أحياناً — افتحه في المتصفح وانسخ الرابط الكامل بصيغة facebook.com/reel/...'
+            : '';
+          return `خادم Hugging Face لم يتمكن من قراءة ريل فيسبوك (${msg}). السبب: في app.py القديم يوجد خطأ process=False كما أن نسخة yt-dlp قديمة على الخادم. الحل: حدّث الخادم بملفي backend/app.py و backend/requirements.txt (يتضمن yt-dlp>=2026.12.12)، وإذا طلب فيسبوك تسجيل دخول أضف Secret باسم FB_COOKIES.${shareHint}`;
+        }
+        if (platform === 'instagram') {
+          return `إنستغرام رفض الطلب المجهول من خادم السحابة (${msg}). الحل: حدّث الخادم بملفي backend/app.py و backend/requirements.txt في Hugging Face Space، وأضف Secret باسم IG_COOKIES (كوكيز حساب إنستغرام بصيغة cookies.txt).`;
+        }
+        if (platform === 'youtube') {
+          return `خادم التحميل لم يتمكن من استخراج الفيديو من يوتيوب (${msg}). تم تحميل الترانسكربت والصورة المصغّرة إن توفرا؛ ولإصلاح الفيديو حدّث backend/app.py في Hugging Face Space وأضف YT_COOKIES عند الحاجة.`;
+        }
+        return msg || 'حدث خطأ غير متوقع.';
+      }
+
+      // ---------------------------------------------------------
+      // ANALYZE URL (SMART PER-PLATFORM ROUTER)
       // ---------------------------------------------------------
       function showError(title, detail) {
         document.getElementById('error-title').textContent = title;
@@ -1140,12 +1450,86 @@
           return;
         }
 
-        // 3. Call Backend FastAPI /api/analyze
+        // 3. Smart Per-Platform Routing
+        const platform = detectPlatform(url);
         if (state.abortController) state.abortController.abort();
         state.abortController = new AbortController();
         setLoading(true);
 
         try {
+          // 3A. TikTok -> Direct TikWM API (HD/SD no-watermark + MP3 + Photos), fallback to backend
+          if (platform === 'tiktok') {
+            try {
+              const ttData = await analyzeTikTokDirect(url);
+              state.currentData = ttData;
+              if (ttData.type === 'gallery') renderGalleryWorkspace(ttData);
+              else renderVideoWorkspace(ttData);
+              saveRecentLink({ url, title: ttData.title, platform: ttData.extractor, thumbnail: ttData.thumbnail });
+              showToast('تم تحليل رابط تيك توك مباشرة (بدون علامة مائية)');
+              return;
+            } catch (ttErr) {
+              console.warn('TikWM failed, falling back to backend:', ttErr);
+            }
+          }
+
+          // 3B. X / Twitter -> Direct FxTwitter API (MP4 + GIF + Photos), fallback to backend
+          if (platform === 'twitter') {
+            try {
+              const xData = await analyzeXTwitterDirect(url);
+              state.currentData = xData;
+              if (xData.type === 'gallery') renderGalleryWorkspace(xData);
+              else renderVideoWorkspace(xData);
+              saveRecentLink({ url, title: xData.title, platform: xData.extractor, thumbnail: xData.thumbnail });
+              showToast('تم تحليل منشور X مباشرة بنجاح');
+              return;
+            } catch (xErr) {
+              if (String(xErr.message || '').includes('لا يحتوي هذا المنشور')) throw xErr;
+              console.warn('FxTwitter failed, falling back to backend:', xErr);
+            }
+          }
+
+          // 3C. YouTube -> Backend /api/analyze + guaranteed oEmbed fallback (Transcript & Thumbnail always work!)
+          if (platform === 'youtube') {
+            const vidId = extractYouTubeId(url);
+            const [beResult, oembed] = await Promise.all([
+              (async () => {
+                try {
+                  const res = await fetch(`${state.apiBase}/api/analyze?url=${encodeURIComponent(url)}`, {
+                    signal: state.abortController.signal,
+                  });
+                  if (!res.ok) return null;
+                  return await res.json();
+                } catch {
+                  return null;
+                }
+              })(),
+              fetchYouTubeOEmbed(url),
+            ]);
+
+            if (beResult || oembed || vidId) {
+              const data = beResult || {
+                title: (oembed && oembed.title) || 'فيديو يوتيوب',
+                uploader: (oembed && oembed.author_name) || '',
+                duration: 0,
+                thumbnail: vidId ? `https://i.ytimg.com/vi/${vidId}/maxresdefault.jpg` : ((oembed && oembed.thumbnail_url) || ''),
+                extractor: 'YouTube',
+                type: 'video',
+                qualities: [],
+                has_transcript: Boolean(vidId),
+                warningNote: 'تنبيه: تعذر استخراج مسارات الفيديو من الخادم حالياً — يمكنك الآن تحميل <strong>الترانسكربت (TXT / SRT / MD)</strong> و<strong>الصورة المصغّرة</strong> مباشرة. لتشغيل تحميل فيديو وصوت يوتيوب حدّث <code class="font-latin bg-amber-200/60 dark:bg-amber-900/60 px-1 rounded">app.py</code> في Hugging Face Space وأضف <code class="font-latin bg-amber-200/60 dark:bg-amber-900/60 px-1 rounded">YT_COOKIES</code>.',
+              };
+              if (!data.title && oembed && oembed.title) data.title = oembed.title;
+              if (!data.uploader && oembed && oembed.author_name) data.uploader = oembed.author_name;
+              if (!data.thumbnail && vidId) data.thumbnail = `https://i.ytimg.com/vi/${vidId}/maxresdefault.jpg`;
+              state.currentData = data;
+              renderVideoWorkspace(data);
+              saveRecentLink({ url, title: data.title || 'YouTube', platform: 'YouTube', thumbnail: data.thumbnail || '' });
+              showToast(beResult ? 'تم تحليل رابط يوتيوب بنجاح' : 'تم جلب بيانات يوتيوب والترانسكربت والصورة المصغّرة');
+              return;
+            }
+          }
+
+          // 3D. Backend FastAPI /api/analyze (SoundCloud, Facebook, Instagram, fallback)
           const timeoutId = setTimeout(() => state.abortController.abort(), 35000);
           const res = await fetch(`${state.apiBase}/api/analyze?url=${encodeURIComponent(url)}`, {
             signal: state.abortController.signal,
@@ -1163,6 +1547,11 @@
 
           const data = await res.json();
           state.currentData = data;
+
+          // Guard against old HF Space process=False bug classifying Facebook Reels as audio with empty qualities
+          if (platform === 'facebook' && data.type === 'audio' && (!data.qualities || !data.qualities.length)) {
+            throw new Error('الخادم أعاد هذا الريل كـ audio فارغ بسبب خطأ process=False في app.py القديم');
+          }
 
           if (data.type === 'audio') {
             renderAudioWorkspace(data, false);
@@ -1183,7 +1572,7 @@
           } else {
             showError(
               'تعذر تحليل هذا الرابط',
-              `${err.message || 'حدث خطأ غير متوقع.'} — تأكد أن الرابط عام (غير خاص) وأن الخادم يعمل بنظام Docker FastAPI.`
+              platformSpecificErrorHint(platform, url, err.message)
             );
           }
         } finally {
@@ -1295,16 +1684,26 @@
           });
         });
 
-        // Video MP3 direct download
+        // Video MP3 direct download (uses direct CDN audio URL when available)
         const vidMp3Btn = document.getElementById('btn-vid-download-mp3');
         vidMp3Btn.addEventListener('click', () => {
-          const dlUrl = `${state.apiBase}/api/download?url=${encodeURIComponent(state.currentUrl)}&mode=audio`;
-          executeDownload(dlUrl, {
-            btn: vidMp3Btn,
-            fallbackName: 'simah-audio.mp3',
-            loadingLabel: 'جاري تجهيز MP3...',
-            toastMsg: 'جاري استخراج وتحميل الصوت (MP3)...',
-          });
+          if (state.directAudioUrl) {
+            executeDownload(state.directAudioUrl, {
+              btn: vidMp3Btn,
+              fallbackName: state.directAudioName || 'simah-audio.mp3',
+              loadingLabel: 'جاري التحميل...',
+              toastMsg: 'بدأ تحميل الصوت MP3 مباشرة...',
+              allowExternalFallback: true,
+            });
+          } else {
+            const dlUrl = `${state.apiBase}/api/download?url=${encodeURIComponent(state.currentUrl)}&mode=audio`;
+            executeDownload(dlUrl, {
+              btn: vidMp3Btn,
+              fallbackName: 'simah-audio.mp3',
+              loadingLabel: 'جاري تجهيز MP3...',
+              toastMsg: 'جاري استخراج وتحميل الصوت (MP3)...',
+            });
+          }
         });
 
         // Audio-only MP3 direct download
