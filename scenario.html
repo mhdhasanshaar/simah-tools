@@ -257,12 +257,12 @@
     <!-- ==================================================================== -->
     <section class="bg-white dark:bg-[#18181b] rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 shadow-sm">
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-2">
-        <div class="lg:col-span-2 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] focus-within:border-[#4E1D4E]" title="العميل">
+        <div class="lg:col-span-3 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] focus-within:border-[#4E1D4E]" title="العميل">
           <i data-lucide="building-2" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc] shrink-0"></i>
           <input id="metaClient" type="text" dir="auto" placeholder="العميل" class="w-full bg-transparent text-xs font-bold outline-none placeholder:font-normal placeholder:text-[#71717a]" />
         </div>
 
-        <div class="lg:col-span-3 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] focus-within:border-[#4E1D4E]" title="عنوان الفيديو">
+        <div class="lg:col-span-4 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] focus-within:border-[#4E1D4E]" title="عنوان الفيديو">
           <i data-lucide="film" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc] shrink-0"></i>
           <input id="metaTitle" type="text" dir="auto" placeholder="عنوان المشروع / الفيديو" class="w-full bg-transparent text-xs font-bold outline-none placeholder:font-normal placeholder:text-[#71717a]" />
         </div>
@@ -277,11 +277,6 @@
           <select id="metaVideoType" class="w-full bg-transparent text-xs font-bold outline-none cursor-pointer dark:text-[#f4f4f5]"></select>
         </div>
 
-        <div class="lg:col-span-2 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] focus-within:border-[#4E1D4E]" title="المنصة">
-          <i data-lucide="smartphone" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc] shrink-0"></i>
-          <select id="metaPlatform" class="w-full bg-transparent text-xs font-bold outline-none cursor-pointer dark:text-[#f4f4f5]"></select>
-        </div>
-
         <div class="col-span-2 sm:col-span-1 lg:col-span-1 flex">
           <button id="btnToggleMeta" type="button"
             class="w-full flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border bg-[#f4f4f5] dark:bg-[#27272a] border-[#e4e4e7] dark:border-[#27272a] hover:border-[#4E1D4E] text-xs font-bold transition"
@@ -292,9 +287,14 @@
         </div>
       </div>
 
-      <!-- Aspect Ratio Visual Picker + Quick Meta Strip -->
-      <div class="mt-2 pt-2 border-t border-[#e4e4e7]/70 dark:border-[#27272a]/70 flex flex-wrap items-center justify-between gap-2">
-        <div id="aspectRatioChips" class="flex flex-wrap items-center gap-1.5"></div>
+      <!-- Platform Picker (Integrated Orientation) + Quick Meta Strip -->
+      <div class="mt-2.5 pt-2.5 border-t border-[#e4e4e7]/70 dark:border-[#27272a]/70 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold text-[#71717a] dark:text-[#a1a1aa]">المنصة:</span>
+          <div id="platformChips" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="اختيار المنصة"></div>
+          <input id="metaPlatformCustom" type="text" dir="auto" placeholder="مثال: Instagram 4:5 أو 1:1"
+            class="hidden w-44 px-2.5 py-1 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#3f3f46] focus:border-[#4E1D4E] text-xs font-bold outline-none placeholder:font-normal placeholder:text-[#71717a]" />
+        </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a]" title="المدة المستهدفة (ث)">
@@ -557,35 +557,38 @@
       ];
 
       const PLATFORMS = [
-        { id: 'Reels / TikTok', label: 'Reels / TikTok', defaultRatio: '9:16' },
-        { id: 'YouTube Shorts', label: 'YouTube Shorts', defaultRatio: '9:16' },
-        { id: 'Snapchat', label: 'Snapchat', defaultRatio: '9:16' },
-        { id: 'Instagram Feed', label: 'Instagram Feed', defaultRatio: '4:5' },
-        { id: 'YouTube', label: 'YouTube', defaultRatio: '16:9' },
-        { id: 'LinkedIn / X', label: 'LinkedIn / X', defaultRatio: '16:9' },
-        { id: 'إعلان مربع', label: 'إعلان مربع', defaultRatio: '1:1' },
-        { id: 'شاشة عرض / سينمائي', label: 'شاشة عرض / سينمائي', defaultRatio: '21:9' }
+        { id: 'Reel 9:16', label: 'Reel 9:16', title: 'فيديو طولي (Reels / TikTok / Shorts)', ratio: '9:16', icon: 'vertical' },
+        { id: 'YouTube 16:9', label: 'YouTube 16:9', title: 'فيديو عرضي (YouTube / أفقي)', ratio: '16:9', icon: 'horizontal' },
+        { id: 'custom', label: 'مخصص', title: 'منصة أو مقاس مخصص', ratio: '', icon: 'custom' }
       ];
 
-      const ASPECT_RATIOS = [
-        { id: '9:16', label: '9:16 عمودي', x: 5, y: 1.5, w: 10, h: 17 },
-        { id: '4:5', label: '4:5 بورتريه', x: 3.5, y: 2, w: 13, h: 16 },
-        { id: '1:1', label: '1:1 مربع', x: 3, y: 3, w: 14, h: 14 },
-        { id: '16:9', label: '16:9 أفقي', x: 1.5, y: 5, w: 17, h: 10 },
-        { id: '21:9', label: '21:9 سينمائي', x: 1, y: 6, w: 18, h: 8 }
-      ];
+      const normalizePlatformMode = (val) => {
+        if (!val || val === 'Reel 9:16' || val === 'Reels / TikTok' || val === 'YouTube Shorts' || val === 'Snapchat') return 'Reel 9:16';
+        if (val === 'YouTube 16:9' || val === 'YouTube') return 'YouTube 16:9';
+        return 'custom';
+      };
+
+      const getPlatformIconSvg = (icon) => {
+        if (icon === 'vertical') {
+          return '<svg viewBox="0 0 20 20" fill="none" class="w-4 h-4 shrink-0" aria-hidden="true"><rect x="6" y="1.75" width="8" height="16.5" rx="2" stroke="currentColor" stroke-width="1.9"/><line x1="8.75" y1="15.25" x2="11.25" y2="15.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+        }
+        if (icon === 'horizontal') {
+          return '<svg viewBox="0 0 20 20" fill="none" class="w-4 h-4 shrink-0" aria-hidden="true"><rect x="1.75" y="5" width="16.5" height="10" rx="2" stroke="currentColor" stroke-width="1.9"/><polygon points="8.6,7.9 12.6,10 8.6,12.1" fill="currentColor"/></svg>';
+        }
+        return '<svg viewBox="0 0 20 20" fill="none" class="w-4 h-4 shrink-0" aria-hidden="true"><path d="M4 6h12M4 10h8M4 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="12.5" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg>';
+      };
 
       const EXECUTION_TYPES = ['تصوير', 'تصميم', 'موشن', 'AI', 'تصوير + AI', 'موشن + AI', 'مواد جاهزة', 'CGI'];
       const REF_ASPECTS = ['الألوان', 'الإضاءة', 'الحركة', 'التكوين', 'أسلوب المونتاج', 'التيبوغرافيا'];
 
       const ALL_COLUMNS = [
-        // Core visible by default
-        { id: 'voiceover', label: 'التعليق الصوتي', core: true, icon: 'mic', defaultWidth: 230, placeholder: 'التعليق الصوتي أو الحوار...' },
-        { id: 'onScreenText', label: 'النص على الشاشة', core: true, icon: 'type', defaultWidth: 185, placeholder: 'النص الظاهر على الشاشة...' },
-        { id: 'visualDescription', label: 'الوصف البصري للمشهد', core: true, icon: 'eye', defaultWidth: 270, placeholder: 'مثال: يظهر المنتج في منتصف الكادر مع إضاءة جانبية...' },
-        { id: 'motion', label: 'الحركة والتنفيذ', core: true, icon: 'move', defaultWidth: 240, placeholder: 'مثال: تقترب الكاميرا تدريجياً وتظهر الأيقونات بالتتابع...' },
-        { id: 'notes', label: 'الملاحظات', core: true, icon: 'sticky-note', defaultWidth: 190, placeholder: 'ملاحظات لفريق التنفيذ...' },
-        // Optional (hidden by default — sceneRef is FIRST)
+        // Core visible by default (Visual Description -> Voiceover -> On-Screen Text -> Notes)
+        { id: 'visualDescription', label: 'الوصف البصري للمشهد', core: true, icon: 'eye', defaultWidth: 285, placeholder: 'مثال: يظهر المنتج في منتصف الكادر مع إضاءة جانبية...' },
+        { id: 'voiceover', label: 'التعليق الصوتي', core: true, icon: 'mic', defaultWidth: 245, placeholder: 'التعليق الصوتي أو الحوار...' },
+        { id: 'onScreenText', label: 'النص على الشاشة', core: true, icon: 'type', defaultWidth: 195, placeholder: 'النص الظاهر على الشاشة...' },
+        { id: 'notes', label: 'الملاحظات', core: true, icon: 'sticky-note', defaultWidth: 195, placeholder: 'ملاحظات لفريق التنفيذ...' },
+        // Optional (hidden by default)
+        { id: 'motion', label: 'الحركة والتنفيذ', core: false, icon: 'move', defaultWidth: 235, placeholder: 'مثال: تقترب الكاميرا تدريجياً وتظهر الأيقونات بالتتابع...' },
         { id: 'sceneRef', label: 'المرجع البصري', core: false, icon: 'link', defaultWidth: 195, placeholder: 'رابط مرجعي أو إرفاق صورة...' },
         { id: 'duration', label: 'المدة (ث)', core: false, icon: 'clock', type: 'number', defaultWidth: 92, placeholder: '5' },
         { id: 'executionType', label: 'نوع التنفيذ', core: false, icon: 'clapperboard', type: 'select', options: EXECUTION_TYPES, defaultWidth: 135, placeholder: 'اختر' },
@@ -653,7 +656,7 @@
         isExample: false,
         meta: {
           client: '', title: '', writer: '', videoType: 'تصوير',
-          platform: 'Reels / TikTok', aspectRatio: '9:16', targetDuration: '',
+          platform: 'Reel 9:16', aspectRatio: '9:16', targetDuration: '',
           goal: '', audience: '', concept: '', visualStyle: '', voiceTone: '',
           version: 'v1.0', date: new Date().toISOString().split('T')[0]
         },
@@ -671,7 +674,7 @@
           title: 'إعلان إطلاق الإصدار الجديد — ريلز تعريفي',
           writer: 'سارة المنصور',
           videoType: 'تصوير + AI',
-          platform: 'Reels / TikTok',
+          platform: 'Reel 9:16',
           aspectRatio: '9:16',
           targetDuration: 30,
           goal: 'رفع الوعي بالإصدار الجديد وتحفيز الطلب المسبق عبر المتجر الإلكتروني',
@@ -1040,7 +1043,6 @@
         document.getElementById('metaTitle').value = m.title || '';
         document.getElementById('metaWriter').value = m.writer || '';
         document.getElementById('metaVideoType').value = m.videoType || 'تصوير';
-        document.getElementById('metaPlatform').value = m.platform || 'Reels / TikTok';
         document.getElementById('metaTargetDuration').value = m.targetDuration ?? '';
         document.getElementById('metaVersion').value = m.version || 'v1.0';
         document.getElementById('metaDate').value = m.date || '';
@@ -1050,21 +1052,30 @@
         document.getElementById('metaConcept').value = m.concept || '';
         document.getElementById('metaVisualStyle').value = m.visualStyle || '';
 
-        // Aspect Ratio Chips
-        const chipsWrap = document.getElementById('aspectRatioChips');
-        chipsWrap.innerHTML = ASPECT_RATIOS.map(r => {
-          const active = m.aspectRatio === r.id;
+        // Integrated Platform Chips (Reel 9:16 | YouTube 16:9 | مخصص)
+        const activeMode = normalizePlatformMode(m.platform);
+        const customInput = document.getElementById('metaPlatformCustom');
+        const chipsWrap = document.getElementById('platformChips');
+
+        if (activeMode === 'custom') {
+          customInput.classList.remove('hidden');
+          const curVal = m.platform && m.platform !== 'مخصص' ? m.platform : '';
+          if (document.activeElement !== customInput) customInput.value = curVal;
+        } else {
+          customInput.classList.add('hidden');
+        }
+
+        chipsWrap.innerHTML = PLATFORMS.map(p => {
+          const active = activeMode === p.id;
           return `
-            <button type="button" data-ratio="${r.id}" title="${r.label}"
-              class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+            <button type="button" data-platform="${p.id}" title="${p.title}"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
                 active
                   ? 'bg-[#4E1D4E] text-white border-[#4E1D4E] shadow-sm'
-                  : 'bg-[#f4f4f5] dark:bg-[#27272a] text-[#18181b] dark:text-[#c084fc] border-[#e4e4e7] dark:border-[#27272a] hover:border-[#4E1D4E]'
+                  : 'bg-[#f4f4f5] dark:bg-[#27272a] text-[#18181b] dark:text-[#e4e4e7] border-[#e4e4e7] dark:border-[#3f3f46] hover:border-[#4E1D4E] dark:hover:border-[#c084fc]'
               }">
-              <svg viewBox="0 0 20 20" fill="none" class="w-3.5 h-3.5 shrink-0">
-                <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="2" stroke="currentColor" stroke-width="1.8" />
-              </svg>
-              <span dir="ltr">${r.id}</span>
+              ${getPlatformIconSvg(p.icon)}
+              <span ${p.id === 'custom' ? '' : 'dir="ltr"'}>${p.label}</span>
             </button>
           `;
         }).join('');
@@ -1072,8 +1083,20 @@
         chipsWrap.querySelectorAll('button').forEach(btn => {
           btn.onclick = () => {
             pushHistory();
-            state.activeProject.meta.aspectRatio = btn.dataset.ratio;
-            renderMeta();
+            const chosen = btn.dataset.platform;
+            if (chosen === 'custom') {
+              const prevCustom = (state.activeProject.meta.platformCustom || '').trim();
+              state.activeProject.meta.platform = prevCustom || 'مخصص';
+              state.activeProject.meta.aspectRatio = '';
+              renderMeta();
+              customInput.focus();
+            } else {
+              const found = PLATFORMS.find(x => x.id === chosen);
+              state.activeProject.meta.platform = chosen;
+              state.activeProject.meta.aspectRatio = found ? found.ratio : '';
+              renderMeta();
+            }
+            updateFooterStatus();
             scheduleAutoSave();
           };
         });
@@ -1766,7 +1789,6 @@
         const metaItems = [
           { l: 'العميل', v: meta.client }, { l: 'الكاتب', v: meta.writer },
           { l: 'نوع الفيديو', v: meta.videoType }, { l: 'المنصة', v: meta.platform },
-          { l: 'الأبعاد', v: meta.aspectRatio },
           ...(showDur ? [{ l: 'المدة المستهدفة / الفعلية', v: `${meta.targetDuration || 0}ث / ${totalDur}ث (${formatTime(totalDur)})` }] : meta.targetDuration ? [{ l: 'المدة المستهدفة', v: `${meta.targetDuration}ث` }] : []),
           { l: 'النسخة', v: meta.version }, { l: 'التاريخ', v: meta.date }
         ].filter(x => x.v);
@@ -1882,7 +1904,7 @@
           });
           const m = proj.meta;
           [['العميل', m.client], ['المشروع', m.title], ['الكاتب', m.writer], ['نوع الفيديو', m.videoType],
-           ['المنصة', m.platform], ['الأبعاد', m.aspectRatio], ['المدة المستهدفة', m.targetDuration],
+           ['المنصة', m.platform], ['المدة المستهدفة', m.targetDuration],
            ['الهدف', m.goal], ['الجمهور', m.audience], ['الفكرة', m.concept], ['الإخراج', m.visualStyle],
            ['نبرة الصوت', m.voiceTone], ['النسخة', m.version], ['التاريخ', m.date]
           ].forEach(([k, v]) => wsInfo.addRow({ k, v: v || '' }));
@@ -1937,7 +1959,7 @@
         if (meta.client) lines.push(`🏢 العميل: ${meta.client}`);
         if (meta.writer) lines.push(`✍️ الكاتب: ${meta.writer}`);
         if (meta.videoType) lines.push(`🎥 نوع الفيديو: ${meta.videoType}`);
-        if (meta.platform || meta.aspectRatio) lines.push(`📱 المنصة: ${meta.platform || '-'} | الأبعاد: ${meta.aspectRatio || '-'}`);
+        if (meta.platform) lines.push(`📱 المنصة: ${meta.platform}`);
         if (showDur) lines.push(`⏱️ المدة الإجمالية: ${total}ث (${formatTime(total)}) | النسخة: ${meta.version || 'v1.0'}`);
         if (meta.concept) lines.push(`\n💡 *الفكرة:* ${meta.concept}`);
         if (meta.visualStyle) lines.push(`🎨 *الإخراج:* ${meta.visualStyle}`);
@@ -2252,7 +2274,6 @@
       // ----------------------------------------------------------------------
       const initStaticDropdowns = () => {
         document.getElementById('metaVideoType').innerHTML = VIDEO_TYPES.map(v => `<option value="${v}" class="bg-white dark:bg-[#18181b]">${v}</option>`).join('');
-        document.getElementById('metaPlatform').innerHTML = PLATFORMS.map(p => `<option value="${p.id}" class="bg-white dark:bg-[#18181b]">${p.label}</option>`).join('');
       };
 
       const bindEvents = () => {
@@ -2330,9 +2351,13 @@
         bindMeta('metaTitle', 'title');
         bindMeta('metaWriter', 'writer');
         bindMeta('metaVideoType', 'videoType');
-        bindMeta('metaPlatform', 'platform', (val) => {
-          const found = PLATFORMS.find(p => p.id === val);
-          if (found) { state.activeProject.meta.aspectRatio = found.defaultRatio; renderMeta(); }
+        document.getElementById('metaPlatformCustom').addEventListener('input', (e) => {
+          const v = e.target.value;
+          state.activeProject.meta.platformCustom = v;
+          state.activeProject.meta.platform = v.trim() || 'مخصص';
+          state.activeProject.meta.aspectRatio = '';
+          updateFooterStatus();
+          scheduleAutoSave();
         });
         bindMeta('metaTargetDuration', 'targetDuration');
         bindMeta('metaVersion', 'version');
