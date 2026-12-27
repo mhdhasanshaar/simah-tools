@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منسق السيناريو — أدوات سِمة</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="assets/simah-shared.css" />
+  <script src="assets/simah-shared.js"></script>
+
+  <!-- Cairo Arabic Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            cairo: ['Cairo', 'sans-serif'],
+            latin: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            plum: {
+              50: '#FAF5FA',
+              100: '#F3E8F3',
+              200: '#E5CCE5',
+              500: '#863286',
+              600: '#6D286D',
+              700: '#5D225D',
+              800: '#4E1D4E',
+              900: '#3B153B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #a1a1aa; border-radius: 99px; }
+    .dark ::-webkit-scrollbar-thumb { background: #3f3f46; }
+
+    /* Excel-like cell selection & uniform full-cell highlight */
+    .cell-td {
+      height: 1px;
+      padding: 0;
+      vertical-align: top;
+      position: relative;
+    }
+    .cell-td.is-selected {
+      background-color: rgba(78, 29, 78, 0.10) !important;
+    }
+    .dark .cell-td.is-selected {
+      background-color: rgba(192, 132, 252, 0.22) !important;
+    }
+    .cell-td.is-anchor {
+      box-shadow: inset 0 0 0 2px #4E1D4E !important;
+    }
+    .dark .cell-td.is-anchor {
+      box-shadow: inset 0 0 0 2px #c084fc !important;
+    }
+    .cell-input {
+      width: 100%;
+      flex: 1 1 auto;
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      resize: none;
+      overflow: hidden;
+      unicode-bidi: plaintext;
+    }
+    .cell-td:hover .cell-expand-btn {
+      opacity: 1;
+    }
+    .row-tr:hover .row-insert-btn {
+      opacity: 1;
+    }
+    .row-tr.drag-over {
+      border-top: 2px solid #d8a234;
+    }
+  </style>
+</head>
+
+<body data-page-service="scenario" class="min-h-screen flex flex-col bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors duration-300 antialiased selection:bg-plum-800/20">
+
+  <!-- ====================================================================== -->
+  <!-- 1. TOP BAR                                                             -->
+  <!-- ====================================================================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-zinc-900/85 border-b border-zinc-200/80 dark:border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5 text-right group focus:outline-none">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-[#4E1D4E] to-[#863286] flex items-center justify-center shadow-md shadow-[#4E1D4E]/25 flex-shrink-0 group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+        </div>
+        <div>
+          <span class="block text-lg font-black tracking-tight text-zinc-900 dark:text-white leading-none">
+            أدوات <span class="text-[#4E1D4E] dark:text-purple-400">سِمة</span>
+          </span>
+          <span class="hidden sm:block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mt-0.5">حزمة التسويق وصناعة المحتوى</span>
+        </div>
+      </a>
+      <div class="flex items-center gap-2">
+
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="تبديل المظهر"
+          title="تبديل المظهر الفاتح/الداكن"
+          class="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-amber-300 transition active:scale-95 flex-shrink-0"
+        >
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="border-t border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-zinc-900/60">
+      <nav aria-label="جميع خدمات أدوات سِمة" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <a href="index.html" data-service="view-home" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg><span>الرئيسية</span></a>
+        <span class="w-px h-4 bg-zinc-200 dark:bg-zinc-700/80 flex-shrink-0 mx-0.5" aria-hidden="true"></span>
+        <a href="index.html#qr" data-service="view-qr" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><circle cx="17.5" cy="17.5" r="2.5" fill="currentColor" stroke="none" /></svg><span>سِمة QR</span></a>
+        <a href="index.html#links" data-service="view-links" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg><span>الروابط والواتساب</span></a>
+        <a href="index.html#grid" data-service="view-grid" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" /></svg><span>شبكة إنستغرام</span></a>
+        <a href="index.html#safezone" data-service="view-safezone" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg><span>مناطق الأمان</span></a>
+        <a href="index.html#script" data-service="view-script" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg><span>مدة السكربت</span></a>
+        <a href="index.html#video" data-service="view-video" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg><span>تعديلات الفيديو</span></a>
+        <a href="scenario.html" data-service="scenario" class="simah-service-pill is-active"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg><span>منسق السيناريو</span></a>
+        <a href="downloader.html" data-service="downloader" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg><span>سِمة للتحميل</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- MAIN WORKSPACE                                                         -->
+  <!-- ====================================================================== -->
+  <main class="flex-1 max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-4">
+
+  <section aria-label="شريط أدوات السيناريو" class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm px-4 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Right: App Title + Project Switcher -->
+      <div class="flex items-center gap-3 min-w-0">
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#4E1D4E] dark:text-[#c084fc] shrink-0 select-none">
+          منسق السيناريو
+        </h1>
+
+        <div class="h-5 w-px bg-[#e4e4e7] dark:bg-[#27272a] hidden sm:block"></div>
+
+        <button id="btnProjects" type="button"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] hover:border-[#4E1D4E] dark:hover:border-[#c084fc] text-xs font-bold transition"
+          title="المشاريع المحفوظة">
+          <i data-lucide="folder-open" class="w-3.5 h-3.5 text-[#4E1D4E] dark:text-[#c084fc] shrink-0"></i>
+          <span id="headerProjectTitle" class="truncate max-w-[130px] sm:max-w-[200px]">سيناريو جديد</span>
+          <span id="headerProjectVersion" class="text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-[#09090b] text-[#4E1D4E] dark:text-[#c084fc] font-bold">v1.0</span>
+        </button>
+      </div>
+
+      <!-- Left: Save Status + Example + Guide + Theme + Export -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btnManualSave" type="button"
+          class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#4d9142]/30 bg-[#4d9142]/10 dark:bg-[#223d20] text-[#4d9142] dark:text-[#a8e69f] transition"
+          title="حفظ فوري على المتصفح">
+          <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
+          <span id="saveStatusText">محفوظ على جهازك</span>
+          <span id="saveTimeText" class="opacity-75 font-semibold" dir="ltr"></span>
+        </button>
+
+        <button id="btnFullExample" type="button"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#d8a234] hover:bg-[#c28e26] text-[#18181b] text-xs font-extrabold shadow-sm transition"
+          title="عرض سيناريو تجريبي مكتمل">
+          <i data-lucide="star" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">مثال كامل</span>
+        </button>
+
+        <button id="btnGuide" type="button"
+          class="p-2 rounded-lg border border-[#e4e4e7] dark:border-[#27272a] hover:bg-[#f4f4f5] dark:hover:bg-[#27272a] text-[#18181b] dark:text-[#c084fc] transition"
+          title="دليل الكاتب">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Export Menu -->
+        <div class="relative" id="exportMenuWrap">
+          <button id="btnExportMenu" type="button"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>تصدير</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+          </button>
+
+          <div id="exportDropdown" class="hidden absolute left-0 mt-2 w-60 rounded-xl bg-white dark:bg-[#18181b] border border-[#e4e4e7] dark:border-[#27272a] shadow-xl py-1.5 z-50">
+            <button data-export="pdf" type="button" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-right text-xs font-bold hover:bg-[#f4f4f5] dark:hover:bg-[#27272a] transition">
+              <i data-lucide="printer" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc]"></i>
+              <span>تصدير PDF (معاينة وطباعة)</span>
+            </button>
+            <button data-export="xlsx" type="button" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-right text-xs font-bold hover:bg-[#f4f4f5] dark:hover:bg-[#27272a] transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#4d9142]"></i>
+              <span>تصدير Excel (.xlsx)</span>
+            </button>
+            <button data-export="copy-excel" type="button" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-right text-xs font-bold hover:bg-[#f4f4f5] dark:hover:bg-[#27272a] transition">
+              <i data-lucide="copy" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc]"></i>
+              <span>نسخ لـ Excel</span>
+            </button>
+            <div class="my-1 border-t border-[#e4e4e7] dark:border-[#27272a]"></div>
+            <button data-export="message" type="button" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-right text-xs font-bold hover:bg-[#f4f4f5] dark:hover:bg-[#27272a] transition">
+              <i data-lucide="message-square" class="w-4 h-4 text-[#4d9142]"></i>
+              <span>نسخ كرسالة منسقة</span>
+            </button>
+            <button data-export="voiceover" type="button" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-right text-xs font-bold hover:bg-[#f4f4f5] dark:hover:bg-[#27272a] transition">
+              <i data-lucide="mic" class="w-4 h-4 text-[#d8a234]"></i>
+              <span>تصدير النص الصوتي</span>
+            </button>
+            <div class="my-1 border-t border-[#e4e4e7] dark:border-[#27272a]"></div>
+            <button data-export="json" type="button" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-right text-xs font-semibold opacity-85 hover:bg-[#f4f4f5] dark:hover:bg-[#27272a] transition">
+              <i data-lucide="file-json" class="w-4 h-4"></i>
+              <span>حفظ نسخة احتياطية JSON</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+    <!-- Storage Sandbox Warning Banner (shown only if iframe/browser restricts permanent storage) -->
+    <div id="storageBanner" class="hidden flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl border border-[#d8a234]/60 bg-[#d8a234]/10 dark:bg-[#d8a234]/15 text-xs">
+      <div class="flex items-center gap-2 font-bold">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-[#d8a234] shrink-0"></i>
+        <span id="storageBannerText"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnBannerJsonExport" type="button" class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-[11px] font-bold shrink-0 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>حفظ ملف JSON</span>
+        </button>
+        <label class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] text-[11px] font-bold cursor-pointer shrink-0">
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-[#4d9142]"></i>
+          <span>فتح JSON</span>
+          <input id="bannerJsonImport" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- 2. COMPACT PROJECT INFO SECTION                                      -->
+    <!-- ==================================================================== -->
+    <section class="bg-white dark:bg-[#18181b] rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 shadow-sm">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-2">
+        <div class="lg:col-span-2 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] focus-within:border-[#4E1D4E]" title="العميل">
+          <i data-lucide="building-2" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc] shrink-0"></i>
+          <input id="metaClient" type="text" dir="auto" placeholder="العميل" class="w-full bg-transparent text-xs font-bold outline-none placeholder:font-normal placeholder:text-[#71717a]" />
+        </div>
+
+        <div class="lg:col-span-3 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] focus-within:border-[#4E1D4E]" title="عنوان الفيديو">
+          <i data-lucide="film" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc] shrink-0"></i>
+          <input id="metaTitle" type="text" dir="auto" placeholder="عنوان المشروع / الفيديو" class="w-full bg-transparent text-xs font-bold outline-none placeholder:font-normal placeholder:text-[#71717a]" />
+        </div>
+
+        <div class="lg:col-span-2 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] focus-within:border-[#4E1D4E]" title="الكاتب">
+          <i data-lucide="pen-tool" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc] shrink-0"></i>
+          <input id="metaWriter" type="text" dir="auto" placeholder="الكاتب" class="w-full bg-transparent text-xs font-bold outline-none placeholder:font-normal placeholder:text-[#71717a]" />
+        </div>
+
+        <div class="lg:col-span-2 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] focus-within:border-[#4E1D4E]" title="نوع الفيديو">
+          <i data-lucide="clapperboard" class="w-4 h-4 text-[#d8a234] shrink-0"></i>
+          <select id="metaVideoType" class="w-full bg-transparent text-xs font-bold outline-none cursor-pointer dark:text-[#f4f4f5]"></select>
+        </div>
+
+        <div class="lg:col-span-2 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] focus-within:border-[#4E1D4E]" title="المنصة">
+          <i data-lucide="smartphone" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc] shrink-0"></i>
+          <select id="metaPlatform" class="w-full bg-transparent text-xs font-bold outline-none cursor-pointer dark:text-[#f4f4f5]"></select>
+        </div>
+
+        <div class="col-span-2 sm:col-span-1 lg:col-span-1 flex">
+          <button id="btnToggleMeta" type="button"
+            class="w-full flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border bg-[#f4f4f5] dark:bg-[#27272a] border-[#e4e4e7] dark:border-[#27272a] hover:border-[#4E1D4E] text-xs font-bold transition"
+            title="التفاصيل الإضافية">
+            <span>المزيد</span>
+            <i id="metaChevron" data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Aspect Ratio Visual Picker + Quick Meta Strip -->
+      <div class="mt-2 pt-2 border-t border-[#e4e4e7]/70 dark:border-[#27272a]/70 flex flex-wrap items-center justify-between gap-2">
+        <div id="aspectRatioChips" class="flex flex-wrap items-center gap-1.5"></div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a]" title="المدة المستهدفة (ث)">
+            <i data-lucide="timer" class="w-3.5 h-3.5 text-[#d8a234]"></i>
+            <input id="metaTargetDuration" type="number" min="0" placeholder="المدة (ث)" class="w-16 bg-transparent text-xs font-bold outline-none text-center placeholder:font-normal placeholder:text-[#71717a]" />
+          </div>
+
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a]" title="رقم النسخة">
+            <i data-lucide="tag" class="w-3.5 h-3.5 text-[#4E1D4E] dark:text-[#c084fc]"></i>
+            <input id="metaVersion" type="text" dir="ltr" placeholder="v1.0" class="w-12 bg-transparent text-xs font-bold outline-none text-center" />
+          </div>
+
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a]" title="التاريخ">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#4E1D4E] dark:text-[#c084fc]"></i>
+            <input id="metaDate" type="date" class="bg-transparent text-[11px] font-bold outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Secondary Meta -->
+      <div id="metaSecondaryPanel" class="hidden mt-3 pt-3 border-t border-[#e4e4e7] dark:border-[#27272a] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div class="flex flex-col gap-1 p-2 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a]">
+          <label class="flex items-center gap-1.5 text-[11px] font-bold text-[#4E1D4E] dark:text-[#c084fc]">
+            <i data-lucide="target" class="w-3.5 h-3.5"></i> الهدف من الفيديو
+          </label>
+          <textarea id="metaGoal" rows="2" dir="auto" placeholder="الهدف التسويقي أو التوعوي..." class="w-full bg-transparent text-xs outline-none resize-none"></textarea>
+        </div>
+
+        <div class="flex flex-col gap-1 p-2 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a]">
+          <label class="flex items-center gap-1.5 text-[11px] font-bold text-[#4E1D4E] dark:text-[#c084fc]">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i> الجمهور المستهدف
+          </label>
+          <textarea id="metaAudience" rows="2" dir="auto" placeholder="الفئة العمرية، الاهتمامات..." class="w-full bg-transparent text-xs outline-none resize-none"></textarea>
+        </div>
+
+        <div class="flex flex-col gap-1 p-2 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a]">
+          <label class="flex items-center gap-1.5 text-[11px] font-bold text-[#d8a234]">
+            <i data-lucide="mic" class="w-3.5 h-3.5"></i> نبرة الصوت (للتعليق الصوتي)
+          </label>
+          <textarea id="metaVoiceTone" rows="2" dir="auto" placeholder="هادئ، حماسي، فخم، سريع..." class="w-full bg-transparent text-xs outline-none resize-none"></textarea>
+        </div>
+
+        <div class="flex flex-col gap-1 p-2 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] lg:col-span-2">
+          <label class="flex items-center gap-1.5 text-[11px] font-bold text-[#4E1D4E] dark:text-[#c084fc]">
+            <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> الفكرة العامة والرسالة الأساسية
+          </label>
+          <textarea id="metaConcept" rows="2" dir="auto" placeholder="الفكرة المحورية التي يجب أن تصل للمشاهد..." class="w-full bg-transparent text-xs outline-none resize-none"></textarea>
+        </div>
+
+        <div class="flex flex-col gap-1 p-2 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a]">
+          <label class="flex items-center gap-1.5 text-[11px] font-bold text-[#4E1D4E] dark:text-[#c084fc]">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> التوجه البصري والإخراجي
+          </label>
+          <textarea id="metaVisualStyle" rows="2" dir="auto" placeholder="الألوان، الإضاءة، إيقاع المونتاج..." class="w-full bg-transparent text-xs outline-none resize-none"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- 3. TABLE TOOLBAR                                                     -->
+    <!-- ==================================================================== -->
+    <section class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-[#18181b] rounded-xl border border-[#e4e4e7] dark:border-[#27272a] px-3 py-2 shadow-sm">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnAddScene" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold shadow-sm transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>مشهد جديد</span>
+        </button>
+
+        <button id="btnDupScene" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] hover:border-[#4E1D4E] text-xs font-bold transition" title="تكرار المشهد المحدد">
+          <i data-lucide="copy-plus" class="w-3.5 h-3.5 text-[#4E1D4E] dark:text-[#c084fc]"></i>
+          <span class="hidden sm:inline">تكرار</span>
+        </button>
+
+        <button id="btnDelScene" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] hover:border-rose-500 text-xs font-bold text-rose-600 dark:text-rose-400 transition" title="حذف المشهد المحدد">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">حذف</span>
+        </button>
+
+        <div class="h-5 w-px bg-[#e4e4e7] dark:bg-[#27272a] mx-0.5"></div>
+
+        <button id="btnUndo" type="button" disabled class="p-1.5 rounded-lg border border-[#e4e4e7] dark:border-[#27272a] hover:bg-[#f4f4f5] dark:hover:bg-[#27272a] disabled:opacity-35 transition" title="تراجع (Ctrl+Z)">
+          <i data-lucide="undo-2" class="w-4 h-4"></i>
+        </button>
+        <button id="btnRedo" type="button" disabled class="p-1.5 rounded-lg border border-[#e4e4e7] dark:border-[#27272a] hover:bg-[#f4f4f5] dark:hover:bg-[#27272a] disabled:opacity-35 transition" title="إعادة (Ctrl+Y)">
+          <i data-lucide="redo-2" class="w-4 h-4"></i>
+        </button>
+
+        <div class="h-5 w-px bg-[#e4e4e7] dark:bg-[#27272a] mx-0.5"></div>
+
+        <button id="btnCopyExcelToolbar" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] hover:border-[#4d9142] text-xs font-bold transition" title="نسخ المحدد أو الجدول لـ Excel">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-[#4d9142]"></i>
+          <span class="hidden md:inline">نسخ لـ Excel</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="hidden lg:inline text-[11px] text-[#71717a] dark:text-[#a1a1aa]">
+          يدعم اللصق المباشر من Excel • اسحب الحدود لتغيير الحجم
+        </span>
+
+        <div class="relative" id="columnsMenuWrap">
+          <button id="btnColumnsMenu" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] hover:border-[#4E1D4E] text-xs font-bold transition">
+            <i data-lucide="columns-3" class="w-3.5 h-3.5 text-[#4E1D4E] dark:text-[#c084fc]"></i>
+            <span>أعمدة إضافية</span>
+            <span id="optColsBadge" class="hidden px-1.5 rounded-full bg-[#4E1D4E] text-white text-[10px]">0</span>
+          </button>
+
+          <div id="columnsDropdown" class="hidden absolute left-0 mt-2 w-60 max-h-80 overflow-y-auto rounded-xl bg-white dark:bg-[#18181b] border border-[#e4e4e7] dark:border-[#27272a] shadow-xl p-2 z-50">
+            <div class="px-2 py-1 text-[11px] font-bold text-[#71717a] dark:text-[#c084fc] border-b border-[#e4e4e7] dark:border-[#27272a] mb-1">
+              إظهار / إخفاء الأعمدة الاختيارية
+            </div>
+            <div id="optionalColumnsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- 4. EXCEL-LIKE SCENARIO TABLE                                         -->
+    <!-- ==================================================================== -->
+    <section class="bg-white dark:bg-[#18181b] rounded-xl border border-[#e4e4e7] dark:border-[#27272a] shadow-sm overflow-hidden flex flex-col">
+      <div class="overflow-x-auto overflow-y-auto max-h-[64vh]">
+        <table class="w-full border-collapse table-fixed select-none">
+          <thead id="scenarioTableHead" class="sticky top-0 z-20"></thead>
+          <tbody id="scenarioTableBody"></tbody>
+        </table>
+      </div>
+
+      <button id="btnAddSceneBottom" type="button" class="w-full py-2 flex items-center justify-center gap-1.5 text-xs font-bold text-[#4E1D4E] dark:text-[#c084fc] bg-[#f4f4f5] dark:bg-[#18181b] hover:bg-[#4E1D4E]/10 border-t border-[#e4e4e7] dark:border-[#27272a] transition">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span>إضافة مشهد جديد</span>
+      </button>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- 5. VISUAL REFERENCES SECTION                                         -->
+    <!-- ==================================================================== -->
+    <section id="referencesDropZone" class="bg-white dark:bg-[#18181b] rounded-xl border border-[#e4e4e7] dark:border-[#27272a] p-3.5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="image" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc]"></i>
+          <h2 class="text-sm font-extrabold">المراجع البصرية (References)</h2>
+          <span id="refsCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a]">0</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] hover:border-[#4E1D4E] text-xs font-bold cursor-pointer transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-[#4E1D4E] dark:text-[#c084fc]"></i>
+            <span>رفع صور</span>
+            <input id="refImageUpload" type="file" accept="image/*" multiple class="hidden" />
+          </label>
+
+          <button id="btnToggleLinkForm" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold transition">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i>
+            <span>إضافة رابط مرجعي</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Add Link Form -->
+      <div id="addLinkForm" class="hidden mb-3 p-3 rounded-xl bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <input id="newRefTitle" type="text" dir="auto" placeholder="عنوان المرجع" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-[#e4e4e7] dark:border-[#27272a] text-xs outline-none focus:border-[#4E1D4E]" />
+        <input id="newRefUrl" type="url" dir="ltr" placeholder="https://..." class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-[#e4e4e7] dark:border-[#27272a] text-xs outline-none focus:border-[#4E1D4E]" />
+        <select id="newRefScene" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-[#e4e4e7] dark:border-[#27272a] text-xs outline-none"></select>
+        <input id="newRefDesc" type="text" dir="auto" placeholder="ما المطلوب الاستفادة منه؟" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-[#e4e4e7] dark:border-[#27272a] text-xs outline-none focus:border-[#4E1D4E]" />
+
+        <div id="newRefAspects" class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center gap-1.5"></div>
+
+        <div class="flex items-center justify-end gap-1.5">
+          <button id="btnCancelLink" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-[#e4e4e7] dark:border-[#27272a]">إلغاء</button>
+          <button id="btnSubmitLink" type="button" class="px-3 py-1.5 rounded-lg bg-[#4E1D4E] text-white text-xs font-bold">إضافة</button>
+        </div>
+      </div>
+
+      <div id="referencesContainer"></div>
+    </section>
+  </main>
+
+  <!-- ====================================================================== -->
+  <!-- 6. BOTTOM STATUS BAR                                                   -->
+  <!-- ====================================================================== -->
+  <footer class="sticky bottom-0 z-30 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl border-t border-zinc-200/80 dark:border-zinc-800/80 px-4 sm:px-6 lg:px-8 py-2.5">
+    <div class="max-w-[1920px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="flex items-center gap-1.5 font-bold">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-[#4E1D4E] dark:text-[#c084fc]"></i>
+          <span id="footerScenesCount">المشاهد: 3</span>
+        </span>
+        <span id="footerDurationWrap" class="hidden flex items-center gap-1.5 font-bold">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-[#d8a234]"></i>
+          <span id="footerDurationText"></span>
+          <span id="footerOverDurBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-[10px]"></span>
+        </span>
+      </div>
+
+      <div class="relative flex items-center gap-2" id="issuesPopoverWrap">
+        <button id="btnIssuesPopover" type="button" class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] hover:border-[#4E1D4E] transition">
+          <i data-lucide="info" class="w-3.5 h-3.5 text-[#d8a234]"></i>
+          <span id="completenessText" class="font-bold">اكتمال السيناريو: 0%</span>
+          <div class="w-16 h-1.5 rounded-full bg-[#e4e4e7] dark:bg-[#27272a] overflow-hidden">
+            <div id="completenessBar" style="width: 0%" class="h-full bg-[#4E1D4E] transition-all"></div>
+          </div>
+        </button>
+
+        <div id="issuesPopover" class="hidden absolute bottom-full left-0 mb-2 w-72 max-h-64 overflow-y-auto rounded-xl bg-white dark:bg-[#18181b] border border-[#e4e4e7] dark:border-[#27272a] shadow-xl p-3 z-50">
+          <div class="text-xs font-extrabold mb-2 flex items-center justify-between">
+            <span>فحص اكتمال السيناريو</span>
+            <span id="issuesPercentText" class="text-[#4E1D4E] dark:text-[#c084fc]">0%</span>
+          </div>
+          <div id="issuesList"></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- 7. MODALS                                                              -->
+  <!-- ====================================================================== -->
+  <div id="modalRoot"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-xs text-zinc-500 dark:text-zinc-400 w-full">
+    © <span id="simah-year"></span> أدوات سِمة — جميع الحقوق محفوظة
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="hidden fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2 border bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 border-zinc-700/50 dark:border-zinc-200">
+    <span id="toastText"></span>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- APPLICATION SCRIPT (100% STANDALONE VANILLA JS)                        -->
+  <!-- ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ----------------------------------------------------------------------
+      // 1. CONSTANTS & BRAND TOKENS
+      // ----------------------------------------------------------------------
+      const SIMAH_BRAND = {
+        darkMagenta: '#4E1D4E',
+        goldenrod: '#d8a234',
+        platinum: '#e4e4e7',
+        darkPurple: '#18181b',
+        plum: '#c084fc',
+        forestGreen: '#4d9142',
+        pakistanGreen: '#223d20',
+        appTitle: 'منسق السيناريو'
+      };
+
+      const DB_NAME = 'SimahScenarioBuilderHTML_DB';
+      const DB_VERSION = 1;
+      const LS_PROJECTS_KEY = 'simah_html_projects_v1';
+      const LS_ACTIVE_DRAFT_KEY = 'simah_html_active_draft_v1';
+      const LS_LAST_ACTIVE_KEY = 'simah_html_last_active_v1';
+      const LS_THEME_KEY = 'simah_html_theme_v1';
+      const WIN_NAME_PREFIX = 'SIMAH_HTML_BACKUP_V1:';
+
+      const VIDEO_TYPES = [
+        'تصوير', 'مونتاج', 'موشن غرافيك', 'ذكاء اصطناعي (AI)', 'CGI', 'تصوير + AI', 'موشن + AI'
+      ];
+
+      const PLATFORMS = [
+        { id: 'Reels / TikTok', label: 'Reels / TikTok', defaultRatio: '9:16' },
+        { id: 'YouTube Shorts', label: 'YouTube Shorts', defaultRatio: '9:16' },
+        { id: 'Snapchat', label: 'Snapchat', defaultRatio: '9:16' },
+        { id: 'Instagram Feed', label: 'Instagram Feed', defaultRatio: '4:5' },
+        { id: 'YouTube', label: 'YouTube', defaultRatio: '16:9' },
+        { id: 'LinkedIn / X', label: 'LinkedIn / X', defaultRatio: '16:9' },
+        { id: 'إعلان مربع', label: 'إعلان مربع', defaultRatio: '1:1' },
+        { id: 'شاشة عرض / سينمائي', label: 'شاشة عرض / سينمائي', defaultRatio: '21:9' }
+      ];
+
+      const ASPECT_RATIOS = [
+        { id: '9:16', label: '9:16 عمودي', x: 5, y: 1.5, w: 10, h: 17 },
+        { id: '4:5', label: '4:5 بورتريه', x: 3.5, y: 2, w: 13, h: 16 },
+        { id: '1:1', label: '1:1 مربع', x: 3, y: 3, w: 14, h: 14 },
+        { id: '16:9', label: '16:9 أفقي', x: 1.5, y: 5, w: 17, h: 10 },
+        { id: '21:9', label: '21:9 سينمائي', x: 1, y: 6, w: 18, h: 8 }
+      ];
+
+      const EXECUTION_TYPES = ['تصوير', 'تصميم', 'موشن', 'AI', 'تصوير + AI', 'موشن + AI', 'مواد جاهزة', 'CGI'];
+      const REF_ASPECTS = ['الألوان', 'الإضاءة', 'الحركة', 'التكوين', 'أسلوب المونتاج', 'التيبوغرافيا'];
+
+      const ALL_COLUMNS = [
+        // Core visible by default
+        { id: 'voiceover', label: 'التعليق الصوتي', core: true, icon: 'mic', defaultWidth: 230, placeholder: 'التعليق الصوتي أو الحوار...' },
+        { id: 'onScreenText', label: 'النص على الشاشة', core: true, icon: 'type', defaultWidth: 185, placeholder: 'النص الظاهر على الشاشة...' },
+        { id: 'visualDescription', label: 'الوصف البصري للمشهد', core: true, icon: 'eye', defaultWidth: 270, placeholder: 'مثال: يظهر المنتج في منتصف الكادر مع إضاءة جانبية...' },
+        { id: 'motion', label: 'الحركة والتنفيذ', core: true, icon: 'move', defaultWidth: 240, placeholder: 'مثال: تقترب الكاميرا تدريجياً وتظهر الأيقونات بالتتابع...' },
+        { id: 'notes', label: 'الملاحظات', core: true, icon: 'sticky-note', defaultWidth: 190, placeholder: 'ملاحظات لفريق التنفيذ...' },
+        // Optional (hidden by default — sceneRef is FIRST)
+        { id: 'sceneRef', label: 'المرجع البصري', core: false, icon: 'link', defaultWidth: 195, placeholder: 'رابط مرجعي أو إرفاق صورة...' },
+        { id: 'duration', label: 'المدة (ث)', core: false, icon: 'clock', type: 'number', defaultWidth: 92, placeholder: '5' },
+        { id: 'executionType', label: 'نوع التنفيذ', core: false, icon: 'clapperboard', type: 'select', options: EXECUTION_TYPES, defaultWidth: 135, placeholder: 'اختر' },
+        { id: 'shotSize', label: 'حجم اللقطة', core: false, icon: 'maximize-2', defaultWidth: 135, placeholder: 'قريبة، متوسطة، واسعة...' },
+        { id: 'cameraAngle', label: 'زاوية التصوير', core: false, icon: 'compass', defaultWidth: 135, placeholder: 'مستوى العين، علوية...' },
+        { id: 'cameraMovement', label: 'حركة الكاميرا', core: false, icon: 'video', defaultWidth: 145, placeholder: 'ثابتة، زوم، تتبع...' },
+        { id: 'composition', label: 'التكوين البصري', core: false, icon: 'layout-grid', defaultWidth: 165, placeholder: 'توزيع العناصر في الكادر...' },
+        { id: 'transition', label: 'الانتقال', core: false, icon: 'arrow-left-right', defaultWidth: 130, placeholder: 'قطع، تلاشي، Match Cut...' },
+        { id: 'sfx', label: 'المؤثرات الصوتية', core: false, icon: 'volume-2', defaultWidth: 155, placeholder: 'Whoosh، نقرة، صدى...' },
+        { id: 'bgm', label: 'الخلفية الصوتية', core: false, icon: 'music', defaultWidth: 155, placeholder: 'إيقاع حماسي، موسيقى هادئة...' },
+        { id: 'assets', label: 'الأصول المطلوبة', core: false, icon: 'package', defaultWidth: 170, placeholder: 'الشعار، المنتج، صور...' }
+      ];
+
+      // ----------------------------------------------------------------------
+      // 2. STATE
+      // ----------------------------------------------------------------------
+      const state = {
+        projects: [],
+        activeProject: null,
+        historyPast: [],
+        historyFuture: [],
+        selection: null, // { startRow, startCol, endRow, endCol }
+        isSelecting: false,
+        dragRowIdx: null,
+        darkMode: false,
+        storageHealth: { persistent: true, ephemeral: false, blocked: false, inIframe: false },
+        newRefAspects: [],
+        pdfOptions: { paper: 'A4', orientation: 'landscape' }
+      };
+
+      let saveTimer = null;
+      let toastTimer = null;
+
+      // ----------------------------------------------------------------------
+      // 3. UTILITIES
+      // ----------------------------------------------------------------------
+      const genId = () => 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+
+      const escHtml = (str) => {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      };
+
+      const formatTime = (sec) => {
+        const s = Math.max(0, Math.round(Number(sec) || 0));
+        return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      };
+
+      const incVersion = (v) => {
+        const m = String(v || 'v1.0').match(/^(v?)(\d+)\.(\d+)$/i);
+        return m ? `${m[1] || 'v'}${m[2]}.${Number(m[3]) + 1}` : 'v1.1';
+      };
+
+      const createEmptyScene = () => ({
+        id: genId(), duration: '', voiceover: '', onScreenText: '', visualDescription: '',
+        motion: '', executionType: '', shotSize: '', cameraAngle: '', cameraMovement: '',
+        composition: '', transition: '', sfx: '', bgm: '', assets: '',
+        sceneRef: '', sceneRefImage: '', notes: ''
+      });
+
+      const createBlankProject = () => ({
+        id: genId(),
+        isExample: false,
+        meta: {
+          client: '', title: '', writer: '', videoType: 'تصوير',
+          platform: 'Reels / TikTok', aspectRatio: '9:16', targetDuration: '',
+          goal: '', audience: '', concept: '', visualStyle: '', voiceTone: '',
+          version: 'v1.0', date: new Date().toISOString().split('T')[0]
+        },
+        scenes: [createEmptyScene(), createEmptyScene(), createEmptyScene()],
+        references: [],
+        tableSettings: { visibleOptionalColumns: [], columnWidths: {}, rowHeights: {} },
+        updatedAt: Date.now()
+      });
+
+      const createFullExampleProject = () => ({
+        id: 'simah_full_example_html_v1',
+        isExample: true,
+        meta: {
+          client: 'دار العطور الفاخرة',
+          title: 'إعلان إطلاق الإصدار الجديد — ريلز تعريفي',
+          writer: 'سارة المنصور',
+          videoType: 'تصوير + AI',
+          platform: 'Reels / TikTok',
+          aspectRatio: '9:16',
+          targetDuration: 30,
+          goal: 'رفع الوعي بالإصدار الجديد وتحفيز الطلب المسبق عبر المتجر الإلكتروني',
+          audience: 'الفئة العمرية 24-45 عاماً، المهتمون بالعطور النيش والهدايا الفاخرة',
+          concept: 'رحلة حسية سريعة تبدأ بالغموض وتكشف عن تفاصيل العطر ومكوناته الثلاثة الرئيسية بلمسة سينمائية معاصرة.',
+          visualStyle: 'إضاءة درامية دافئة مع تباين بين البنفسجي الداكن والذهبي الدافئ، وتيبوغرافيا عربية حديثة.',
+          voiceTone: 'صوت هادئ، فخم، واثق، بإيقاع متوسط ووقفات درامية خفيفة.',
+          version: 'v1.0',
+          date: new Date().toISOString().split('T')[0]
+        },
+        scenes: [
+          {
+            id: genId(), duration: 4, voiceover: 'بعض اللحظات لا تُنسى، بل تُستنشق.',
+            onScreenText: 'لحظة واحدة... تكفي',
+            visualDescription: 'لقطة قريبة جداً (Macro) لقطرة عطر ذهبية تسقط ببطء على سطح رخامي داكن وسط إضاءة جانبية خافتة.',
+            motion: 'حركة بطيئة جداً (Slow Motion 120fps) مع ارتداد خفيف للقطرة وتلاشي النص العربي تدريجياً في المنتصف.',
+            executionType: 'تصوير', shotSize: 'قريبة جداً', cameraAngle: 'مستوى السطح', cameraMovement: 'زوم بطيء للداخل',
+            composition: 'توسيط', transition: 'تلاشي ناعم', sfx: 'سقوط قطرة مع صدى', bgm: 'عود معاصر هادئ',
+            assets: 'سطح رخام، العبوة', sceneRef: 'https://www.behance.net/search/projects/luxury%20perfume', sceneRefImage: '',
+            notes: 'التأكد من نظافة سطح الرخام تماماً قبل التصوير.'
+          },
+          {
+            id: genId(), duration: 5, voiceover: 'نقدّم لك الإصدار الجديد، تركيبة صُممت لتعكس حضورك.',
+            onScreenText: 'الإصدار الجديد\n2026',
+            visualDescription: 'تظهر زجاجة العطر كاملة في منتصف الكادر على خلفية داكنة، محاطة بدخان أبيض خفيف وإضاءة خلفية (Rim Light).',
+            motion: 'ترتفع الكاميرا تدريجياً من أسفل الزجاجة نحو الغطاء الذهبي، ويظهر النص أعلى الكادر بتأثير إضاءة خفيف.',
+            executionType: 'تصوير', shotSize: 'متوسطة قريبة', cameraAngle: 'منخفضة', cameraMovement: 'Tilt Up',
+            composition: 'متماثل', transition: 'انتقال ضوئي', sfx: 'Soft Whoosh', bgm: 'تصاعد الإيقاع',
+            assets: 'عبوة العطر', sceneRef: '', sceneRefImage: '', notes: 'تجنب انعكاس الكاميرا على الغطاء.'
+          },
+          {
+            id: genId(), duration: 5, voiceover: 'افتتاحية منعشة من البرغموت الإيطالي والهيل الفاخر.',
+            onScreenText: 'الافتتاحية\nبرغموت إيطالي • هيل',
+            visualDescription: 'انقسام بصري أنيق: الزجاجة على اليسار، وعلى اليمين حبات هيل وشريحة برغموت تطفو في الهواء مع رذاذ خفيف.',
+            motion: 'تتحرك المكونات بحركة عائمة متولدة بالذكاء الاصطناعي (AI Motion)، وتظهر النصوص بالتتابع من اليمين إلى اليسار.',
+            executionType: 'AI', shotSize: 'قريبة', cameraAngle: 'مستوى العين', cameraMovement: 'تتبع أفقي',
+            composition: 'توازن غير متماثل', transition: 'سحب سريع', sfx: 'رذاذ عطر', bgm: 'نبض واضح',
+            assets: 'صور المنتج عالية الدقة', sceneRef: 'https://vimeo.com/search?q=perfume+commercial', sceneRefImage: '',
+            notes: 'الحفاظ على نفس درجة الإضاءة الذهبية.'
+          },
+          {
+            id: genId(), duration: 5, voiceover: 'وقلب دافئ ينبض بخشب العود المعتّق والعنبر الأبيض.',
+            onScreenText: 'قلب العطر\nعود معتّق • عنبر أبيض',
+            visualDescription: 'لقطة سينمائية لقطعة عود طبيعي يتصاعد منها بخور كثيف يتحول بسلاسة إلى ملمس حريري ذهبي خلف زجاجة العطر.',
+            motion: 'يتحول مسار الدخان بانتقال موشن غرافيك ناعم ليشكل إطاراً حول النص على الشاشة.',
+            executionType: 'موشن + AI', shotSize: 'قريبة', cameraAngle: 'علوية 45', cameraMovement: 'دوران بطيء',
+            composition: 'عمق ميدان ضحل', transition: 'Match Cut', sfx: 'اشتعال هادئ', bgm: 'وتر عميق',
+            assets: 'قطع عود، بخور', sceneRef: '', sceneRefImage: '', notes: ''
+          },
+          {
+            id: genId(), duration: 4, voiceover: 'ثبات يدوم معك طوال اليوم، من الصباح وحتى آخر السهرة.',
+            onScreenText: 'ثبات يدوم +12 ساعة',
+            visualDescription: 'لقطة لايف ستايل لشخص أنيق يرتدي بدلة داكنة يرش العطر على معصمه في غرفة بإضاءة مسائية دافئة.',
+            motion: 'تركيز الكاميرا ينتقل من زجاجة العطر إلى الرذاذ المتطاير في الهواء بوضوح عالٍ (Rack Focus).',
+            executionType: 'تصوير', shotSize: 'متوسطة', cameraAngle: 'جانبية', cameraMovement: 'ثابتة',
+            composition: 'Bokeh خلفي', transition: 'قطع مباشر', sfx: 'رش عطر نقي', bgm: 'استمرار الإيقاع',
+            assets: 'مودل، بدلة داكنة', sceneRef: '', sceneRefImage: '', notes: 'إضاءة خلفية على الرذاذ.'
+          },
+          {
+            id: genId(), duration: 4, voiceover: 'اكتشف توقيعك العطري الجديد اليوم.',
+            onScreenText: 'اطلبه الآن عبر المتجر',
+            visualDescription: 'تظهر الزجاجة بجانب العلبة الفاخرة في أسفل الكادر، مع مساحة نظيفة في الأعلى لعرض زر الدعوة للإجراء (CTA).',
+            motion: 'تتراجع الكاميرا ببطء للخلف (Pull Out)، وتظهر نصوص الدعوة للإجراء بتأثير انزلاق ناعم للأعلى.',
+            executionType: 'موشن', shotSize: 'متوسطة', cameraAngle: 'مستوى العين', cameraMovement: 'Pull Out',
+            composition: 'مساحة آمنة في الأعلى', transition: 'تلاشي', sfx: 'نغمة ختامية', bgm: 'تهدئة تدريجية',
+            assets: 'رابط المتجر', sceneRef: '', sceneRefImage: '', notes: 'ترك مساحة آمنة لواجهة Reels.'
+          }
+        ],
+        references: [
+          {
+            id: genId(), type: 'link', title: 'مرجع الإضاءة الدرامية للعطور',
+            url: 'https://www.behance.net/search/projects/luxury%20perfume%20commercial',
+            description: 'التركيز على إضاءة الحواف (Rim Lighting) وتباين الزجاج مع الخلفية الداكنة.',
+            aspects: ['الإضاءة', 'الألوان'], sceneId: 'all', imageData: null
+          }
+        ],
+        tableSettings: { visibleOptionalColumns: ['sceneRef', 'duration'], columnWidths: {}, rowHeights: {} },
+        updatedAt: Date.now()
+      });
+
+      const notify = (msg) => {
+        const box = document.getElementById('toastBox');
+        document.getElementById('toastText').textContent = msg;
+        box.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+      };
+
+      const copyTextSafe = async (text, html = null) => {
+        try {
+          if (html && navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([
+              new ClipboardItem({
+                'text/plain': new Blob([text], { type: 'text/plain' }),
+                'text/html': new Blob([html], { type: 'text/html' })
+              })
+            ]);
+            return true;
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {}
+        // Fallback for sandboxed iframes (Google Sites)
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch {
+          return false;
+        }
+      };
+
+      const getVisibleColumns = () => {
+        const opt = state.activeProject?.tableSettings?.visibleOptionalColumns || [];
+        return ALL_COLUMNS.filter(c => c.core || opt.includes(c.id));
+      };
+
+      const isDurationVisible = () => getVisibleColumns().some(c => c.id === 'duration');
+
+      const refreshIcons = () => {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      };
+
+      // ----------------------------------------------------------------------
+      // 4. MULTI-LAYER LOCAL STORAGE ENGINE (IndexedDB + localStorage + sessionStorage + window.name)
+      // ----------------------------------------------------------------------
+      const stripHeavy = (p) => p ? ({
+        ...p, _stripped: true,
+        scenes: (p.scenes || []).map(s => ({ ...s, sceneRefImage: '' })),
+        references: (p.references || []).map(r => ({ ...r, imageData: null }))
+      }) : p;
+
+      const openDB = () => new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IDB'));
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('projects')) {
+              db.createObjectStore('projects', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        } catch (err) { reject(err); }
+      });
+
+      const probeStorage = async () => {
+        let lsOk = false, idbOk = false;
+        let inIframe = false;
+        try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+        const isGoogleEmbed = /googleusercontent\.com|gstatic\.com/i.test(window.location.hostname || '');
+        const isEphemeral = !window.origin || window.origin === 'null' || location.protocol === 'about:' || location.protocol === 'blob:';
+
+        try {
+          localStorage.setItem('__simah_probe__', '1');
+          lsOk = localStorage.getItem('__simah_probe__') === '1';
+          localStorage.removeItem('__simah_probe__');
+        } catch { lsOk = false; }
+
+        try {
+          const db = await openDB();
+          idbOk = !!db;
+          db.close();
+        } catch { idbOk = false; }
+
+        return {
+          lsOk, idbOk, inIframe, isGoogleEmbed,
+          ephemeral: isEphemeral,
+          blocked: !lsOk && !idbOk,
+          persistent: (lsOk || idbOk) && !isEphemeral
+        };
+      };
+
+      const saveSyncFallback = (activeProj, allProjects) => {
+        let ok = false;
+        const list = activeProj
+          ? (allProjects.some(p => p.id === activeProj.id)
+              ? allProjects.map(p => p.id === activeProj.id ? activeProj : p)
+              : [activeProj, ...allProjects])
+          : allProjects;
+
+        const trySet = (storage) => {
+          if (!storage) return false;
+          try {
+            if (activeProj) {
+              storage.setItem(LS_ACTIVE_DRAFT_KEY, JSON.stringify(activeProj));
+              storage.setItem(LS_LAST_ACTIVE_KEY, activeProj.id);
+            }
+            storage.setItem(LS_PROJECTS_KEY, JSON.stringify(list));
+            return true;
+          } catch {
+            try {
+              if (activeProj) {
+                storage.setItem(LS_ACTIVE_DRAFT_KEY, JSON.stringify(stripHeavy(activeProj)));
+                storage.setItem(LS_LAST_ACTIVE_KEY, activeProj.id);
+              }
+              storage.setItem(LS_PROJECTS_KEY, JSON.stringify(list.map(stripHeavy)));
+              return true;
+            } catch { return false; }
+          }
+        };
+
+        try { if (trySet(window.localStorage)) ok = true; } catch {}
+        try { trySet(window.sessionStorage); } catch {}
+        try { window.name = WIN_NAME_PREFIX + JSON.stringify(list.slice(0, 8).map(stripHeavy)); } catch {}
+        return ok;
+      };
+
+      const loadAllProjects = async () => {
+        const sources = [];
+        try {
+          const db = await openDB();
+          const rows = await new Promise((res, rej) => {
+            const tx = db.transaction('projects', 'readonly');
+            const req = tx.objectStore('projects').getAll();
+            req.onsuccess = () => res(req.result || []);
+            req.onerror = () => rej(req.error);
+          });
+          db.close();
+          sources.push(rows);
+        } catch {}
+
+        const readWebStore = (st) => {
+          const out = [];
+          try {
+            const raw = st.getItem(LS_PROJECTS_KEY);
+            if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) out.push(...arr); }
+          } catch {}
+          try {
+            const draft = st.getItem(LS_ACTIVE_DRAFT_KEY);
+            if (draft) { const obj = JSON.parse(draft); if (obj && obj.id) out.push(obj); }
+          } catch {}
+          return out;
+        };
+
+        try { sources.push(readWebStore(window.localStorage)); } catch {}
+        try { sources.push(readWebStore(window.sessionStorage)); } catch {}
+        try {
+          if (typeof window.name === 'string' && window.name.startsWith(WIN_NAME_PREFIX)) {
+            const arr = JSON.parse(window.name.slice(WIN_NAME_PREFIX.length));
+            if (Array.isArray(arr)) sources.push(arr);
+          }
+        } catch {}
+
+        const byId = new Map();
+        for (const list of sources) {
+          for (const proj of list) {
+            if (!proj || !proj.id) continue;
+            const cur = byId.get(proj.id);
+            if (!cur || (Number(proj.updatedAt) || 0) > (Number(cur.updatedAt) || 0)) {
+              byId.set(proj.id, proj);
+            }
+          }
+        }
+        return Array.from(byId.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      };
+
+      const persistProject = async (proj) => {
+        const stamped = { ...proj, updatedAt: Date.now() };
+        delete stamped._stripped;
+        const lsOk = saveSyncFallback(stamped, state.projects);
+        let idbOk = false;
+        try {
+          const db = await openDB();
+          await new Promise((res, rej) => {
+            const tx = db.transaction('projects', 'readwrite');
+            tx.objectStore('projects').put(stamped);
+            tx.oncomplete = () => res();
+            tx.onerror = () => rej(tx.error);
+          });
+          db.close();
+          idbOk = true;
+        } catch {}
+
+        const exists = state.projects.some(p => p.id === stamped.id);
+        state.projects = exists
+          ? state.projects.map(p => p.id === stamped.id ? stamped : p)
+          : [stamped, ...state.projects];
+        state.projects.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+        updateSaveUI((lsOk || idbOk) ? 'saved' : 'error', stamped.updatedAt);
+        return lsOk || idbOk;
+      };
+
+      const deleteProjectStorage = async (id) => {
+        state.projects = state.projects.filter(p => p.id !== id);
+        try {
+          const db = await openDB();
+          await new Promise((res) => {
+            const tx = db.transaction('projects', 'readwrite');
+            tx.objectStore('projects').delete(id);
+            tx.oncomplete = () => res();
+            tx.onerror = () => res();
+          });
+          db.close();
+        } catch {}
+        saveSyncFallback(null, state.projects);
+      };
+
+      const updateSaveUI = (status, ts) => {
+        const btn = document.getElementById('btnManualSave');
+        const txt = document.getElementById('saveStatusText');
+        const timeEl = document.getElementById('saveTimeText');
+        if (status === 'saving') {
+          txt.textContent = 'يحفظ...';
+          return;
+        }
+        if (state.storageHealth.blocked || status === 'error') {
+          btn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border border-rose-400/50 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 transition';
+          txt.textContent = 'التخزين محظور';
+          timeEl.textContent = '';
+        } else if (state.storageHealth.ephemeral || state.storageHealth.isGoogleEmbed) {
+          btn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#d8a234]/50 bg-[#d8a234]/10 text-[#9c7016] dark:text-[#f2c66d] transition';
+          txt.textContent = 'محفوظ (تضمين)';
+          if (ts) timeEl.textContent = new Date(ts).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+        } else {
+          btn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#4d9142]/30 bg-[#4d9142]/10 dark:bg-[#223d20] text-[#4d9142] dark:text-[#a8e69f] transition';
+          txt.textContent = 'محفوظ على جهازك';
+          if (ts) timeEl.textContent = new Date(ts).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+        }
+      };
+
+      const scheduleAutoSave = () => {
+        if (!state.activeProject) return;
+        state.activeProject.updatedAt = Date.now();
+        updateSaveUI('saving');
+        saveSyncFallback(state.activeProject, state.projects);
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => persistProject(state.activeProject), 220);
+      };
+
+      const pushHistory = () => {
+        if (!state.activeProject) return;
+        state.historyPast.push(JSON.parse(JSON.stringify(state.activeProject)));
+        if (state.historyPast.length > 40) state.historyPast.shift();
+        state.historyFuture = [];
+        updateUndoButtons();
+      };
+
+      const updateUndoButtons = () => {
+        document.getElementById('btnUndo').disabled = state.historyPast.length === 0;
+        document.getElementById('btnRedo').disabled = state.historyFuture.length === 0;
+      };
+
+      // ----------------------------------------------------------------------
+      // 5. RENDERING FUNCTIONS
+      // ----------------------------------------------------------------------
+      const renderMeta = () => {
+        const m = state.activeProject.meta;
+        document.getElementById('headerProjectTitle').textContent = m.title || 'سيناريو جديد';
+        document.getElementById('headerProjectVersion').textContent = m.version || 'v1.0';
+
+        document.getElementById('metaClient').value = m.client || '';
+        document.getElementById('metaTitle').value = m.title || '';
+        document.getElementById('metaWriter').value = m.writer || '';
+        document.getElementById('metaVideoType').value = m.videoType || 'تصوير';
+        document.getElementById('metaPlatform').value = m.platform || 'Reels / TikTok';
+        document.getElementById('metaTargetDuration').value = m.targetDuration ?? '';
+        document.getElementById('metaVersion').value = m.version || 'v1.0';
+        document.getElementById('metaDate').value = m.date || '';
+        document.getElementById('metaGoal').value = m.goal || '';
+        document.getElementById('metaAudience').value = m.audience || '';
+        document.getElementById('metaVoiceTone').value = m.voiceTone || '';
+        document.getElementById('metaConcept').value = m.concept || '';
+        document.getElementById('metaVisualStyle').value = m.visualStyle || '';
+
+        // Aspect Ratio Chips
+        const chipsWrap = document.getElementById('aspectRatioChips');
+        chipsWrap.innerHTML = ASPECT_RATIOS.map(r => {
+          const active = m.aspectRatio === r.id;
+          return `
+            <button type="button" data-ratio="${r.id}" title="${r.label}"
+              class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                active
+                  ? 'bg-[#4E1D4E] text-white border-[#4E1D4E] shadow-sm'
+                  : 'bg-[#f4f4f5] dark:bg-[#27272a] text-[#18181b] dark:text-[#c084fc] border-[#e4e4e7] dark:border-[#27272a] hover:border-[#4E1D4E]'
+              }">
+              <svg viewBox="0 0 20 20" fill="none" class="w-3.5 h-3.5 shrink-0">
+                <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="2" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+              <span dir="ltr">${r.id}</span>
+            </button>
+          `;
+        }).join('');
+
+        chipsWrap.querySelectorAll('button').forEach(btn => {
+          btn.onclick = () => {
+            pushHistory();
+            state.activeProject.meta.aspectRatio = btn.dataset.ratio;
+            renderMeta();
+            scheduleAutoSave();
+          };
+        });
+      };
+
+      const renderOptionalColumnsMenu = () => {
+        const optVisible = state.activeProject.tableSettings?.visibleOptionalColumns || [];
+        const badge = document.getElementById('optColsBadge');
+        if (optVisible.length > 0) {
+          badge.textContent = optVisible.length;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        const listEl = document.getElementById('optionalColumnsList');
+        listEl.innerHTML = ALL_COLUMNS.filter(c => !c.core).map(col => {
+          const checked = optVisible.includes(col.id);
+          return `
+            <button type="button" data-opt-col="${col.id}" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[#f4f4f5] dark:hover:bg-[#27272a] text-xs font-semibold transition">
+              <span class="flex items-center gap-2">
+                <i data-lucide="${col.icon}" class="w-3.5 h-3.5 text-[#4E1D4E] dark:text-[#c084fc]"></i>
+                <span>${col.label}</span>
+              </span>
+              <span class="w-4 h-4 rounded flex items-center justify-center border ${checked ? 'bg-[#4E1D4E] border-[#4E1D4E] text-white' : 'border-[#a1a1aa] dark:border-[#52525b]'}">
+                ${checked ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('button').forEach(btn => {
+          btn.onclick = () => {
+            pushHistory();
+            const id = btn.dataset.optCol;
+            const cur = state.activeProject.tableSettings.visibleOptionalColumns || [];
+            state.activeProject.tableSettings.visibleOptionalColumns = cur.includes(id)
+              ? cur.filter(x => x !== id)
+              : [...cur, id];
+            renderOptionalColumnsMenu();
+            renderTable();
+            updateFooterStatus();
+            scheduleAutoSave();
+          };
+        });
+        refreshIcons();
+      };
+
+      const applySelectionClasses = () => {
+        const tbody = document.getElementById('scenarioTableBody');
+        const s = state.selection;
+        const minR = s ? Math.min(s.startRow, s.endRow) : -1;
+        const maxR = s ? Math.max(s.startRow, s.endRow) : -1;
+        const minC = s ? Math.min(s.startCol, s.endCol) : -1;
+        const maxC = s ? Math.max(s.startCol, s.endCol) : -1;
+
+        tbody.querySelectorAll('.cell-td').forEach(td => {
+          const r = Number(td.dataset.row);
+          const c = Number(td.dataset.col);
+          const isSel = s && r >= minR && r <= maxR && c >= minC && c <= maxC;
+          const isAnc = s && s.startRow === r && s.startCol === c;
+          td.classList.toggle('is-selected', !!isSel);
+          td.classList.toggle('is-anchor', !!isAnc);
+        });
+      };
+
+      const autoSizeTextarea = (el) => {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = Math.max(46, el.scrollHeight) + 'px';
+      };
+
+      const renderTable = () => {
+        const cols = getVisibleColumns();
+        const showDur = isDurationVisible();
+        const colWidths = state.activeProject.tableSettings?.columnWidths || {};
+        const rowHeights = state.activeProject.tableSettings?.rowHeights || {};
+
+        // Render Header
+        const thead = document.getElementById('scenarioTableHead');
+        thead.innerHTML = `
+          <tr class="bg-[#18181b] text-white">
+            <th style="width:84px" class="sticky right-0 z-30 bg-[#18181b] border-l border-b border-[#3f3f46] px-2 py-2.5 text-center text-xs font-bold">
+              <div class="flex items-center justify-center gap-1">
+                <i data-lucide="hash" class="w-3.5 h-3.5 text-[#d8a234]"></i>
+                <span>المشهد</span>
+              </div>
+            </th>
+            ${cols.map(col => {
+              const w = colWidths[col.id] || col.defaultWidth;
+              return `
+                <th data-col-id="${col.id}" style="width:${w}px" class="relative border-l border-b border-[#3f3f46] px-2.5 py-2.5 text-right text-xs font-bold">
+                  <div class="flex items-center gap-1.5 truncate">
+                    <i data-lucide="${col.icon}" class="w-3.5 h-3.5 text-[#c084fc] shrink-0"></i>
+                    <span class="truncate">${col.label}</span>
+                  </div>
+                  <div data-resize-col="${col.id}" class="absolute top-0 bottom-0 left-0 w-1.5 cursor-col-resize hover:bg-[#d8a234] transition-colors" title="اسحب لتغيير عرض العمود"></div>
+                </th>
+              `;
+            }).join('')}
+          </tr>
+        `;
+
+        // Bind column resizers
+        thead.querySelectorAll('[data-resize-col]').forEach(handle => {
+          handle.onmousedown = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const colId = handle.dataset.resizeCol;
+            const th = handle.parentElement;
+            const startX = e.clientX;
+            const startW = th.offsetWidth;
+            const onMove = (ev) => {
+              const nw = Math.max(70, Math.min(580, startW + (startX - ev.clientX)));
+              th.style.width = nw + 'px';
+              state.activeProject.tableSettings.columnWidths[colId] = nw;
+            };
+            const onUp = () => {
+              window.removeEventListener('mousemove', onMove);
+              window.removeEventListener('mouseup', onUp);
+              scheduleAutoSave();
+            };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+          };
+        });
+
+        // Render Body
+        const tbody = document.getElementById('scenarioTableBody');
+        let cum = 0;
+        tbody.innerHTML = state.activeProject.scenes.map((scene, rowIdx) => {
+          const start = cum;
+          const dur = Number(scene.duration) || 0;
+          cum += dur;
+          const timeRange = `${formatTime(start)}–${formatTime(cum)}`;
+          const rh = rowHeights[scene.id] || 66;
+          const rowBg = rowIdx % 2 === 1 ? 'bg-[#fcfafc] dark:bg-[#1c0c20]' : 'bg-white dark:bg-[#18181b]';
+
+          const cellsHtml = cols.map((col, colIdx) => {
+            const val = scene[col.id] ?? '';
+            let inner = '';
+
+            if (col.type === 'number') {
+              inner = `<input type="number" min="0" dir="ltr" data-r="${rowIdx}" data-c="${colIdx}" data-field="${col.id}" value="${escHtml(val)}" placeholder="${col.placeholder}" class="cell-input text-center text-xs sm:text-[13px] font-bold text-[#18181b] dark:text-[#f4f4f5] placeholder:text-[#71717a]" />`;
+            } else if (col.type === 'select') {
+              inner = `
+                <select data-r="${rowIdx}" data-c="${colIdx}" data-field="${col.id}" class="cell-input text-xs font-bold text-[#18181b] dark:text-[#f4f4f5] cursor-pointer">
+                  <option value="" class="bg-white dark:bg-[#18181b]">— ${col.placeholder} —</option>
+                  ${col.options.map(o => `<option value="${escHtml(o)}" ${val === o ? 'selected' : ''} class="bg-white dark:bg-[#18181b]">${escHtml(o)}</option>`).join('')}
+                </select>
+              `;
+            } else if (col.id === 'sceneRef') {
+              const isUrl = typeof val === 'string' && /^https?:\/\//i.test(val.trim());
+              inner = `
+                <div class="flex flex-col gap-1.5 flex-1 h-full bg-transparent">
+                  ${scene.sceneRefImage ? `
+                    <div class="relative w-full h-16 rounded overflow-hidden border border-[#e4e4e7] dark:border-[#27272a]">
+                      <img src="${scene.sceneRefImage}" data-lightbox-row="${rowIdx}" class="w-full h-full object-cover cursor-pointer" />
+                      <button type="button" data-del-scimg="${rowIdx}" class="absolute top-1 left-1 p-0.5 rounded bg-black/60 text-white hover:bg-rose-600"><i data-lucide="x" class="w-3 h-3"></i></button>
+                    </div>
+                  ` : ''}
+                  <textarea rows="2" dir="auto" data-r="${rowIdx}" data-c="${colIdx}" data-field="${col.id}" placeholder="${col.placeholder}" class="cell-input text-xs sm:text-[13px] leading-relaxed text-[#18181b] dark:text-[#f4f4f5] placeholder:text-[#71717a]">${escHtml(val)}</textarea>
+                  <div class="flex items-center justify-between gap-1 pt-0.5">
+                    <label class="flex items-center gap-1 text-[10px] font-bold text-[#4E1D4E] dark:text-[#c084fc] hover:underline cursor-pointer">
+                      <i data-lucide="upload" class="w-3 h-3"></i><span>صورة</span>
+                      <input type="file" accept="image/*" data-upload-scimg="${rowIdx}" class="hidden" />
+                    </label>
+                    ${isUrl ? `<a href="${escHtml(val.trim())}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-0.5 text-[10px] font-bold text-[#4d9142] hover:underline"><span>فتح</span><i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+                  </div>
+                </div>
+              `;
+            } else {
+              inner = `
+                <textarea rows="2" dir="auto" data-r="${rowIdx}" data-c="${colIdx}" data-field="${col.id}" placeholder="${col.placeholder}" class="cell-input text-xs sm:text-[13px] leading-relaxed text-[#18181b] dark:text-[#f4f4f5] placeholder:text-[#71717a]">${escHtml(val)}</textarea>
+                <button type="button" data-expand-r="${rowIdx}" data-expand-f="${col.id}" data-expand-l="${col.label}" class="cell-expand-btn opacity-0 absolute top-1 left-1 p-1 rounded bg-white/90 dark:bg-[#27272a]/90 border border-[#e4e4e7] dark:border-[#27272a] text-[#4E1D4E] dark:text-[#c084fc] hover:bg-[#4E1D4E] hover:text-white transition" title="توسيع المحرر">
+                  <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                </button>
+              `;
+            }
+
+            return `
+              <td class="cell-td border-l border-b border-[#e4e4e7] dark:border-[#27272a] transition-colors" data-row="${rowIdx}" data-col="${colIdx}">
+                <div class="cell-inner h-full w-full flex flex-col p-1.5 relative bg-transparent" style="min-height:${rh}px">
+                  ${inner}
+                </div>
+              </td>
+            `;
+          }).join('');
+
+          return `
+            <tr class="row-tr ${rowBg} transition-colors" data-row-idx="${rowIdx}">
+              <td class="sticky right-0 z-10 bg-[#f6f2f7] dark:bg-[#2a1330] border-l border-b border-[#e4e4e7] dark:border-[#27272a] p-0 align-top relative" style="height:1px">
+                <div class="row-inner h-full flex flex-col items-center justify-between py-2 px-1" style="min-height:${rh}px">
+                  <div class="flex items-center gap-0.5">
+                    <span draggable="true" data-drag-row="${rowIdx}" class="cursor-grab active:cursor-grabbing text-[#71717a] hover:text-[#4E1D4E] p-0.5" title="اسحب لإعادة الترتيب">
+                      <i data-lucide="grip-vertical" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <span class="text-xs font-extrabold text-[#18181b] dark:text-[#c084fc]">#${rowIdx + 1}</span>
+                  </div>
+                  ${showDur ? `<span dir="ltr" data-timing-row="${rowIdx}" class="text-[10px] font-bold text-[#71717a] dark:text-[#a1a1aa] bg-white/80 dark:bg-[#09090b]/70 px-1.5 py-0.5 rounded">${timeRange}</span>` : ''}
+                  <button type="button" data-insert-after="${rowIdx}" class="row-insert-btn opacity-0 p-0.5 rounded bg-[#4E1D4E]/10 hover:bg-[#4E1D4E] text-[#4E1D4E] hover:text-white transition" title="إدراج مشهد أسفل هذا الصف">
+                    <i data-lucide="plus" class="w-3 h-3"></i>
+                  </button>
+                </div>
+                <div data-resize-row="${scene.id}" class="absolute left-0 right-0 bottom-0 h-1.5 cursor-row-resize hover:bg-[#d8a234] transition-colors" title="اسحب لتغيير ارتفاع الصف"></div>
+              </td>
+              ${cellsHtml}
+            </tr>
+          `;
+        }).join('');
+
+        // Auto-size all textareas
+        tbody.querySelectorAll('textarea.cell-input').forEach(autoSizeTextarea);
+
+        // Bind cell selection & editing
+        tbody.querySelectorAll('.cell-td').forEach(td => {
+          td.onmousedown = () => {
+            const r = Number(td.dataset.row);
+            const c = Number(td.dataset.col);
+            state.selection = { startRow: r, startCol: c, endRow: r, endCol: c };
+            state.isSelecting = true;
+            applySelectionClasses();
+          };
+          td.onmouseenter = () => {
+            if (state.isSelecting && state.selection) {
+              state.selection.endRow = Number(td.dataset.row);
+              state.selection.endCol = Number(td.dataset.col);
+              applySelectionClasses();
+            }
+          };
+        });
+
+        tbody.querySelectorAll('.cell-input').forEach(el => {
+          el.onfocus = () => {
+            const r = Number(el.dataset.r);
+            const c = Number(el.dataset.c);
+            state.selection = { startRow: r, startCol: c, endRow: r, endCol: c };
+            applySelectionClasses();
+          };
+          el.oninput = () => {
+            const r = Number(el.dataset.r);
+            const f = el.dataset.field;
+            const v = f === 'duration' ? (el.value === '' ? '' : Number(el.value)) : el.value;
+            state.activeProject.scenes[r][f] = v;
+            if (el.tagName === 'TEXTAREA') autoSizeTextarea(el);
+            if (f === 'duration') updateTimingsInPlace();
+            updateFooterStatus();
+            scheduleAutoSave();
+          };
+          el.onchange = () => {
+            if (el.tagName === 'SELECT') {
+              pushHistory();
+              state.activeProject.scenes[Number(el.dataset.r)][el.dataset.field] = el.value;
+              scheduleAutoSave();
+            }
+          };
+        });
+
+        // Expand cell modal buttons
+        tbody.querySelectorAll('[data-expand-r]').forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            openExpandedCellModal(Number(btn.dataset.expandR), btn.dataset.expandF, btn.dataset.expandL);
+          };
+        });
+
+        // Insert scene below buttons
+        tbody.querySelectorAll('[data-insert-after]').forEach(btn => {
+          btn.onclick = () => addScene(Number(btn.dataset.insertAfter) + 1);
+        });
+
+        // Scene ref image upload / delete / lightbox
+        tbody.querySelectorAll('[data-upload-scimg]').forEach(inp => {
+          inp.onchange = (e) => {
+            const file = e.target.files?.[0];
+            if (!file || !file.type.startsWith('image/')) return;
+            const r = Number(inp.dataset.uploadScimg);
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              pushHistory();
+              state.activeProject.scenes[r].sceneRefImage = ev.target.result;
+              renderTable();
+              scheduleAutoSave();
+              notify('تم إرفاق صورة المرجع للمشهد');
+            };
+            reader.readAsDataURL(file);
+          };
+        });
+        tbody.querySelectorAll('[data-del-scimg]').forEach(btn => {
+          btn.onclick = () => {
+            pushHistory();
+            state.activeProject.scenes[Number(btn.dataset.delScimg)].sceneRefImage = '';
+            renderTable();
+            scheduleAutoSave();
+          };
+        });
+        tbody.querySelectorAll('[data-lightbox-row]').forEach(img => {
+          img.onclick = () => openLightbox(img.src, `مرجع مشهد #${Number(img.dataset.lightboxRow) + 1}`);
+        });
+
+        // Row drag & drop reorder
+        tbody.querySelectorAll('[data-drag-row]').forEach(handle => {
+          handle.ondragstart = () => { state.dragRowIdx = Number(handle.dataset.dragRow); };
+          handle.ondragend = () => {
+            state.dragRowIdx = null;
+            tbody.querySelectorAll('.row-tr').forEach(tr => tr.classList.remove('drag-over'));
+          };
+        });
+        tbody.querySelectorAll('.row-tr').forEach(tr => {
+          tr.ondragover = (e) => {
+            e.preventDefault();
+            tbody.querySelectorAll('.row-tr').forEach(x => x.classList.remove('drag-over'));
+            if (state.dragRowIdx !== null && Number(tr.dataset.rowIdx) !== state.dragRowIdx) {
+              tr.classList.add('drag-over');
+            }
+          };
+          tr.ondrop = () => {
+            const targetIdx = Number(tr.dataset.rowIdx);
+            if (state.dragRowIdx !== null && state.dragRowIdx !== targetIdx) {
+              pushHistory();
+              const [moved] = state.activeProject.scenes.splice(state.dragRowIdx, 1);
+              state.activeProject.scenes.splice(targetIdx, 0, moved);
+              renderTable();
+              renderReferences();
+              updateFooterStatus();
+              scheduleAutoSave();
+            }
+            state.dragRowIdx = null;
+          };
+        });
+
+        // Row height resizers
+        tbody.querySelectorAll('[data-resize-row]').forEach(handle => {
+          handle.onmousedown = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const sceneId = handle.dataset.resizeRow;
+            const tr = handle.closest('tr');
+            const startY = e.clientY;
+            const startH = tr.offsetHeight;
+            const onMove = (ev) => {
+              const nh = Math.max(52, Math.min(420, startH + (ev.clientY - startY)));
+              tr.querySelectorAll('.row-inner, .cell-inner').forEach(el => { el.style.minHeight = nh + 'px'; });
+              state.activeProject.tableSettings.rowHeights[sceneId] = nh;
+            };
+            const onUp = () => {
+              window.removeEventListener('mousemove', onMove);
+              window.removeEventListener('mouseup', onUp);
+              scheduleAutoSave();
+            };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+          };
+        });
+
+        applySelectionClasses();
+        refreshIcons();
+      };
+
+      const updateTimingsInPlace = () => {
+        let cum = 0;
+        state.activeProject.scenes.forEach((s, idx) => {
+          const start = cum;
+          cum += Number(s.duration) || 0;
+          const badge = document.querySelector(`[data-timing-row="${idx}"]`);
+          if (badge) badge.textContent = `${formatTime(start)}–${formatTime(cum)}`;
+        });
+      };
+
+      const updateFooterStatus = () => {
+        const proj = state.activeProject;
+        if (!proj) return;
+        const scenes = proj.scenes;
+        const showDur = isDurationVisible();
+
+        document.getElementById('footerScenesCount').textContent = `المشاهد: ${scenes.length}`;
+
+        const durWrap = document.getElementById('footerDurationWrap');
+        if (showDur) {
+          const total = scenes.reduce((a, s) => a + (Number(s.duration) || 0), 0);
+          const target = Number(proj.meta.targetDuration) || 0;
+          durWrap.classList.remove('hidden');
+          document.getElementById('footerDurationText').textContent = `المدة الإجمالية: ${total}ث (${formatTime(total)})`;
+          const overBadge = document.getElementById('footerOverDurBadge');
+          if (target > 0 && total > target) {
+            overBadge.textContent = `تجاوزت المستهدف (${target}ث)`;
+            overBadge.classList.remove('hidden');
+          } else {
+            overBadge.classList.add('hidden');
+          }
+        } else {
+          durWrap.classList.add('hidden');
+        }
+
+        // Completeness
+        const issues = [];
+        let checks = 3, passed = 0;
+        if (proj.meta.client?.trim()) passed++; else issues.push('العميل غير محدد');
+        if (proj.meta.title?.trim()) passed++; else issues.push('عنوان المشروع غير محدد');
+        if (proj.meta.writer?.trim()) passed++; else issues.push('اسم الكاتب غير محدد');
+
+        scenes.forEach((s, idx) => {
+          checks += showDur ? 3 : 2;
+          if (showDur) {
+            if (Number(s.duration) > 0) passed++; else issues.push(`مشهد #${idx + 1}: المدة فارغة`);
+          }
+          if (s.visualDescription?.trim()) passed++; else issues.push(`مشهد #${idx + 1}: الوصف البصري للمشهد فارغ`);
+          if (s.motion?.trim()) passed++; else issues.push(`مشهد #${idx + 1}: الحركة والتنفيذ فارغة`);
+        });
+
+        const pct = checks > 0 ? Math.round((passed / checks) * 100) : 0;
+        document.getElementById('completenessText').textContent = `اكتمال السيناريو: ${pct}%`;
+        document.getElementById('issuesPercentText').textContent = `${pct}%`;
+        const bar = document.getElementById('completenessBar');
+        bar.style.width = `${pct}%`;
+        bar.className = `h-full transition-all ${pct === 100 ? 'bg-[#4d9142]' : 'bg-[#4E1D4E]'}`;
+
+        const issuesEl = document.getElementById('issuesList');
+        if (issues.length === 0) {
+          issuesEl.innerHTML = `<p class="text-xs text-[#4d9142] font-bold">جميع الحقول الأساسية مكتملة!</p>`;
+        } else {
+          issuesEl.innerHTML = `<ul class="space-y-1 text-[11px] text-[#52525b] dark:text-[#d4d4d8]">${
+            issues.slice(0, 15).map(i => `<li class="flex items-start gap-1.5"><span class="text-[#d8a234]">•</span><span>${escHtml(i)}</span></li>`).join('')
+          }${issues.length > 15 ? `<li class="text-[10px] opacity-70">+ ${issues.length - 15} تنبيهات أخرى</li>` : ''}</ul>`;
+        }
+      };
+
+      const renderReferences = () => {
+        const refs = state.activeProject.references || [];
+        document.getElementById('refsCountBadge').textContent = refs.length;
+
+        // Populate link form scene dropdown
+        const sel = document.getElementById('newRefScene');
+        sel.innerHTML = `<option value="all">للمشروع كاملاً</option>` +
+          state.activeProject.scenes.map((s, i) => `<option value="${s.id}">مشهد #${i + 1}</option>`).join('');
+
+        // Populate link form aspect chips
+        const aspWrap = document.getElementById('newRefAspects');
+        aspWrap.innerHTML = REF_ASPECTS.map(a => {
+          const active = state.newRefAspects.includes(a);
+          return `<button type="button" data-new-asp="${a}" class="px-2 py-0.5 rounded-full text-[11px] font-bold border transition ${active ? 'bg-[#4E1D4E] text-white border-[#4E1D4E]' : 'bg-white dark:bg-[#09090b] border-[#e4e4e7] dark:border-[#27272a]'}">${a}</button>`;
+        }).join('');
+        aspWrap.querySelectorAll('button').forEach(b => {
+          b.onclick = () => {
+            const a = b.dataset.newAsp;
+            state.newRefAspects = state.newRefAspects.includes(a)
+              ? state.newRefAspects.filter(x => x !== a)
+              : [...state.newRefAspects, a];
+            renderReferences();
+          };
+        });
+
+        const container = document.getElementById('referencesContainer');
+        if (refs.length === 0) {
+          container.innerHTML = `<div class="border-2 border-dashed border-[#e4e4e7] dark:border-[#27272a] rounded-xl py-6 px-4 text-center text-xs text-[#71717a] dark:text-[#a1a1aa]">اسحب الصور وأفلتها هنا، أو الصق صورة مباشرة بـ <span class="font-bold" dir="ltr">Ctrl+V</span>، أو أضف روابط مرجعية للمشروع.</div>`;
+          return;
+        }
+
+        container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">${
+          refs.map((ref, idx) => `
+            <div class="rounded-xl border border-[#e4e4e7] dark:border-[#27272a] bg-[#f4f4f5] dark:bg-[#27272a] overflow-hidden flex flex-col">
+              ${ref.imageData ? `
+                <div data-ref-img="${idx}" class="relative h-36 bg-black/5 cursor-pointer overflow-hidden group">
+                  <img src="${ref.imageData}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                </div>
+              ` : ''}
+              <div class="p-2.5 flex flex-col gap-1.5 flex-1">
+                <div class="flex items-start justify-between gap-1.5">
+                  <input type="text" dir="auto" data-ref-title="${ref.id}" value="${escHtml(ref.title)}" placeholder="عنوان المرجع" class="w-full bg-transparent text-xs font-extrabold outline-none" />
+                  <div class="flex items-center gap-0.5 shrink-0">
+                    <button type="button" data-ref-move="${idx}:-1" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded hover:bg-white dark:hover:bg-[#09090b] disabled:opacity-30"><i data-lucide="arrow-right" class="w-3 h-3"></i></button>
+                    <button type="button" data-ref-move="${idx}:1" ${idx === refs.length - 1 ? 'disabled' : ''} class="p-1 rounded hover:bg-white dark:hover:bg-[#09090b] disabled:opacity-30"><i data-lucide="arrow-left" class="w-3 h-3"></i></button>
+                    <button type="button" data-ref-del="${ref.id}" class="p-1 rounded text-rose-500 hover:bg-rose-500/10"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                  </div>
+                </div>
+                <textarea rows="2" dir="auto" data-ref-desc="${ref.id}" placeholder="وصف الجانب المطلوب الاستفادة منه..." class="w-full bg-transparent text-[11px] outline-none resize-none text-[#52525b] dark:text-[#d4d4d8]">${escHtml(ref.description)}</textarea>
+                <div class="flex flex-wrap gap-1">
+                  ${REF_ASPECTS.map(a => {
+                    const on = (ref.aspects || []).includes(a);
+                    return `<button type="button" data-ref-asp="${ref.id}:${a}" class="px-1.5 py-0.5 rounded text-[10px] font-bold transition ${on ? 'bg-[#4E1D4E] text-white' : 'bg-white dark:bg-[#09090b] text-[#71717a] dark:text-[#a1a1aa] hover:text-[#4E1D4E]'}">${a}</button>`;
+                  }).join('')}
+                </div>
+                <div class="mt-auto pt-1.5 border-t border-[#e4e4e7]/70 dark:border-[#27272a] flex items-center justify-between gap-2">
+                  <select data-ref-scene="${ref.id}" class="bg-white dark:bg-[#09090b] border border-[#e4e4e7] dark:border-[#27272a] rounded px-1.5 py-0.5 text-[10px] font-bold outline-none">
+                    <option value="all" ${ref.sceneId === 'all' ? 'selected' : ''}>المشروع كاملاً</option>
+                    ${state.activeProject.scenes.map((s, sIdx) => `<option value="${s.id}" ${ref.sceneId === s.id ? 'selected' : ''}>مشهد #${sIdx + 1}</option>`).join('')}
+                  </select>
+                  ${ref.url ? `<a href="${escHtml(ref.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 text-[11px] font-bold text-[#4E1D4E] dark:text-[#c084fc] hover:underline truncate"><i data-lucide="external-link" class="w-3 h-3 shrink-0"></i><span>فتح الرابط</span></a>` : ''}
+                </div>
+              </div>
+            </div>
+          `).join('')
+        }</div>`;
+
+        container.querySelectorAll('[data-ref-img]').forEach(div => {
+          div.onclick = () => {
+            const r = refs[Number(div.dataset.refImg)];
+            if (r?.imageData) openLightbox(r.imageData, r.title);
+          };
+        });
+        container.querySelectorAll('[data-ref-title]').forEach(inp => {
+          inp.oninput = () => {
+            const r = state.activeProject.references.find(x => x.id === inp.dataset.refTitle);
+            if (r) { r.title = inp.value; scheduleAutoSave(); }
+          };
+        });
+        container.querySelectorAll('[data-ref-desc]').forEach(ta => {
+          ta.oninput = () => {
+            const r = state.activeProject.references.find(x => x.id === ta.dataset.refDesc);
+            if (r) { r.description = ta.value; scheduleAutoSave(); }
+          };
+        });
+        container.querySelectorAll('[data-ref-scene]').forEach(s => {
+          s.onchange = () => {
+            const r = state.activeProject.references.find(x => x.id === s.dataset.refScene);
+            if (r) { r.sceneId = s.value; scheduleAutoSave(); }
+          };
+        });
+        container.querySelectorAll('[data-ref-asp]').forEach(b => {
+          b.onclick = () => {
+            const [id, asp] = b.dataset.refAsp.split(':');
+            const r = state.activeProject.references.find(x => x.id === id);
+            if (!r) return;
+            r.aspects = (r.aspects || []).includes(asp) ? r.aspects.filter(x => x !== asp) : [...(r.aspects || []), asp];
+            renderReferences();
+            scheduleAutoSave();
+          };
+        });
+        container.querySelectorAll('[data-ref-move]').forEach(b => {
+          b.onclick = () => {
+            const [idx, dir] = b.dataset.refMove.split(':').map(Number);
+            const target = idx + dir;
+            if (target < 0 || target >= state.activeProject.references.length) return;
+            pushHistory();
+            const arr = state.activeProject.references;
+            [arr[idx], arr[target]] = [arr[target], arr[idx]];
+            renderReferences();
+            scheduleAutoSave();
+          };
+        });
+        container.querySelectorAll('[data-ref-del]').forEach(b => {
+          b.onclick = () => {
+            pushHistory();
+            state.activeProject.references = state.activeProject.references.filter(x => x.id !== b.dataset.refDel);
+            renderReferences();
+            scheduleAutoSave();
+          };
+        });
+        refreshIcons();
+      };
+
+      const renderAll = () => {
+        renderMeta();
+        renderOptionalColumnsMenu();
+        renderTable();
+        renderReferences();
+        updateFooterStatus();
+        updateUndoButtons();
+      };
+
+      // ----------------------------------------------------------------------
+      // 6. SCENE & PROJECT ACTIONS
+      // ----------------------------------------------------------------------
+      const addScene = (atIndex = null) => {
+        pushHistory();
+        const sc = createEmptyScene();
+        if (atIndex === null || atIndex >= state.activeProject.scenes.length) {
+          state.activeProject.scenes.push(sc);
+        } else {
+          state.activeProject.scenes.splice(atIndex, 0, sc);
+        }
+        renderTable();
+        renderReferences();
+        updateFooterStatus();
+        scheduleAutoSave();
+      };
+
+      const duplicateSelectedScenes = () => {
+        const scenes = state.activeProject.scenes;
+        const s = state.selection;
+        const start = s ? Math.min(s.startRow, s.endRow) : scenes.length - 1;
+        const end = s ? Math.max(s.startRow, s.endRow) : scenes.length - 1;
+        if (start < 0) return;
+        pushHistory();
+        const clones = scenes.slice(start, end + 1).map(sc => ({ ...sc, id: genId() }));
+        scenes.splice(end + 1, 0, ...clones);
+        renderTable();
+        updateFooterStatus();
+        scheduleAutoSave();
+      };
+
+      const deleteSelectedScenes = () => {
+        const scenes = state.activeProject.scenes;
+        if (scenes.length <= 1) return notify('يجب الإبقاء على مشهد واحد على الأقل');
+        const s = state.selection;
+        const start = s ? Math.min(s.startRow, s.endRow) : scenes.length - 1;
+        const end = s ? Math.max(s.startRow, s.endRow) : scenes.length - 1;
+        pushHistory();
+        state.activeProject.scenes = scenes.filter((_, idx) => idx < start || idx > end);
+        if (state.activeProject.scenes.length === 0) state.activeProject.scenes = [createEmptyScene()];
+        state.selection = null;
+        renderTable();
+        renderReferences();
+        updateFooterStatus();
+        scheduleAutoSave();
+      };
+
+      const handleUndo = () => {
+        if (state.historyPast.length === 0) return;
+        state.historyFuture.unshift(JSON.parse(JSON.stringify(state.activeProject)));
+        state.activeProject = state.historyPast.pop();
+        renderAll();
+        scheduleAutoSave();
+      };
+
+      const handleRedo = () => {
+        if (state.historyFuture.length === 0) return;
+        state.historyPast.push(JSON.parse(JSON.stringify(state.activeProject)));
+        state.activeProject = state.historyFuture.shift();
+        renderAll();
+        scheduleAutoSave();
+      };
+
+      const handleImageFiles = (files) => {
+        let count = 0;
+        Array.from(files).forEach(file => {
+          if (!file.type.startsWith('image/')) return;
+          count++;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            pushHistory();
+            state.activeProject.references.push({
+              id: genId(), type: 'image', title: file.name.replace(/\.[^/.]+$/, ''),
+              url: '', description: '', aspects: [], sceneId: 'all', imageData: ev.target.result
+            });
+            renderReferences();
+            scheduleAutoSave();
+          };
+          reader.readAsDataURL(file);
+        });
+        if (count > 0) notify('تمت إضافة الصور إلى المراجع البصرية');
+      };
+
+      // ----------------------------------------------------------------------
+      // 7. EXPORTS (PDF, EXCEL, COPY TO EXCEL, MESSAGE, VOICEOVER, JSON)
+      // ----------------------------------------------------------------------
+      const copySelectionToExcel = async (forceFull = false) => {
+        const cols = getVisibleColumns();
+        const scenes = state.activeProject.scenes;
+        let r1 = 0, r2 = scenes.length - 1, c1 = 0, c2 = cols.length - 1, incHead = true;
+        if (!forceFull && state.selection) {
+          r1 = Math.min(state.selection.startRow, state.selection.endRow);
+          r2 = Math.max(state.selection.startRow, state.selection.endRow);
+          c1 = Math.min(state.selection.startCol, state.selection.endCol);
+          c2 = Math.max(state.selection.startCol, state.selection.endCol);
+          incHead = false;
+        }
+        const tsvRows = [], htmlRows = [];
+        if (incHead) {
+          const h = ['#', ...cols.map(c => c.label)];
+          tsvRows.push(h.join('\t'));
+          htmlRows.push(`<tr>${h.map(x => `<th style="background:#18181b;color:#fff;padding:6px;border:1px solid #e4e4e7;">${escHtml(x)}</th>`).join('')}</tr>`);
+        }
+        for (let r = r1; r <= r2; r++) {
+          const sc = scenes[r];
+          if (!sc) continue;
+          const tc = [], hc = [];
+          if (incHead) { tc.push(String(r + 1)); hc.push(`<td style="padding:6px;border:1px solid #e4e4e7;text-align:center;">${r + 1}</td>`); }
+          for (let c = c1; c <= c2; c++) {
+            const col = cols[c];
+            if (!col) continue;
+            const v = String(sc[col.id] ?? '');
+            tc.push(v.replace(/\t/g, ' ').replace(/\r?\n/g, ' '));
+            hc.push(`<td style="padding:6px;border:1px solid #e4e4e7;">${escHtml(v).replace(/\n/g, '<br/>')}</td>`);
+          }
+          tsvRows.push(tc.join('\t'));
+          htmlRows.push(`<tr>${hc.join('')}</tr>`);
+        }
+        const ok = await copyTextSafe(tsvRows.join('\n'), `<table dir="rtl" style="border-collapse:collapse;font-family:Cairo,sans-serif;">${htmlRows.join('')}</table>`);
+        notify(ok ? 'تم النسخ جاهزاً للصق في Excel' : 'تعذر النسخ إلى الحافظة');
+      };
+
+      const buildPrintHtml = (opts) => {
+        const proj = state.activeProject;
+        const { meta, scenes, references } = proj;
+        const cols = getVisibleColumns();
+        const showDur = isDurationVisible();
+        const totalDur = scenes.reduce((a, s) => a + (Number(s.duration) || 0), 0);
+
+        const metaItems = [
+          { l: 'العميل', v: meta.client }, { l: 'الكاتب', v: meta.writer },
+          { l: 'نوع الفيديو', v: meta.videoType }, { l: 'المنصة', v: meta.platform },
+          { l: 'الأبعاد', v: meta.aspectRatio },
+          ...(showDur ? [{ l: 'المدة المستهدفة / الفعلية', v: `${meta.targetDuration || 0}ث / ${totalDur}ث (${formatTime(totalDur)})` }] : meta.targetDuration ? [{ l: 'المدة المستهدفة', v: `${meta.targetDuration}ث` }] : []),
+          { l: 'النسخة', v: meta.version }, { l: 'التاريخ', v: meta.date }
+        ].filter(x => x.v);
+
+        const secBlocks = [
+          { l: 'الهدف', v: meta.goal }, { l: 'الجمهور', v: meta.audience },
+          { l: 'الفكرة والرسالة', v: meta.concept }, { l: 'التوجه الإخراجي', v: meta.visualStyle },
+          { l: 'نبرة الصوت', v: meta.voiceTone }
+        ].filter(x => x.v && x.v.trim());
+
+        let cum = 0;
+        const rowsHtml = scenes.map((sc, idx) => {
+          const st = cum;
+          cum += Number(sc.duration) || 0;
+          return `<tr>
+            <td style="text-align:center;font-weight:700;background:#f4f4f5;">
+              <div style="font-size:13px;color:${SIMAH_BRAND.darkPurple};">#${idx + 1}</div>
+              ${showDur ? `<div style="font-size:10px;color:#52525b;direction:ltr;">${formatTime(st)} - ${formatTime(cum)}</div>` : ''}
+            </td>
+            ${cols.map(col => {
+              const val = sc[col.id] ?? '';
+              const isUrl = typeof val === 'string' && /^https?:\/\//i.test(val.trim());
+              let content = isUrl
+                ? `<a href="${escHtml(val.trim())}" target="_blank" style="color:${SIMAH_BRAND.darkMagenta};word-break:break-all;">${escHtml(val.trim())}</a>`
+                : escHtml(val).replace(/\n/g, '<br/>');
+              if (col.id === 'sceneRef' && sc.sceneRefImage) {
+                content = `<img src="${sc.sceneRefImage}" style="max-width:100%;max-height:70px;border-radius:4px;margin-bottom:4px;display:block;" />` + content;
+              }
+              return `<td dir="auto" style="unicode-bidi:plaintext;${col.id === 'duration' ? 'text-align:center;font-weight:700;' : ''}">${content || '<span style="color:#a1a1aa;">—</span>'}</td>`;
+            }).join('')}
+          </tr>`;
+        }).join('');
+
+        const refsHtml = references.length ? `
+          <div style="margin-top:18px;">
+            <h2 class="sec-title">المراجع البصرية (References)</h2>
+            <div class="refs-grid">
+              ${references.map((r, i) => `
+                <div class="ref-card">
+                  ${r.imageData ? `<img src="${r.imageData}" class="ref-img" />` : ''}
+                  <div style="padding:8px;">
+                    <strong style="font-size:12px;color:${SIMAH_BRAND.darkPurple};">${i + 1}. ${escHtml(r.title || 'مرجع')}</strong>
+                    ${r.description ? `<p dir="auto" style="font-size:11px;margin:4px 0;color:#4a3c4d;">${escHtml(r.description)}</p>` : ''}
+                    ${r.url ? `<a href="${escHtml(r.url)}" target="_blank" style="font-size:10px;color:${SIMAH_BRAND.darkMagenta};word-break:break-all;direction:ltr;display:inline-block;">${escHtml(r.url)}</a>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8" />
+          <title>${escHtml(meta.title || SIMAH_BRAND.appTitle)}</title>
+          <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+          <style>
+            @page { size: ${opts.paper} ${opts.orientation}; margin: 12mm 10mm 14mm 10mm; }
+            * { box-sizing: border-box; }
+            body { font-family: 'Cairo', sans-serif; color: #18181b; background: #fff; margin: 0; padding: 14px; font-size: 11.5px; line-height: 1.55; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            @media print { body { padding: 0; } }
+            .hdr { display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid ${SIMAH_BRAND.darkMagenta}; padding-bottom:10px; margin-bottom:12px; }
+            .meta-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
+            .meta-box { background:#f4f4f5; border:1px solid ${SIMAH_BRAND.platinum}; border-radius:6px; padding:6px 10px; }
+            .sec-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:14px; }
+            .sec-card { border:1px solid ${SIMAH_BRAND.platinum}; border-right:3px solid ${SIMAH_BRAND.goldenrod}; border-radius:6px; padding:7px 10px; }
+            .sec-title { font-size:13.5px; font-weight:800; color:${SIMAH_BRAND.darkPurple}; margin:0 0 8px 0; border-bottom:1px solid ${SIMAH_BRAND.platinum}; padding-bottom:4px; }
+            table { width:100%; border-collapse:collapse; font-size:11px; }
+            thead { display:table-header-group; }
+            tr { break-inside:avoid; }
+            th { background:${SIMAH_BRAND.darkPurple}; color:#fff; padding:8px 7px; border:1px solid ${SIMAH_BRAND.darkPurple}; text-align:right; }
+            td { border:1px solid ${SIMAH_BRAND.platinum}; padding:7px 8px; vertical-align:top; word-wrap:break-word; }
+            tbody tr:nth-child(even) { background:#fdfbfd; }
+            .refs-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+            .ref-card { border:1px solid ${SIMAH_BRAND.platinum}; border-radius:8px; overflow:hidden; break-inside:avoid; }
+            .ref-img { width:100%; height:115px; object-fit:cover; display:block; }
+          </style></head><body>
+          <div class="hdr">
+            <div><div style="font-size:16px;font-weight:800;color:${SIMAH_BRAND.darkMagenta};">${SIMAH_BRAND.appTitle}</div><div style="font-size:11px;color:#52525b;">بريف إنتاج وسيناريو</div></div>
+            <div style="text-align:left;"><span style="background:${SIMAH_BRAND.darkMagenta};color:#fff;font-size:10px;font-weight:700;padding:2px 10px;border-radius:99px;">${escHtml(meta.version || 'v1.0')}</span><h1 style="font-size:18px;font-weight:800;color:${SIMAH_BRAND.darkPurple};margin:4px 0 0 0;" dir="auto">${escHtml(meta.title || 'سيناريو بدون عنوان')}</h1></div>
+          </div>
+          <div class="meta-grid">${metaItems.map(m => `<div class="meta-box"><div style="font-size:10px;color:#52525b;">${escHtml(m.l)}</div><div style="font-weight:700;color:${SIMAH_BRAND.darkPurple};" dir="auto">${escHtml(m.v)}</div></div>`).join('')}</div>
+          ${secBlocks.length ? `<div class="sec-grid">${secBlocks.map(b => `<div class="sec-card"><div style="font-size:10px;color:#52525b;font-weight:700;">${escHtml(b.l)}</div><div dir="auto" style="margin-top:2px;">${escHtml(b.v).replace(/\n/g, '<br/>')}</div></div>`).join('')}</div>` : ''}
+          <h2 class="sec-title">جدول السيناريو (${scenes.length} مشاهد)</h2>
+          <table><thead><tr><th style="width:66px;text-align:center;">المشهد</th>${cols.map(c => `<th>${escHtml(c.label)}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table>
+          ${refsHtml}
+        </body></html>`;
+      };
+
+      const loadExcelJS = () => {
+        if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+          s.onload = () => window.ExcelJS ? resolve(window.ExcelJS) : reject();
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      };
+
+      const exportExcelFile = async () => {
+        try {
+          notify('جاري إنشاء ملف Excel...');
+          const ExcelJS = await loadExcelJS();
+          const wb = new ExcelJS.Workbook();
+          const proj = state.activeProject;
+          const cols = getVisibleColumns();
+          const showDur = isDurationVisible();
+
+          const wsInfo = wb.addWorksheet('معلومات المشروع', { views: [{ rightToLeft: true }] });
+          wsInfo.columns = [{ header: 'البند', key: 'k', width: 24 }, { header: 'التفاصيل', key: 'v', width: 60 }];
+          wsInfo.getRow(1).eachCell(c => {
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3D1B43' } };
+            c.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+          });
+          const m = proj.meta;
+          [['العميل', m.client], ['المشروع', m.title], ['الكاتب', m.writer], ['نوع الفيديو', m.videoType],
+           ['المنصة', m.platform], ['الأبعاد', m.aspectRatio], ['المدة المستهدفة', m.targetDuration],
+           ['الهدف', m.goal], ['الجمهور', m.audience], ['الفكرة', m.concept], ['الإخراج', m.visualStyle],
+           ['نبرة الصوت', m.voiceTone], ['النسخة', m.version], ['التاريخ', m.date]
+          ].forEach(([k, v]) => wsInfo.addRow({ k, v: v || '' }));
+
+          const wsTbl = wb.addWorksheet('جدول السيناريو', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }] });
+          wsTbl.columns = [
+            { header: 'المشهد', key: 'n', width: 10 },
+            ...(showDur ? [{ header: 'التوقيت', key: 't', width: 16 }] : []),
+            ...cols.map(c => ({ header: c.label, key: c.id, width: Math.max(15, Math.round(c.defaultWidth / 7)) }))
+          ];
+          wsTbl.getRow(1).eachCell(c => {
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3D1B43' } };
+            c.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            c.alignment = { horizontal: 'center', vertical: 'middle' };
+          });
+
+          let cum = 0;
+          proj.scenes.forEach((sc, i) => {
+            const st = cum;
+            const d = Number(sc.duration) || 0;
+            cum += d;
+            const rowObj = { n: i + 1 };
+            if (showDur) rowObj.t = `${formatTime(st)} - ${formatTime(cum)}`;
+            cols.forEach(c => { rowObj[c.id] = c.id === 'duration' ? d : (sc[c.id] || ''); });
+            const row = wsTbl.addRow(rowObj);
+            row.eachCell(cell => {
+              cell.font = { name: 'Cairo', size: 10.5 };
+              cell.alignment = { horizontal: 'right', vertical: 'top', wrapText: true };
+            });
+          });
+
+          const buf = await wb.xlsx.writeBuffer();
+          const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${(m.title || 'Scenario').replace(/[\\/:*?"<>|]/g, '_')}.xlsx`;
+          a.click();
+          URL.revokeObjectURL(url);
+          notify('تم تحميل ملف Excel بنجاح');
+        } catch {
+          notify('تعذر تصدير ملف Excel');
+        }
+      };
+
+      const buildFormattedMessage = () => {
+        const { meta, scenes, references } = state.activeProject;
+        const cols = getVisibleColumns();
+        const showDur = isDurationVisible();
+        const total = scenes.reduce((a, s) => a + (Number(s.duration) || 0), 0);
+        const lines = [`🎬 *${meta.title || 'سيناريو جديد'}*`];
+        if (meta.client) lines.push(`🏢 العميل: ${meta.client}`);
+        if (meta.writer) lines.push(`✍️ الكاتب: ${meta.writer}`);
+        if (meta.videoType) lines.push(`🎥 نوع الفيديو: ${meta.videoType}`);
+        if (meta.platform || meta.aspectRatio) lines.push(`📱 المنصة: ${meta.platform || '-'} | الأبعاد: ${meta.aspectRatio || '-'}`);
+        if (showDur) lines.push(`⏱️ المدة الإجمالية: ${total}ث (${formatTime(total)}) | النسخة: ${meta.version || 'v1.0'}`);
+        if (meta.concept) lines.push(`\n💡 *الفكرة:* ${meta.concept}`);
+        if (meta.visualStyle) lines.push(`🎨 *الإخراج:* ${meta.visualStyle}`);
+        lines.push(`\n━━━━━━━━━━━━━━━\n📋 *المشاهد (${scenes.length})*\n━━━━━━━━━━━━━━━`);
+        let cum = 0;
+        scenes.forEach((sc, idx) => {
+          const st = cum;
+          const d = Number(sc.duration) || 0;
+          cum += d;
+          lines.push(showDur ? `\n*مشهد #${idx + 1}* (${d}ث | ${formatTime(st)} - ${formatTime(cum)})` : `\n*مشهد #${idx + 1}*`);
+          cols.forEach(c => {
+            if (c.id === 'duration') return;
+            const v = sc[c.id];
+            if (v && String(v).trim()) lines.push(`• ${c.label}: ${String(v).trim()}`);
+          });
+        });
+        if (references.length) {
+          lines.push(`\n━━━━━━━━━━━━━━━\n🔗 *المراجع البصرية*\n━━━━━━━━━━━━━━━`);
+          references.forEach((r, i) => lines.push(`${i + 1}. ${r.title || 'مرجع'}${r.url ? ' — ' + r.url : ''}`));
+        }
+        return lines.join('\n');
+      };
+
+      const buildVoiceoverScript = () => {
+        const { meta, scenes } = state.activeProject;
+        const hdr = [];
+        if (meta.title) hdr.push(`المشروع: ${meta.title}`);
+        if (meta.client) hdr.push(`العميل: ${meta.client}`);
+        if (meta.videoType) hdr.push(`نوع الفيديو: ${meta.videoType}`);
+        if (meta.voiceTone?.trim()) hdr.push(`نبرة الأداء: ${meta.voiceTone.trim()}`);
+        else if (meta.visualStyle?.trim()) hdr.push(`التوجه: ${meta.visualStyle.trim()}`);
+        const voLines = scenes.map(s => (s.voiceover || '').trim()).filter(Boolean);
+        const out = [];
+        if (hdr.length) { out.push(hdr.join('\n')); out.push('────────────────────'); }
+        out.push(voLines.length ? voLines.join('\n') : 'لا يوجد نص تعليق صوتي مكتوب حالياً.');
+        return out.join('\n\n');
+      };
+
+      const exportJsonFile = () => {
+        const blob = new Blob([JSON.stringify(state.activeProject, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(state.activeProject.meta.title || 'Scenario_Backup').replace(/[\\/:*?"<>|]/g, '_')}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        notify('تم حفظ نسخة المشروع بصيغة JSON');
+      };
+
+      const importJsonFile = (file) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed.meta || !Array.isArray(parsed.scenes)) throw new Error();
+            parsed.id = genId();
+            parsed.updatedAt = Date.now();
+            state.historyPast = [];
+            state.historyFuture = [];
+            state.activeProject = parsed;
+            renderAll();
+            scheduleAutoSave();
+            closeModal();
+            notify('تم استيراد المشروع بنجاح');
+          } catch { notify('ملف JSON غير صالح'); }
+        };
+        reader.readAsText(file);
+      };
+
+      // ----------------------------------------------------------------------
+      // 8. MODALS
+      // ----------------------------------------------------------------------
+      const closeModal = () => { document.getElementById('modalRoot').innerHTML = ''; };
+
+      const openLightbox = (src, title = '') => {
+        document.getElementById('modalRoot').innerHTML = `
+          <div id="modalOverlay" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="relative max-w-4xl max-h-[90vh] flex flex-col items-center gap-2" onclick="event.stopPropagation()">
+              <button id="mClose" class="self-end p-2 rounded-full bg-white/15 hover:bg-white/30 text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+              <img src="${src}" class="max-h-[80vh] max-w-full rounded-xl shadow-2xl" />
+              ${title ? `<p class="text-white text-xs font-bold">${escHtml(title)}</p>` : ''}
+            </div>
+          </div>`;
+        document.getElementById('modalOverlay').onclick = closeModal;
+        document.getElementById('mClose').onclick = closeModal;
+        refreshIcons();
+      };
+
+      const openExpandedCellModal = (rowIdx, field, label) => {
+        const val = state.activeProject.scenes[rowIdx][field] || '';
+        document.getElementById('modalRoot').innerHTML = `
+          <div id="modalOverlay" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-[#18181b] border border-[#e4e4e7] dark:border-[#27272a] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+              <div class="flex items-center justify-between px-4 py-3 border-b border-[#e4e4e7] dark:border-[#27272a]">
+                <h3 class="text-sm font-extrabold">تحرير: ${escHtml(label)} — مشهد #${rowIdx + 1}</h3>
+                <button id="mClose" class="p-1 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <div class="p-4">
+                <textarea id="expandedTa" rows="8" dir="auto" style="unicode-bidi:plaintext" class="w-full p-3 rounded-xl bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] text-sm leading-relaxed outline-none focus:border-[#4E1D4E]">${escHtml(val)}</textarea>
+              </div>
+              <div class="px-4 py-3 border-t border-[#e4e4e7] dark:border-[#27272a] flex justify-end">
+                <button id="mDone" class="px-4 py-1.5 rounded-lg bg-[#4E1D4E] text-white text-xs font-bold">تم</button>
+              </div>
+            </div>
+          </div>`;
+        const ta = document.getElementById('expandedTa');
+        ta.focus();
+        ta.oninput = () => {
+          state.activeProject.scenes[rowIdx][field] = ta.value;
+          const cellTa = document.querySelector(`textarea[data-r="${rowIdx}"][data-field="${field}"]`);
+          if (cellTa) { cellTa.value = ta.value; autoSizeTextarea(cellTa); }
+          updateFooterStatus();
+          scheduleAutoSave();
+        };
+        document.getElementById('modalOverlay').onclick = closeModal;
+        document.getElementById('mClose').onclick = closeModal;
+        document.getElementById('mDone').onclick = closeModal;
+        refreshIcons();
+      };
+
+      const openProjectsModal = () => {
+        const curId = state.activeProject.id;
+        document.getElementById('modalRoot').innerHTML = `
+          <div id="modalOverlay" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-[#18181b] border border-[#e4e4e7] dark:border-[#27272a] rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+              <div class="flex items-center justify-between px-4 py-3 border-b border-[#e4e4e7] dark:border-[#27272a]">
+                <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="folder-open" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc]"></i><span>المشاريع المحفوظة (${state.projects.length})</span></h3>
+                <button id="mClose" class="p-1 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <div class="px-4 py-2.5 bg-[#f4f4f5] dark:bg-[#18181b] border-b border-[#e4e4e7] dark:border-[#27272a] flex flex-wrap items-center gap-2">
+                <button id="mNewProj" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold"><i data-lucide="plus" class="w-3.5 h-3.5"></i> سيناريو جديد فارغ</button>
+                <button id="mNewVer" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] text-xs font-bold"><i data-lucide="tag" class="w-3.5 h-3.5 text-[#d8a234]"></i> نسخة جديدة (${incVersion(state.activeProject.meta.version)})</button>
+                <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] text-xs font-bold cursor-pointer"><i data-lucide="upload" class="w-3.5 h-3.5 text-[#4d9142]"></i> استيراد JSON<input id="mImportJson" type="file" accept=".json,application/json" class="hidden" /></label>
+              </div>
+              <div class="p-4 overflow-y-auto space-y-2 flex-1">
+                ${state.projects.map(p => `
+                  <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${p.id === curId ? 'border-[#4E1D4E] bg-[#4E1D4E]/5 dark:bg-[#4E1D4E]/15' : 'border-[#e4e4e7] dark:border-[#27272a]'}">
+                    <div data-open-proj="${p.id}" class="cursor-pointer flex-1 min-w-[200px]">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-extrabold">${escHtml(p.meta.title || 'سيناريو بدون عنوان')}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#f4f4f5] dark:bg-[#09090b] border border-[#e4e4e7] dark:border-[#27272a] font-bold">${escHtml(p.meta.version || 'v1.0')}</span>
+                      </div>
+                      <div class="text-[11px] text-[#71717a] dark:text-[#a1a1aa] mt-0.5">${escHtml(p.meta.client || 'بدون عميل')} • ${(p.scenes || []).length} مشاهد</div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button data-dup-proj="${p.id}" class="p-1.5 rounded-lg border border-[#e4e4e7] dark:border-[#27272a]" title="تكرار"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                      <button data-del-proj="${p.id}" class="p-1.5 rounded-lg border border-[#e4e4e7] dark:border-[#27272a] text-rose-500" title="حذف"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>`;
+
+        document.getElementById('modalOverlay').onclick = closeModal;
+        document.getElementById('mClose').onclick = closeModal;
+        document.getElementById('mNewProj').onclick = () => {
+          state.activeProject = createBlankProject();
+          state.historyPast = []; state.historyFuture = [];
+          renderAll(); scheduleAutoSave(); closeModal(); notify('تم إنشاء سيناريو جديد فارغ');
+        };
+        document.getElementById('mNewVer').onclick = () => {
+          const clone = JSON.parse(JSON.stringify(state.activeProject));
+          clone.id = genId(); clone.isExample = false;
+          clone.meta.version = incVersion(clone.meta.version);
+          clone.meta.date = new Date().toISOString().split('T')[0];
+          state.activeProject = clone;
+          state.historyPast = []; state.historyFuture = [];
+          renderAll(); scheduleAutoSave(); closeModal(); notify(`تم حفظ نسخة جديدة (${clone.meta.version})`);
+        };
+        document.getElementById('mImportJson').onchange = (e) => importJsonFile(e.target.files?.[0]);
+
+        document.querySelectorAll('[data-open-proj]').forEach(el => {
+          el.onclick = () => {
+            const p = state.projects.find(x => x.id === el.dataset.openProj);
+            if (!p) return;
+            state.activeProject = p;
+            state.historyPast = []; state.historyFuture = [];
+            saveSyncFallback(p, state.projects);
+            renderAll(); closeModal();
+          };
+        });
+        document.querySelectorAll('[data-dup-proj]').forEach(btn => {
+          btn.onclick = () => {
+            const p = state.projects.find(x => x.id === btn.dataset.dupProj);
+            if (!p) return;
+            const clone = JSON.parse(JSON.stringify(p));
+            clone.id = genId(); clone.isExample = false;
+            clone.meta.title = (clone.meta.title || 'سيناريو') + ' (نسخة)';
+            state.activeProject = clone;
+            renderAll(); scheduleAutoSave(); closeModal(); notify('تم تكرار المشروع');
+          };
+        });
+        document.querySelectorAll('[data-del-proj]').forEach(btn => {
+          btn.onclick = async () => {
+            const id = btn.dataset.delProj;
+            await deleteProjectStorage(id);
+            if (state.activeProject.id === id) {
+              state.activeProject = state.projects[0] || createBlankProject();
+              if (state.projects.length === 0) scheduleAutoSave();
+            }
+            renderAll(); openProjectsModal(); notify('تم حذف المشروع');
+          };
+        });
+        refreshIcons();
+      };
+
+      const openGuideModal = () => {
+        document.getElementById('modalRoot').innerHTML = `
+          <div id="modalOverlay" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-[#18181b] border border-[#e4e4e7] dark:border-[#27272a] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+              <div class="flex items-center justify-between px-4 py-3 border-b border-[#e4e4e7] dark:border-[#27272a]">
+                <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc]"></i><span>دليل كتابة السيناريو الواضح</span></h3>
+                <button id="mClose" class="p-1 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+                <div class="p-3 rounded-xl border border-rose-300/60 bg-rose-50/60 dark:bg-rose-950/20"><div class="font-extrabold text-rose-600 dark:text-rose-400 mb-1">❌ وصف بصري غير كافٍ</div><p>ظهور المنتج بطريقة جذابة.</p></div>
+                <div class="p-3 rounded-xl border border-[#4d9142]/40 bg-[#4d9142]/10"><div class="font-extrabold text-[#4d9142] dark:text-[#a8e69f] mb-1">✅ وصف بصري واضح</div><p>يظهر المنتج في منتصف الكادر على خلفية داكنة، مع إضاءة جانبية تبرز تفاصيل العبوة، وتظهر ثلاث أيقونات بجانبه تعبّر عن مزاياه.</p></div>
+                <div class="p-3 rounded-xl border border-rose-300/60 bg-rose-50/60 dark:bg-rose-950/20"><div class="font-extrabold text-rose-600 dark:text-rose-400 mb-1">❌ وصف حركة غير كافٍ</div><p>تحريك العناصر بشكل احترافي.</p></div>
+                <div class="p-3 rounded-xl border border-[#4d9142]/40 bg-[#4d9142]/10"><div class="font-extrabold text-[#4d9142] dark:text-[#a8e69f] mb-1">✅ وصف حركة واضح</div><p>تقترب الكاميرا تدريجياً من المنتج، ثم تظهر الأيقونات بالتتابع من اليمين إلى اليسار بالتزامن مع التعليق الصوتي.</p></div>
+              </div>
+            </div>
+          </div>`;
+        document.getElementById('modalOverlay').onclick = closeModal;
+        document.getElementById('mClose').onclick = closeModal;
+        refreshIcons();
+      };
+
+      const openPdfModal = () => {
+        document.getElementById('modalRoot').innerHTML = `
+          <div id="modalOverlay" class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-5">
+            <div class="bg-white dark:bg-[#18181b] border border-[#e4e4e7] dark:border-[#27272a] rounded-2xl w-full max-w-5xl h-[90vh] flex flex-col shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[#e4e4e7] dark:border-[#27272a]">
+                <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc]"></i><span>معاينة وتصدير PDF</span></h3>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="pdfPaper" class="px-2.5 py-1 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] text-xs font-bold">
+                    <option value="A4" ${state.pdfOptions.paper === 'A4' ? 'selected' : ''}>ورق A4</option>
+                    <option value="A3" ${state.pdfOptions.paper === 'A3' ? 'selected' : ''}>ورق A3</option>
+                  </select>
+                  <select id="pdfOrient" class="px-2.5 py-1 rounded-lg bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] text-xs font-bold">
+                    <option value="landscape" ${state.pdfOptions.orientation === 'landscape' ? 'selected' : ''}>أفقي (Landscape)</option>
+                    <option value="portrait" ${state.pdfOptions.orientation === 'portrait' ? 'selected' : ''}>عمودي (Portrait)</option>
+                  </select>
+                  <button id="btnDoPrint" class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold"><i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة / حفظ كـ PDF</button>
+                  <button id="mClose" class="p-1.5 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+              <div class="flex-1 bg-[#e9e4ea] dark:bg-[#120714] p-3 overflow-hidden">
+                <iframe id="pdfPreviewFrame" class="w-full h-full bg-white rounded-xl shadow-lg border-0"></iframe>
+              </div>
+            </div>
+          </div>`;
+
+        const updatePreview = () => {
+          document.getElementById('pdfPreviewFrame').srcdoc = buildPrintHtml(state.pdfOptions);
+        };
+        updatePreview();
+
+        document.getElementById('pdfPaper').onchange = (e) => { state.pdfOptions.paper = e.target.value; updatePreview(); };
+        document.getElementById('pdfOrient').onchange = (e) => { state.pdfOptions.orientation = e.target.value; updatePreview(); };
+        document.getElementById('btnDoPrint').onclick = () => {
+          const frame = document.getElementById('pdfPreviewFrame');
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+        };
+        document.getElementById('modalOverlay').onclick = closeModal;
+        document.getElementById('mClose').onclick = closeModal;
+        refreshIcons();
+      };
+
+      const openTextExportModal = (title, text, showTxtDownload = false) => {
+        document.getElementById('modalRoot').innerHTML = `
+          <div id="modalOverlay" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-[#18181b] border border-[#e4e4e7] dark:border-[#27272a] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+              <div class="flex items-center justify-between px-4 py-3 border-b border-[#e4e4e7] dark:border-[#27272a]">
+                <h3 class="text-sm font-extrabold">${escHtml(title)}</h3>
+                <button id="mClose" class="p-1 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <div class="p-4">
+                <textarea id="exportTextArea" readonly rows="13" dir="auto" class="w-full p-3 rounded-xl bg-[#f4f4f5] dark:bg-[#27272a] border border-[#e4e4e7] dark:border-[#27272a] text-xs sm:text-sm leading-relaxed outline-none">${escHtml(text)}</textarea>
+              </div>
+              <div class="px-4 py-3 border-t border-[#e4e4e7] dark:border-[#27272a] flex justify-end gap-2">
+                ${showTxtDownload ? `<button id="mDlTxt" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#e4e4e7] dark:border-[#27272a] text-xs font-bold"><i data-lucide="download" class="w-3.5 h-3.5"></i> تحميل TXT</button>` : ''}
+                <button id="mCopyTxt" class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#4E1D4E] text-white text-xs font-bold"><i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ النص</button>
+              </div>
+            </div>
+          </div>`;
+
+        document.getElementById('mCopyTxt').onclick = async () => {
+          const ok = await copyTextSafe(text);
+          notify(ok ? 'تم النسخ بنجاح' : 'تعذر النسخ');
+        };
+        if (showTxtDownload) {
+          document.getElementById('mDlTxt').onclick = () => {
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${(state.activeProject.meta.title || 'Voiceover').replace(/[\\/:*?"<>|]/g, '_')}_VO.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+          };
+        }
+        document.getElementById('modalOverlay').onclick = closeModal;
+        document.getElementById('mClose').onclick = closeModal;
+        refreshIcons();
+      };
+
+      // ----------------------------------------------------------------------
+      // 9. INITIALIZATION & GLOBAL EVENTS
+      // ----------------------------------------------------------------------
+      const initStaticDropdowns = () => {
+        document.getElementById('metaVideoType').innerHTML = VIDEO_TYPES.map(v => `<option value="${v}" class="bg-white dark:bg-[#18181b]">${v}</option>`).join('');
+        document.getElementById('metaPlatform').innerHTML = PLATFORMS.map(p => `<option value="${p.id}" class="bg-white dark:bg-[#18181b]">${p.label}</option>`).join('');
+      };
+
+      const bindEvents = () => {
+        // Theme (synced with unified SimahUI header button)
+        window.addEventListener('simah:themechange', (ev) => {
+          state.darkMode = Boolean(ev.detail && ev.detail.isDark);
+          refreshIcons();
+        });
+
+        // Top Bar Buttons
+        document.getElementById('btnProjects').onclick = openProjectsModal;
+        document.getElementById('btnGuide').onclick = openGuideModal;
+        document.getElementById('btnManualSave').onclick = async () => {
+          const ok = await persistProject(state.activeProject);
+          if (!ok) notify('التخزين المحلي محظور في هذا الإطار — استخدم "حفظ ملف JSON"');
+          else notify('تم حفظ السيناريو بنجاح');
+        };
+        document.getElementById('btnBannerJsonExport').onclick = exportJsonFile;
+        document.getElementById('bannerJsonImport').onchange = (e) => importJsonFile(e.target.files?.[0]);
+
+        document.getElementById('btnFullExample').onclick = async () => {
+          let ex = state.projects.find(p => p.id === 'simah_full_example_html_v1');
+          if (!ex) {
+            ex = createFullExampleProject();
+            await persistProject(ex);
+          }
+          state.activeProject = ex;
+          state.historyPast = []; state.historyFuture = [];
+          saveSyncFallback(ex, state.projects);
+          renderAll();
+          notify('تم فتح المثال الكامل — يمكنك العودة لمشروعك من قائمة المشاريع');
+        };
+
+        // Popovers
+        const toggleEl = (id) => document.getElementById(id).classList.toggle('hidden');
+        document.getElementById('btnExportMenu').onclick = (e) => { e.stopPropagation(); toggleEl('exportDropdown'); };
+        document.getElementById('btnColumnsMenu').onclick = (e) => { e.stopPropagation(); toggleEl('columnsDropdown'); };
+        document.getElementById('btnIssuesPopover').onclick = (e) => { e.stopPropagation(); toggleEl('issuesPopover'); };
+
+        document.addEventListener('mousedown', (e) => {
+          if (!document.getElementById('exportMenuWrap').contains(e.target)) document.getElementById('exportDropdown').classList.add('hidden');
+          if (!document.getElementById('columnsMenuWrap').contains(e.target)) document.getElementById('columnsDropdown').classList.add('hidden');
+          if (!document.getElementById('issuesPopoverWrap').contains(e.target)) document.getElementById('issuesPopover').classList.add('hidden');
+        });
+
+        // Export dropdown actions
+        document.querySelectorAll('#exportDropdown [data-export]').forEach(btn => {
+          btn.onclick = () => {
+            document.getElementById('exportDropdown').classList.add('hidden');
+            const type = btn.dataset.export;
+            if (type === 'pdf') openPdfModal();
+            else if (type === 'xlsx') exportExcelFile();
+            else if (type === 'copy-excel') copySelectionToExcel(true);
+            else if (type === 'message') openTextExportModal('رسالة منسقة (WhatsApp / Telegram / ERPNext)', buildFormattedMessage());
+            else if (type === 'voiceover') openTextExportModal('نص التعليق الصوتي (جاهز للتسجيل)', buildVoiceoverScript(), true);
+            else if (type === 'json') exportJsonFile();
+          };
+        });
+
+        // Meta Inputs
+        const bindMeta = (id, key, onExtra) => {
+          const el = document.getElementById(id);
+          const ev = el.tagName === 'SELECT' ? 'change' : 'input';
+          el.addEventListener(ev, () => {
+            state.activeProject.meta[key] = el.value;
+            if (key === 'title') document.getElementById('headerProjectTitle').textContent = el.value || 'سيناريو جديد';
+            if (key === 'version') document.getElementById('headerProjectVersion').textContent = el.value || 'v1.0';
+            if (onExtra) onExtra(el.value);
+            updateFooterStatus();
+            scheduleAutoSave();
+          });
+        };
+
+        bindMeta('metaClient', 'client');
+        bindMeta('metaTitle', 'title');
+        bindMeta('metaWriter', 'writer');
+        bindMeta('metaVideoType', 'videoType');
+        bindMeta('metaPlatform', 'platform', (val) => {
+          const found = PLATFORMS.find(p => p.id === val);
+          if (found) { state.activeProject.meta.aspectRatio = found.defaultRatio; renderMeta(); }
+        });
+        bindMeta('metaTargetDuration', 'targetDuration');
+        bindMeta('metaVersion', 'version');
+        bindMeta('metaDate', 'date');
+        bindMeta('metaGoal', 'goal');
+        bindMeta('metaAudience', 'audience');
+        bindMeta('metaVoiceTone', 'voiceTone');
+        bindMeta('metaConcept', 'concept');
+        bindMeta('metaVisualStyle', 'visualStyle');
+
+        document.getElementById('btnToggleMeta').onclick = () => {
+          const panel = document.getElementById('metaSecondaryPanel');
+          const open = panel.classList.toggle('hidden');
+          document.getElementById('metaChevron').setAttribute('data-lucide', open ? 'chevron-down' : 'chevron-up');
+          refreshIcons();
+        };
+
+        // Table toolbar
+        document.getElementById('btnAddScene').onclick = () => addScene();
+        document.getElementById('btnAddSceneBottom').onclick = () => addScene();
+        document.getElementById('btnDupScene').onclick = duplicateSelectedScenes;
+        document.getElementById('btnDelScene').onclick = deleteSelectedScenes;
+        document.getElementById('btnUndo').onclick = handleUndo;
+        document.getElementById('btnRedo').onclick = handleRedo;
+        document.getElementById('btnCopyExcelToolbar').onclick = () => copySelectionToExcel(false);
+
+        // References
+        document.getElementById('refImageUpload').onchange = (e) => {
+          if (e.target.files?.length) handleImageFiles(e.target.files);
+          e.target.value = '';
+        };
+        document.getElementById('btnToggleLinkForm').onclick = () => document.getElementById('addLinkForm').classList.toggle('hidden');
+        document.getElementById('btnCancelLink').onclick = () => document.getElementById('addLinkForm').classList.add('hidden');
+        document.getElementById('btnSubmitLink').onclick = () => {
+          const title = document.getElementById('newRefTitle').value.trim();
+          const url = document.getElementById('newRefUrl').value.trim();
+          const desc = document.getElementById('newRefDesc').value.trim();
+          const sceneId = document.getElementById('newRefScene').value;
+          if (!title && !url) return notify('أدخل عنواناً أو رابطاً للمرجع');
+          pushHistory();
+          state.activeProject.references.push({
+            id: genId(), type: 'link', title: title || 'مرجع', url, description: desc,
+            aspects: [...state.newRefAspects], sceneId, imageData: null
+          });
+          document.getElementById('newRefTitle').value = '';
+          document.getElementById('newRefUrl').value = '';
+          document.getElementById('newRefDesc').value = '';
+          state.newRefAspects = [];
+          document.getElementById('addLinkForm').classList.add('hidden');
+          renderReferences();
+          scheduleAutoSave();
+        };
+
+        const dz = document.getElementById('referencesDropZone');
+        dz.ondragover = (e) => e.preventDefault();
+        dz.ondrop = (e) => { e.preventDefault(); if (e.dataTransfer.files?.length) handleImageFiles(e.dataTransfer.files); };
+
+        // Global mouseup, keyboard shortcuts & paste (Excel + Images)
+        window.addEventListener('mouseup', () => { state.isSelecting = false; });
+
+        window.addEventListener('keydown', (e) => {
+          const isInp = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !isInp) {
+            e.preventDefault(); handleUndo();
+          } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) && !isInp) {
+            e.preventDefault(); handleRedo();
+          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && !isInp && state.selection) {
+            e.preventDefault(); copySelectionToExcel(false);
+          }
+        });
+
+        window.addEventListener('paste', (e) => {
+          const items = e.clipboardData?.items;
+          if (items) {
+            for (let i = 0; i < items.length; i++) {
+              if (items[i].type.startsWith('image/')) {
+                const file = items[i].getAsFile();
+                if (file) {
+                  e.preventDefault();
+                  handleImageFiles([file]);
+                  return;
+                }
+              }
+            }
+          }
+          const isInp = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
+          if (!isInp && state.selection) {
+            const text = e.clipboardData?.getData('text/plain');
+            if (text && (text.includes('\t') || text.includes('\n'))) {
+              e.preventDefault();
+              pushHistory();
+              const rows = text.replace(/\r/g, '').split('\n').filter((r, i, a) => i < a.length - 1 || r.length > 0);
+              const cols = getVisibleColumns();
+              const sr = Math.min(state.selection.startRow, state.selection.endRow);
+              const sc = Math.min(state.selection.startCol, state.selection.endCol);
+              rows.forEach((rowStr, ro) => {
+                while (state.activeProject.scenes.length <= sr + ro) state.activeProject.scenes.push(createEmptyScene());
+                rowStr.split('\t').forEach((val, co) => {
+                  const col = cols[sc + co];
+                  if (col) state.activeProject.scenes[sr + ro][col.id] = col.id === 'duration' ? (parseFloat(val) || '') : val.trim();
+                });
+              });
+              renderTable();
+              updateFooterStatus();
+              scheduleAutoSave();
+              notify(`تم لصق ${rows.length} صفوف من Excel`);
+            }
+          }
+        });
+
+        // Flush save on exit / hide
+        const flush = () => { if (state.activeProject) saveSyncFallback(state.activeProject, state.projects); };
+        window.addEventListener('beforeunload', flush);
+        window.addEventListener('pagehide', flush);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+      };
+
+      // Boot
+      window.addEventListener('DOMContentLoaded', async () => {
+        initStaticDropdowns();
+
+        // Restore theme from unified SimahUI
+        state.darkMode = document.documentElement.classList.contains('dark');
+
+        state.storageHealth = await probeStorage();
+
+        // Show helpful banner if embedded in Google Sites or storage is blocked
+        if (state.storageHealth.blocked || state.storageHealth.ephemeral || state.storageHealth.isGoogleEmbed) {
+          const banner = document.getElementById('storageBanner');
+          const bTxt = document.getElementById('storageBannerText');
+          banner.classList.remove('hidden');
+          if (state.storageHealth.blocked) {
+            bTxt.textContent = 'تنبيه: إطار التضمين (مثل Google Sites) يمنع التخزين التلقائي في المتصفح. استخدم زر "حفظ ملف JSON" لحفظ عملك، أو ارفع الملف على استضافة مباشرة (مثل Netlify أو GitHub Pages) لتفعيل الحفظ التلقائي الدائم.';
+          } else {
+            bTxt.textContent = 'تنبيه تضمين Google Sites: بعض المتصفحات تمسح ذاكرة الإطارات المضمّنة عند التحديث. لضمان حفظ تلقائي دائم 100% افتح الأداة على رابط مستقل، أو احفظ نسخة JSON قبل الإغلاق.';
+          }
+        }
+
+        let saved = await loadAllProjects();
+        if (!saved.length) {
+          const blank = createBlankProject();
+          state.projects = [blank];
+          state.activeProject = blank;
+          await persistProject(blank);
+        } else {
+          state.projects = saved;
+          let lastId = null;
+          try { lastId = localStorage.getItem(LS_LAST_ACTIVE_KEY); } catch {}
+          state.activeProject = saved.find(p => p.id === lastId) || saved[0];
+          updateSaveUI('saved', state.activeProject.updatedAt);
+        }
+
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

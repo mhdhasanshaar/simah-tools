@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سِمة للتحميل — أدوات سِمة</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="assets/simah-shared.css" />
+  <script src="assets/simah-shared.js"></script>
+
+  <!-- Google Fonts: Cairo (Arabic UI) & Inter (URLs, Numbers, Badges) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            cairo: ['Cairo', 'sans-serif'],
+            latin: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            plum: {
+              50: '#FAF5FA',
+              100: '#F3E8F3',
+              200: '#E5CCE5',
+              500: '#863286',
+              600: '#6D286D',
+              700: '#5D225D',
+              800: '#4E1D4E',
+              900: '#3B153B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+    }
+    .font-latin {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .fade-in {
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(161, 161, 170, 0.4);
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(82, 82, 91, 0.6);
+    }
+
+    input[type='range'] {
+      accent-color: #4E1D4E;
+    }
+    .dark input[type='range'] {
+      accent-color: #c084fc;
+    }
+  </style>
+</head>
+<body data-page-service="downloader" class="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors duration-300 antialiased selection:bg-plum-800/20 flex flex-col">
+
+  <!-- Hidden iframe for seamless direct file downloads without leaving the page -->
+  <iframe id="direct-download-frame" name="direct-download-frame" class="hidden" aria-hidden="true"></iframe>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 max-w-[92vw]"
+  >
+    <div class="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-bold border border-zinc-700/50 dark:border-zinc-200">
+      <span id="toast-icon" class="text-purple-400 dark:text-plum-800 flex-shrink-0">✓</span>
+      <span id="toast-msg">تم بنجاح</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TOP NAVIGATION BAR                                        -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-zinc-900/85 border-b border-zinc-200/80 dark:border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5 text-right group focus:outline-none">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-[#4E1D4E] to-[#863286] flex items-center justify-center shadow-md shadow-[#4E1D4E]/25 flex-shrink-0 group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+        </div>
+        <div>
+          <span class="block text-lg font-black tracking-tight text-zinc-900 dark:text-white leading-none">
+            أدوات <span class="text-[#4E1D4E] dark:text-purple-400">سِمة</span>
+          </span>
+          <span class="hidden sm:block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mt-0.5">حزمة التسويق وصناعة المحتوى</span>
+        </div>
+      </a>
+      <div class="flex items-center gap-2">
+        <div
+          id="server-status-pill"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700"
+        >
+          <span id="server-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="server-status-text">جاري الفحص...</span>
+        </div>
+
+        <button
+          id="btn-open-settings"
+          type="button"
+          aria-label="إعدادات الخادم"
+          title="إعدادات الخادم"
+          class="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition active:scale-95"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="تبديل المظهر"
+          title="تبديل المظهر الفاتح/الداكن"
+          class="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-amber-300 transition active:scale-95 flex-shrink-0"
+        >
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="border-t border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-zinc-900/60">
+      <nav aria-label="جميع خدمات أدوات سِمة" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <a href="index.html" data-service="view-home" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg><span>الرئيسية</span></a>
+        <span class="w-px h-4 bg-zinc-200 dark:bg-zinc-700/80 flex-shrink-0 mx-0.5" aria-hidden="true"></span>
+        <a href="index.html#qr" data-service="view-qr" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><circle cx="17.5" cy="17.5" r="2.5" fill="currentColor" stroke="none" /></svg><span>سِمة QR</span></a>
+        <a href="index.html#links" data-service="view-links" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg><span>الروابط والواتساب</span></a>
+        <a href="index.html#grid" data-service="view-grid" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" /></svg><span>شبكة إنستغرام</span></a>
+        <a href="index.html#safezone" data-service="view-safezone" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg><span>مناطق الأمان</span></a>
+        <a href="index.html#script" data-service="view-script" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg><span>مدة السكربت</span></a>
+        <a href="index.html#video" data-service="view-video" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg><span>تعديلات الفيديو</span></a>
+        <a href="scenario.html" data-service="scenario" class="simah-service-pill"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg><span>منسق السيناريو</span></a>
+        <a href="downloader.html" data-service="downloader" class="simah-service-pill is-active"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg><span>سِمة للتحميل</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN WORKSPACE                                            -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 w-full space-y-7">
+
+    <!-- Page Heading -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-zinc-900 dark:text-white">
+          سِمة <span class="text-[#4E1D4E] dark:text-purple-400">للتحميل</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5 font-medium">
+          حمّل الفيديو، الصوت، الصور والترانسكربت مباشرة من أشهر المنصات.
+        </p>
+      </div>
+    </div>
+
+    <!-- 1. HERO URL INPUT CARD -->
+    <section class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-zinc-900 dark:text-white">
+          حمّل الفيديو، الصوت، والصور <span class="text-[#4E1D4E] dark:text-purple-400">مباشرة</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 font-medium">
+          ألصق أي رابط لتحليله تلقائياً وتحميله بجودة أصلية (MP4 / MP3 / صور / ترانسكربت TXT, SRT, MD)
+        </p>
+      </div>
+
+      <!-- URL Input Form -->
+      <form id="analyze-form" class="max-w-3xl mx-auto space-y-3" novalidate>
+        <div class="flex flex-col sm:flex-row gap-2.5 p-2 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border-2 border-zinc-200 dark:border-zinc-800 focus-within:border-[#4E1D4E] dark:focus-within:border-purple-400 transition">
+          <div class="flex-1 flex items-center gap-2 px-2">
+            <svg class="w-5 h-5 text-zinc-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+            <input
+              id="url-input"
+              type="url"
+              dir="ltr"
+              autocomplete="off"
+              placeholder="https://www.youtube.com/watch?v=..."
+              class="w-full py-2.5 bg-transparent text-sm font-medium text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none font-latin"
+            />
+            <button
+              id="btn-clear-input"
+              type="button"
+              aria-label="مسح الرابط"
+              class="hidden w-7 h-7 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 text-xs font-bold flex items-center justify-center flex-shrink-0 transition"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-paste"
+              type="button"
+              class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-bold transition active:scale-95"
+            >
+              لصق
+            </button>
+            <button
+              id="btn-analyze"
+              type="submit"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-sm font-bold shadow-md shadow-[#4E1D4E]/25 transition active:scale-95 disabled:opacity-60"
+            >
+              <span id="analyze-label">تحليل الرابط</span>
+              <svg id="analyze-spinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Supported Platforms Row -->
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 font-latin">YouTube</span>
+          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 font-latin">Instagram</span>
+          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 font-latin">Facebook</span>
+          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 font-latin">TikTok</span>
+          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 font-latin">X</span>
+          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 font-latin">SoundCloud</span>
+          <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">روابط صوت وصور مباشرة</span>
+          <label class="px-3 py-1 rounded-full bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[11px] font-extrabold text-[#4E1D4E] dark:text-purple-300 cursor-pointer hover:bg-[#4E1D4E]/20 transition">
+            <span>+ رفع صورة للتحويل</span>
+            <input id="quick-image-upload" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+      </form>
+
+      <!-- Loading State Banner -->
+      <div id="loading-banner" class="hidden max-w-2xl mx-auto p-4 rounded-2xl bg-[#4E1D4E]/5 dark:bg-purple-500/10 border border-[#4E1D4E]/20 dark:border-purple-500/25 flex items-center gap-3.5 fade-in">
+        <div class="w-8 h-8 rounded-xl bg-[#4E1D4E] text-white flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+        </div>
+        <p class="text-xs sm:text-sm font-bold text-zinc-700 dark:text-zinc-200 leading-relaxed">
+          جاري الاتصال بالخادم وتحليل الرابط... قد يستغرق الأمر بضع ثوانٍ إذا كان الخادم يعاود التشغيل من وضع السكون.
+        </p>
+      </div>
+
+      <!-- Error Banner -->
+      <div id="error-banner" class="hidden max-w-2xl mx-auto p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 flex items-start gap-3 fade-in">
+        <span class="w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-black flex items-center justify-center flex-shrink-0 mt-0.5">!</span>
+        <div class="space-y-1 flex-1">
+          <p id="error-title" class="text-xs sm:text-sm font-extrabold text-rose-700 dark:text-rose-300">تعذر تحليل الرابط</p>
+          <p id="error-detail" class="text-xs font-medium text-rose-600/90 dark:text-rose-300/80 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. ADAPTIVE RESULT WORKSPACE                              -->
+    <!-- ========================================================= -->
+    <section id="result-workspace" class="hidden fade-in space-y-6">
+
+      <!-- CASE A: VIDEO WORKSPACE -->
+      <div id="panel-video" class="hidden space-y-6">
+        <!-- Video Media Header Card -->
+        <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div class="relative w-full sm:w-52 aspect-video rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/70 dark:border-zinc-700 flex-shrink-0">
+              <img id="vid-thumb" src="" alt="صورة الفيديو" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/640x360/4E1D4E/FFFFFF?text=Simah'" />
+              <span id="vid-duration" dir="ltr" class="font-latin absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-black/80 text-white text-[11px] font-bold">00:00</span>
+            </div>
+            <div class="min-w-0 flex-1 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="vid-extractor" class="font-latin px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300">YouTube</span>
+                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">فيديو</span>
+              </div>
+              <h3 id="vid-title" class="text-base sm:text-lg font-black text-zinc-900 dark:text-white leading-snug"></h3>
+              <p id="vid-uploader" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video 4-Tab Container -->
+        <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm overflow-hidden">
+          <nav class="p-2 bg-zinc-100/80 dark:bg-zinc-950/70 border-b border-zinc-200/80 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button type="button" data-vtab="mp4" class="vtab-btn py-2.5 px-2 rounded-2xl text-xs font-bold transition bg-white dark:bg-zinc-800 text-[#4E1D4E] dark:text-purple-300 shadow-sm">
+              تحميل الفيديو (MP4)
+            </button>
+            <button type="button" data-vtab="mp3" class="vtab-btn py-2.5 px-2 rounded-2xl text-xs font-bold transition text-zinc-600 dark:text-zinc-400">
+              تحميل الصوت (MP3)
+            </button>
+            <button type="button" data-vtab="thumb" class="vtab-btn py-2.5 px-2 rounded-2xl text-xs font-bold transition text-zinc-600 dark:text-zinc-400">
+              الصورة المصغرة
+            </button>
+            <button type="button" data-vtab="transcript" class="vtab-btn py-2.5 px-2 rounded-2xl text-xs font-bold transition text-zinc-600 dark:text-zinc-400">
+              النص والترجمة
+            </button>
+          </nav>
+
+          <div class="p-5 sm:p-6">
+            <!-- Tab 1: MP4 Quality Grid -->
+            <div id="vpanel-mp4" class="vpanel">
+              <div id="mp4-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+            </div>
+
+            <!-- Tab 2: MP3 Extraction -->
+            <div id="vpanel-mp3" class="vpanel hidden">
+              <div class="p-6 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-12 rounded-2xl bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 class="text-base font-black text-zinc-900 dark:text-white">استخراج الصوت بجودة عالية</h4>
+                    <p class="font-latin text-xs font-semibold text-zinc-500 dark:text-zinc-400 mt-0.5">MP3 • 192 kbps • Stereo</p>
+                  </div>
+                </div>
+                <button id="btn-vid-download-mp3" type="button" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-sm font-bold shadow-md shadow-[#4E1D4E]/20 transition active:scale-95">
+                  تحميل الصوت MP3
+                </button>
+              </div>
+            </div>
+
+            <!-- Tab 3: Thumbnail Multi-Format -->
+            <div id="vpanel-thumb" class="vpanel hidden">
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                <div class="md:col-span-7">
+                  <img id="vid-thumb-large" src="" alt="الصورة المصغرة" class="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm object-cover" onerror="this.src='https://placehold.co/1280x720/4E1D4E/FFFFFF?text=Thumbnail'" />
+                </div>
+                <div class="md:col-span-5 space-y-3">
+                  <h4 class="text-sm font-extrabold text-zinc-900 dark:text-white">تحميل الصورة المصغرة بعدة صيغ</h4>
+                  <p class="text-xs text-zinc-500 dark:text-zinc-400">اختر الصيغة المناسبة لتحميل غلاف الفيديو مباشرة:</p>
+                  <div class="space-y-2.5 pt-1">
+                    <button type="button" data-tfmt="image/jpeg" class="btn-thumb-fmt w-full py-3 px-4 rounded-xl bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold transition active:scale-95">تحميل بصيغة JPG</button>
+                    <button type="button" data-tfmt="image/png" class="btn-thumb-fmt w-full py-3 px-4 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold transition active:scale-95">تحميل بصيغة PNG</button>
+                    <button type="button" data-tfmt="image/webp" class="btn-thumb-fmt w-full py-3 px-4 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 text-xs font-bold transition active:scale-95">تحميل بصيغة WEBP</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 4: Transcript -->
+            <div id="vpanel-transcript" class="vpanel hidden">
+              <div id="vid-transcript-mount"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASE B: AUDIO WORKSPACE -->
+      <div id="panel-audio" class="hidden space-y-6">
+        <!-- Audio Header Card -->
+        <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row items-center gap-5">
+            <div id="aud-cover-wrap" class="w-24 h-24 rounded-2xl overflow-hidden bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300 flex items-center justify-center flex-shrink-0 border border-[#4E1D4E]/20">
+              <img id="aud-thumb" src="" alt="غلاف الصوت" class="hidden w-full h-full object-cover" />
+              <svg id="aud-wave-icon" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1 text-center sm:text-right space-y-1.5">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span id="aud-extractor" class="font-latin px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300">Audio</span>
+                <span id="aud-duration" dir="ltr" class="font-latin px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">00:00</span>
+              </div>
+              <h3 id="aud-title" class="text-base sm:text-lg font-black text-zinc-900 dark:text-white"></h3>
+              <p id="aud-uploader" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400"></p>
+            </div>
+            <button id="btn-aud-download-mp3" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-sm font-bold shadow-md shadow-[#4E1D4E]/20 transition active:scale-95 flex-shrink-0">
+              تحميل الصوت MP3
+            </button>
+          </div>
+          <!-- Direct Audio Player for raw audio URLs -->
+          <div id="aud-direct-player-wrap" class="hidden mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+            <audio id="aud-direct-player" controls class="w-full"></audio>
+          </div>
+        </div>
+
+        <!-- Audio Transcript Card -->
+        <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm p-5 sm:p-6 space-y-4">
+          <h4 class="text-sm font-extrabold text-zinc-900 dark:text-white">النص والترجمة (Transcript)</h4>
+          <div id="aud-transcript-mount"></div>
+        </div>
+      </div>
+
+      <!-- CASE C: IMAGE / POST CONVERTER WORKSPACE -->
+      <div id="panel-image" class="hidden bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm p-5 sm:p-6">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-6 space-y-2.5">
+            <div class="rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 min-h-[260px] flex items-center justify-center p-3">
+              <img id="img-preview" src="" alt="معاينة الصورة" class="max-h-[360px] w-auto object-contain rounded-xl shadow-xs" />
+            </div>
+            <div class="flex items-center justify-between text-xs font-bold text-zinc-500">
+              <span id="img-dims" dir="ltr" class="font-latin">-- × -- px</span>
+              <span>صورة جاهزة للتحميل</span>
+            </div>
+          </div>
+
+          <div class="md:col-span-6 space-y-5">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300 mb-2">صورة / منشور</span>
+              <h3 class="text-lg font-black text-zinc-900 dark:text-white">تحميل الصورة بعدة صيغ</h3>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">تحويل فوري وعالي الدقة داخل المتصفح بدون فقدان الجودة.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
+              <div class="flex justify-between text-xs font-bold">
+                <span>جودة الضغط (JPG / WEBP)</span>
+                <span id="img-quality-label" class="font-latin text-[#4E1D4E] dark:text-purple-400">92%</span>
+              </div>
+              <input id="img-quality-range" type="range" min="60" max="100" value="92" class="w-full" />
+            </div>
+
+            <div class="space-y-2.5">
+              <button type="button" data-ifmt="image/png" class="btn-img-fmt w-full flex items-center justify-between px-5 py-3.5 rounded-2xl bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-sm font-bold shadow-md shadow-[#4E1D4E]/20 transition active:scale-95">
+                <span>تحميل بصيغة PNG</span>
+                <span class="text-xs bg-white/15 px-2.5 py-0.5 rounded-lg">دقة أصلية</span>
+              </button>
+              <button type="button" data-ifmt="image/jpeg" class="btn-img-fmt w-full flex items-center justify-between px-5 py-3.5 rounded-2xl bg-zinc-900 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-sm font-bold transition active:scale-95">
+                <span>تحميل بصيغة JPG</span>
+                <span class="text-xs opacity-75">حجم خفيف</span>
+              </button>
+              <button type="button" data-ifmt="image/webp" class="btn-img-fmt w-full flex items-center justify-between px-5 py-3.5 rounded-2xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 text-sm font-bold transition active:scale-95">
+                <span>تحميل بصيغة WEBP</span>
+                <span class="text-xs text-zinc-500 dark:text-zinc-400">للويب</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. RECENT LINKS HISTORY                                   -->
+    <!-- ========================================================= -->
+    <section class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-zinc-800 dark:text-zinc-200">سجل الروابط الأخيرة</h3>
+        <button id="btn-clear-history" type="button" class="text-xs font-bold text-rose-500 hover:underline">مسح السجل</button>
+      </div>
+      <div id="recent-links-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-zinc-500 dark:text-zinc-400 border-t border-zinc-200/70 dark:border-zinc-800/70 mt-8 w-full">
+    <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mb-2 font-bold">
+      <a href="index.html" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">الرئيسية</a>
+      <a href="index.html#qr" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">سِمة QR</a>
+      <a href="index.html#links" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">الروابط والواتساب</a>
+      <a href="index.html#grid" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">شبكة إنستغرام</a>
+      <a href="index.html#safezone" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">مناطق الأمان</a>
+      <a href="index.html#script" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">مدة السكربت</a>
+      <a href="index.html#video" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">تعديلات الفيديو</a>
+      <a href="scenario.html" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">منسق السيناريو</a>
+      <a href="downloader.html" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">سِمة للتحميل</a>
+    </div>
+    © <span id="year"></span> أدوات سِمة — جميع الحقوق محفوظة
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- SETTINGS MODAL (API Base URL + Test + Reset)              -->
+  <!-- ========================================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl w-full max-w-md p-6 space-y-5 fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 class="text-base font-black text-zinc-900 dark:text-white">إعدادات الخادم</h3>
+        <button id="btn-close-settings" type="button" class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label for="api-base-input" class="block text-xs font-bold text-zinc-600 dark:text-zinc-400">رابط خادم التحميل (API Base URL)</label>
+        <input
+          id="api-base-input"
+          type="url"
+          dir="ltr"
+          class="font-latin w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#4E1D4E]/35"
+        />
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-save-settings" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold transition">حفظ</button>
+        <button id="btn-test-connection" type="button" class="py-2.5 px-4 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-bold transition">اختبار الاتصال</button>
+        <button id="btn-reset-api" type="button" class="py-2.5 px-3 rounded-xl text-zinc-500 hover:text-zinc-800 dark:hover:text-white text-xs font-bold transition">الافتراضي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- REUSABLE TRANSCRIPT WIDGET TEMPLATE                       -->
+  <!-- ========================================================= -->
+  <template id="transcript-tpl">
+    <div class="space-y-4">
+      <div class="tr-unavailable hidden p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+        الترانسكربت المباشر متاح حالياً لروابط يوتيوب التي تحتوي على ترجمة نصية أو تلقائية.
+      </div>
+
+      <div class="tr-controls space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold text-zinc-600 dark:text-zinc-400">لغة النص:</label>
+            <select class="tr-lang-select px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-bold">
+              <option value="ar,en" selected>العربية ثم الإنجليزية (ar,en)</option>
+              <option value="ar">العربية فقط (ar)</option>
+              <option value="en">الإنجليزية فقط (en)</option>
+            </select>
+          </div>
+          <button type="button" class="tr-preview-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold transition active:scale-95">
+            <span>معاينة ونسخ النص</span>
+          </button>
+        </div>
+
+        <!-- 3 Direct Download Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" data-fmt="txt" class="tr-dl-btn py-3 px-4 rounded-xl bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold transition active:scale-95">
+            تحميل TXT (نص نظيف)
+          </button>
+          <button type="button" data-fmt="srt" class="tr-dl-btn py-3 px-4 rounded-xl bg-[#4E1D4E]/10 dark:bg-purple-500/20 hover:bg-[#4E1D4E]/20 text-[#4E1D4E] dark:text-purple-300 text-xs font-bold transition active:scale-95">
+            تحميل SRT (للمونتاج)
+          </button>
+          <button type="button" data-fmt="md" class="tr-dl-btn py-3 px-4 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 text-xs font-bold transition active:scale-95">
+            تحميل MD (منسّق)
+          </button>
+        </div>
+
+        <!-- Expandable Live Preview Box -->
+        <div class="tr-preview-panel hidden space-y-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-zinc-700 dark:text-zinc-300">معاينة النص:</span>
+            <button type="button" class="tr-copy-btn px-3 py-1.5 rounded-lg bg-[#4E1D4E] text-white text-xs font-bold transition active:scale-95">
+              نسخ النص
+            </button>
+          </div>
+          <textarea
+            rows="7"
+            readonly
+            class="tr-preview-text w-full p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm leading-loose font-medium focus:outline-none resize-y"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC                                         -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const DEFAULT_API_BASE = 'https://hasanshaar-simah-downloader.hf.space';
+      const STORAGE_API_KEY = 'simah_dl_api_base';
+      const STORAGE_THEME_KEY = 'simah_dl_theme';
+      const STORAGE_HISTORY_KEY = 'simah_dl_recent_links';
+
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      // Application State
+      const state = {
+        apiBase: (localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_BASE).replace(/\/+$/, ''),
+        currentUrl: '',
+        currentData: null,
+        isDirectAudio: false,
+        imgQuality: 0.92,
+        abortController: null,
+      };
+
+      // ---------------------------------------------------------
+      // UTILITIES: THEME, TOAST, CLIPBOARD, FORMATTERS
+      // ---------------------------------------------------------
+      function initTheme() {
+        if (window.SimahUI) {
+          window.SimahUI.applyTheme(window.SimahUI.getStoredTheme());
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        const icon = document.getElementById('toast-icon');
+        icon.textContent = isError ? '!' : '✓';
+        icon.className = isError ? 'text-rose-400 font-bold flex-shrink-0' : 'text-purple-400 dark:text-plum-800 font-bold flex-shrink-0';
+        toast.classList.remove('opacity-0', 'translate-y-4');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-4');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 3400);
+      }
+
+      function copyToClipboard(text, successMsg = 'تم نسخ النص إلى الحافظة') {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        } catch {
+          showToast('تعذر النسخ إلى الحافظة', true);
+        }
+      }
+
+      function formatDuration(sec) {
+        const total = Math.max(0, Math.floor(Number(sec) || 0));
+        if (!total) return '00:00';
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        const mm = String(m).padStart(2, '0');
+        const ss = String(s).padStart(2, '0');
+        return h > 0 ? `${String(h).padStart(2, '0')}:${mm}:${ss}` : `${mm}:${ss}`;
+      }
+
+      function normalizeUrl(raw) {
+        let u = raw.trim();
+        if (!u) return '';
+        if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+        try {
+          return new URL(u).toString();
+        } catch {
+          return '';
+        }
+      }
+
+      /**
+       * Streams a file directly via the browser's native download manager using a hidden iframe
+       * (avoids loading large MP4/MP3 blobs into JS memory).
+       */
+      function triggerDirectDownload(downloadUrl, toastMsg = 'جاري تجهيز الملف على الخادم... سيبدأ التحميل تلقائياً خلال لحظات') {
+        showToast(toastMsg);
+        const frame = document.getElementById('direct-download-frame');
+        frame.src = downloadUrl;
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // ---------------------------------------------------------
+      // SERVER HEALTH CHECK & SETTINGS MODAL
+      // ---------------------------------------------------------
+      async function checkServerStatus() {
+        const dot = document.getElementById('server-status-dot');
+        const txt = document.getElementById('server-status-text');
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        txt.textContent = 'جاري الفحص...';
+
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 7000);
+          await fetch(`${state.apiBase}/docs`, { mode: 'no-cors', signal: controller.signal });
+          clearTimeout(timer);
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          txt.textContent = 'الخادم متصل';
+        } catch {
+          dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+          txt.textContent = 'يتحقق عند الطلب';
+        }
+      }
+
+      function initSettingsModal() {
+        const modal = document.getElementById('settings-modal');
+        const input = document.getElementById('api-base-input');
+
+        document.getElementById('btn-open-settings').addEventListener('click', () => {
+          input.value = state.apiBase;
+          modal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-settings').addEventListener('click', () => modal.classList.add('hidden'));
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+
+        document.getElementById('btn-save-settings').addEventListener('click', () => {
+          const cleaned = normalizeUrl(input.value).replace(/\/+$/, '');
+          if (!cleaned) return showToast('يرجى إدخال رابط خادم صالح', true);
+          state.apiBase = cleaned;
+          localStorage.setItem(STORAGE_API_KEY, cleaned);
+          modal.classList.add('hidden');
+          showToast('تم حفظ رابط الخادم');
+          checkServerStatus();
+        });
+
+        document.getElementById('btn-reset-api').addEventListener('click', () => {
+          state.apiBase = DEFAULT_API_BASE;
+          input.value = DEFAULT_API_BASE;
+          localStorage.removeItem(STORAGE_API_KEY);
+          showToast('تمت استعادة الخادم الافتراضي');
+          checkServerStatus();
+        });
+
+        document.getElementById('btn-test-connection').addEventListener('click', async () => {
+          const target = normalizeUrl(input.value).replace(/\/+$/, '');
+          if (!target) return showToast('أدخل رابطاً صالحاً أولاً', true);
+          showToast('جاري اختبار الاتصال...');
+          try {
+            await fetch(`${target}/docs`, { mode: 'no-cors' });
+            showToast('الخادم يستجيب بنجاح');
+          } catch {
+            showToast('تعذر الوصول إلى الخادم', true);
+          }
+        });
+      }
+
+      // ---------------------------------------------------------
+      // CANVAS IMAGE CONVERTER (PNG / JPG / WEBP + CORS FALLBACK)
+      // ---------------------------------------------------------
+      function convertAndDownloadImage(src, mimeType, baseName, quality = 0.92) {
+        const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || 1280;
+            canvas.height = img.naturalHeight || 720;
+            const ctx = canvas.getContext('2d');
+            if (mimeType === 'image/jpeg') {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            ctx.drawImage(img, 0, 0);
+            canvas.toBlob((blob) => {
+              if (!blob) throw new Error('Canvas export blocked');
+              downloadBlob(blob, `${baseName}.${ext}`);
+              showToast(`تم تحميل الصورة بصيغة ${ext.toUpperCase()}`);
+            }, mimeType, quality);
+          } catch {
+            // CORS fallback: open original image directly
+            const a = document.createElement('a');
+            a.href = src;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.download = `${baseName}.${ext}`;
+            a.click();
+            showToast('تم فتح الصورة الأصلية للحفظ المباشر');
+          }
+        };
+        img.onerror = () => {
+          window.open(src, '_blank', 'noopener,noreferrer');
+          showToast('تم فتح الصورة في تبويب جديد للحفظ');
+        };
+        img.src = src;
+      }
+
+      // ---------------------------------------------------------
+      // TRANSCRIPT WIDGET MOUNTER
+      // ---------------------------------------------------------
+      function mountTranscriptWidget(containerId, hasTranscript) {
+        const mount = document.getElementById(containerId);
+        mount.innerHTML = '';
+        const node = document.getElementById('transcript-tpl').content.cloneNode(true);
+        mount.appendChild(node);
+
+        const unavail = mount.querySelector('.tr-unavailable');
+        const controls = mount.querySelector('.tr-controls');
+        const isYouTube = /youtu\.be|youtube\.com/i.test(state.currentUrl);
+
+        if (!hasTranscript && !isYouTube) {
+          unavail.classList.remove('hidden');
+          controls.classList.add('hidden');
+          return;
+        }
+
+        const langSelect = mount.querySelector('.tr-lang-select');
+        const previewBtn = mount.querySelector('.tr-preview-btn');
+        const previewPanel = mount.querySelector('.tr-preview-panel');
+        const previewText = mount.querySelector('.tr-preview-text');
+        const copyBtn = mount.querySelector('.tr-copy-btn');
+
+        // Direct download buttons (TXT / SRT / MD)
+        mount.querySelectorAll('.tr-dl-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const fmt = btn.dataset.fmt;
+            const lang = langSelect.value;
+            const dlUrl = `${state.apiBase}/api/transcript?url=${encodeURIComponent(state.currentUrl)}&fmt=${fmt}&lang=${encodeURIComponent(lang)}`;
+            triggerDirectDownload(dlUrl, `جاري تحميل ملف الترانسكربت (${fmt.toUpperCase()})...`);
+          });
+        });
+
+        // Live fetch preview + copy
+        previewBtn.addEventListener('click', async () => {
+          const lang = langSelect.value;
+          previewBtn.disabled = true;
+          previewBtn.textContent = 'جاري جلب النص...';
+          try {
+            const res = await fetch(
+              `${state.apiBase}/api/transcript?url=${encodeURIComponent(state.currentUrl)}&fmt=txt&lang=${encodeURIComponent(lang)}`
+            );
+            if (!res.ok) {
+              const errData = await res.json().catch(() => ({}));
+              throw new Error(errData.detail || 'لا توجد ترجمة نصية متاحة لهذا الرابط');
+            }
+            const text = await res.text();
+            previewText.value = text;
+            previewPanel.classList.remove('hidden');
+            showToast('تم جلب النص بنجاح');
+          } catch (err) {
+            showToast(err.message || 'تعذر جلب الترانسكربت', true);
+          } finally {
+            previewBtn.disabled = false;
+            previewBtn.textContent = 'معاينة ونسخ النص';
+          }
+        });
+
+        copyBtn.addEventListener('click', () => {
+          if (previewText.value.trim()) copyToClipboard(previewText.value);
+        });
+      }
+
+      // ---------------------------------------------------------
+      // RENDER WORKSPACES (VIDEO / AUDIO / IMAGE)
+      // ---------------------------------------------------------
+      function showOnlyPanel(panelId) {
+        document.getElementById('result-workspace').classList.remove('hidden');
+        ['panel-video', 'panel-audio', 'panel-image'].forEach((id) => {
+          document.getElementById(id).classList.toggle('hidden', id !== panelId);
+        });
+      }
+
+      function getQualityMeta(h) {
+        if (h >= 2160) return { label: '4K Ultra HD', tag: `${h}p` };
+        if (h >= 1440) return { label: '2K QHD', tag: `${h}p` };
+        if (h >= 1080) return { label: 'Full HD', tag: `${h}p` };
+        if (h >= 720) return { label: 'HD', tag: `${h}p` };
+        if (h >= 480) return { label: 'SD', tag: `${h}p` };
+        return { label: 'Mobile', tag: `${h}p` };
+      }
+
+      function renderVideoWorkspace(data) {
+        showOnlyPanel('panel-video');
+
+        document.getElementById('vid-thumb').src = data.thumbnail || 'https://placehold.co/640x360/4E1D4E/FFFFFF?text=Simah';
+        document.getElementById('vid-thumb-large').src = data.thumbnail || 'https://placehold.co/1280x720/4E1D4E/FFFFFF?text=Thumbnail';
+        document.getElementById('vid-duration').textContent = formatDuration(data.duration);
+        document.getElementById('vid-extractor').textContent = data.extractor || 'Video';
+        document.getElementById('vid-title').textContent = data.title || 'فيديو جاهز للتحميل';
+        document.getElementById('vid-uploader').textContent = data.uploader || '';
+
+        // Populate MP4 Quality Cards
+        const qualities = Array.isArray(data.qualities) && data.qualities.length ? data.qualities : [1080, 720, 480];
+        const mp4Grid = document.getElementById('mp4-grid');
+        mp4Grid.innerHTML = qualities
+          .map((q) => {
+            const meta = getQualityMeta(q);
+            return `
+              <div class="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 flex flex-col justify-between gap-3.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="font-latin text-base font-black text-zinc-900 dark:text-white">${meta.tag} <span class="text-[#4E1D4E] dark:text-purple-400 text-xs">${meta.label}</span></p>
+                    <p class="text-[11px] font-semibold text-zinc-500 mt-0.5">فيديو وصوت مدمجان</p>
+                  </div>
+                  <span class="font-latin px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300">MP4</span>
+                </div>
+                <button type="button" data-q="${q}" class="btn-dl-mp4 w-full py-2.5 rounded-xl bg-[#4E1D4E] hover:bg-[#3B153B] text-white text-xs font-bold transition active:scale-95">
+                  تحميل MP4
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+
+        mp4Grid.querySelectorAll('.btn-dl-mp4').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const q = btn.dataset.q;
+            const dlUrl = `${state.apiBase}/api/download?url=${encodeURIComponent(state.currentUrl)}&mode=video&quality=${q}`;
+            triggerDirectDownload(dlUrl);
+          });
+        });
+
+        mountTranscriptWidget('vid-transcript-mount', Boolean(data.has_transcript));
+      }
+
+      function renderAudioWorkspace(data, isDirect = false) {
+        showOnlyPanel('panel-audio');
+        state.isDirectAudio = isDirect;
+
+        const thumb = document.getElementById('aud-thumb');
+        const wave = document.getElementById('aud-wave-icon');
+        if (data.thumbnail) {
+          thumb.src = data.thumbnail;
+          thumb.classList.remove('hidden');
+          wave.classList.add('hidden');
+        } else {
+          thumb.classList.add('hidden');
+          wave.classList.remove('hidden');
+        }
+
+        document.getElementById('aud-extractor').textContent = data.extractor || 'Audio';
+        document.getElementById('aud-duration').textContent = formatDuration(data.duration);
+        document.getElementById('aud-title').textContent = data.title || 'ملف صوتي جاهز للتحميل';
+        document.getElementById('aud-uploader').textContent = data.uploader || '';
+
+        const playerWrap = document.getElementById('aud-direct-player-wrap');
+        const player = document.getElementById('aud-direct-player');
+        if (isDirect) {
+          player.src = state.currentUrl;
+          playerWrap.classList.remove('hidden');
+        } else {
+          player.pause();
+          playerWrap.classList.add('hidden');
+        }
+
+        mountTranscriptWidget('aud-transcript-mount', Boolean(data.has_transcript));
+      }
+
+      function renderImageWorkspace(imgSrc) {
+        showOnlyPanel('panel-image');
+        const imgEl = document.getElementById('img-preview');
+        const dimsEl = document.getElementById('img-dims');
+        dimsEl.textContent = '-- × -- px';
+        imgEl.onload = () => {
+          dimsEl.textContent = `${imgEl.naturalWidth} × ${imgEl.naturalHeight} px`;
+        };
+        imgEl.src = imgSrc;
+      }
+
+      // ---------------------------------------------------------
+      // ANALYZE URL (CLIENT-SIDE IMAGE/AUDIO DETECT + BACKEND API)
+      // ---------------------------------------------------------
+      function showError(title, detail) {
+        document.getElementById('error-title').textContent = title;
+        document.getElementById('error-detail').textContent = detail;
+        document.getElementById('error-banner').classList.remove('hidden');
+      }
+
+      function hideError() {
+        document.getElementById('error-banner').classList.add('hidden');
+      }
+
+      function setLoading(isLoading) {
+        const btn = document.getElementById('btn-analyze');
+        const lbl = document.getElementById('analyze-label');
+        const spn = document.getElementById('analyze-spinner');
+        const banner = document.getElementById('loading-banner');
+
+        btn.disabled = isLoading;
+        lbl.textContent = isLoading ? 'جاري التحليل...' : 'تحليل الرابط';
+        spn.classList.toggle('hidden', !isLoading);
+        banner.classList.toggle('hidden', !isLoading);
+      }
+
+      async function analyzeUrl(rawInput) {
+        hideError();
+        const url = normalizeUrl(rawInput);
+        if (!url) {
+          showError('الرابط غير صالح', 'يرجى التأكد من نسخ الرابط بشكل صحيح ثم المحاولة مرة أخرى.');
+          return;
+        }
+
+        state.currentUrl = url;
+        document.getElementById('url-input').value = url;
+        document.getElementById('btn-clear-input').classList.remove('hidden');
+
+        // 1. Instant client-side detection for Direct Image URLs
+        if (/\.(jpg|jpeg|png|webp|gif|bmp)(\?.*)?$/i.test(url)) {
+          state.currentData = { title: 'صورة مباشرة', extractor: 'Image', thumbnail: url, type: 'image' };
+          renderImageWorkspace(url);
+          saveRecentLink({ url, title: 'صورة مباشرة', platform: 'Image', thumbnail: url });
+          showToast('تم تحميل الصورة للمعاينة والتحويل');
+          return;
+        }
+
+        // 2. Instant client-side detection for Direct Audio URLs
+        if (/\.(mp3|wav|m4a|ogg|aac)(\?.*)?$/i.test(url)) {
+          const filename = decodeURIComponent(url.split('/').pop().split('?')[0] || 'ملف صوتي');
+          state.currentData = { title: filename, uploader: 'رابط صوت مباشر', duration: 0, thumbnail: '', extractor: 'Audio', type: 'audio', has_transcript: false };
+          renderAudioWorkspace(state.currentData, true);
+          saveRecentLink({ url, title: filename, platform: 'Audio', thumbnail: '' });
+          showToast('تم تجهيز ملف الصوت للتحميل');
+          return;
+        }
+
+        // 3. Call Backend FastAPI /api/analyze
+        if (state.abortController) state.abortController.abort();
+        state.abortController = new AbortController();
+        setLoading(true);
+
+        try {
+          const timeoutId = setTimeout(() => state.abortController.abort(), 35000);
+          const res = await fetch(`${state.apiBase}/api/analyze?url=${encodeURIComponent(url)}`, {
+            signal: state.abortController.signal,
+          });
+          clearTimeout(timeoutId);
+
+          if (!res.ok) {
+            let errMsg = `رمز الخطأ (${res.status})`;
+            try {
+              const errJson = await res.json();
+              if (errJson.detail) errMsg = errJson.detail;
+            } catch {}
+            throw new Error(errMsg);
+          }
+
+          const data = await res.json();
+          state.currentData = data;
+
+          if (data.type === 'audio') {
+            renderAudioWorkspace(data, false);
+          } else {
+            renderVideoWorkspace(data);
+          }
+
+          saveRecentLink({
+            url,
+            title: data.title || 'وسائط',
+            platform: data.extractor || 'Web',
+            thumbnail: data.thumbnail || '',
+          });
+          showToast('تم تحليل الرابط بنجاح');
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            showError('انتهت مهلة الاتصال بالخادم', 'يبدو أن الخادم يستغرق وقتاً للاستيقاظ من وضع السكون. حاول الضغط على "تحليل الرابط" مرة أخرى بعد لحظات.');
+          } else {
+            showError(
+              'تعذر تحليل هذا الرابط',
+              `${err.message || 'حدث خطأ غير متوقع.'} — تأكد أن الرابط عام (غير خاص) وأن الخادم يعمل بنظام Docker FastAPI.`
+            );
+          }
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      // ---------------------------------------------------------
+      // RECENT LINKS HISTORY (localStorage, max 8)
+      // ---------------------------------------------------------
+      function saveRecentLink(item) {
+        try {
+          let list = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || '[]');
+          list = [item, ...list.filter((x) => x.url !== item.url)].slice(0, 8);
+          localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list));
+          renderRecentLinks();
+        } catch {}
+      }
+
+      function renderRecentLinks() {
+        const grid = document.getElementById('recent-links-grid');
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || '[]'); } catch {}
+
+        if (!list.length) {
+          grid.innerHTML = '<p class="text-xs text-zinc-400 col-span-full py-2">لا توجد روابط محفوظة بعد.</p>';
+          return;
+        }
+
+        grid.innerHTML = list
+          .map(
+            (item) => `
+          <button type="button" data-rurl="${item.url.replace(/"/g, '&quot;')}" class="recent-item text-right p-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#4E1D4E] dark:hover:border-purple-400 transition flex items-center gap-3">
+            <img src="${item.thumbnail || 'https://placehold.co/120x90/4E1D4E/FFFFFF?text=Link'}" alt="" class="w-12 h-12 rounded-xl object-cover flex-shrink-0 bg-zinc-200 dark:bg-zinc-800" onerror="this.src='https://placehold.co/120x90/4E1D4E/FFFFFF?text=Link'" />
+            <div class="min-w-0 flex-1">
+              <span class="font-latin inline-block text-[10px] font-extrabold text-[#4E1D4E] dark:text-purple-300">${item.platform}</span>
+              <p class="text-xs font-bold text-zinc-800 dark:text-zinc-200 truncate">${item.title}</p>
+            </div>
+          </button>`
+          )
+          .join('');
+
+        grid.querySelectorAll('.recent-item').forEach((btn) => {
+          btn.addEventListener('click', () => analyzeUrl(btn.dataset.rurl));
+        });
+      }
+
+      // ---------------------------------------------------------
+      // BOOT & EVENT BINDINGS
+      // ---------------------------------------------------------
+      window.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        initSettingsModal();
+        renderRecentLinks();
+        checkServerStatus();
+
+        const urlInput = document.getElementById('url-input');
+        const clearBtn = document.getElementById('btn-clear-input');
+
+        urlInput.addEventListener('input', () => {
+          clearBtn.classList.toggle('hidden', !urlInput.value.trim());
+        });
+
+        clearBtn.addEventListener('click', () => {
+          urlInput.value = '';
+          clearBtn.classList.add('hidden');
+          hideError();
+          urlInput.focus();
+        });
+
+        document.getElementById('btn-paste').addEventListener('click', async () => {
+          try {
+            const text = await navigator.clipboard.readText();
+            if (text) {
+              urlInput.value = text.trim();
+              clearBtn.classList.remove('hidden');
+              showToast('تم لصق الرابط');
+            }
+          } catch {
+            showToast('يرجى اللصق باستخدام Ctrl+V', true);
+          }
+        });
+
+        document.getElementById('analyze-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          analyzeUrl(urlInput.value);
+        });
+
+        // Quick local image upload for format conversion
+        document.getElementById('quick-image-upload').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          hideError();
+          const objUrl = URL.createObjectURL(file);
+          renderImageWorkspace(objUrl);
+          showToast('تم تحميل الصورة المحلية للتحويل');
+        });
+
+        // Video tabs
+        document.querySelectorAll('.vtab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.vtab;
+            document.querySelectorAll('.vtab-btn').forEach((b) => {
+              b.className = 'vtab-btn py-2.5 px-2 rounded-2xl text-xs font-bold transition text-zinc-600 dark:text-zinc-400';
+            });
+            btn.className = 'vtab-btn py-2.5 px-2 rounded-2xl text-xs font-bold transition bg-white dark:bg-zinc-800 text-[#4E1D4E] dark:text-purple-300 shadow-sm';
+            document.querySelectorAll('.vpanel').forEach((p) => p.classList.add('hidden'));
+            document.getElementById(`vpanel-${target}`).classList.remove('hidden');
+          });
+        });
+
+        // Video MP3 direct download
+        document.getElementById('btn-vid-download-mp3').addEventListener('click', () => {
+          const dlUrl = `${state.apiBase}/api/download?url=${encodeURIComponent(state.currentUrl)}&mode=audio`;
+          triggerDirectDownload(dlUrl);
+        });
+
+        // Audio-only MP3 direct download
+        document.getElementById('btn-aud-download-mp3').addEventListener('click', () => {
+          if (state.isDirectAudio) {
+            triggerDirectDownload(state.currentUrl, 'بدأ تحميل ملف الصوت...');
+          } else {
+            const dlUrl = `${state.apiBase}/api/download?url=${encodeURIComponent(state.currentUrl)}&mode=audio`;
+            triggerDirectDownload(dlUrl);
+          }
+        });
+
+        // Thumbnail multi-format buttons
+        document.querySelectorAll('.btn-thumb-fmt').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const src = document.getElementById('vid-thumb-large').src;
+            convertAndDownloadImage(src, btn.dataset.tfmt, 'simah-thumbnail', 0.94);
+          });
+        });
+
+        // Image converter quality & format buttons
+        document.getElementById('img-quality-range').addEventListener('input', (e) => {
+          state.imgQuality = Number(e.target.value) / 100;
+          document.getElementById('img-quality-label').textContent = `${e.target.value}%`;
+        });
+        document.querySelectorAll('.btn-img-fmt').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const src = document.getElementById('img-preview').src;
+            convertAndDownloadImage(src, btn.dataset.ifmt, 'simah-image', state.imgQuality);
+          });
+        });
+
+        // Clear history
+        document.getElementById('btn-clear-history').addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_HISTORY_KEY);
+          renderRecentLinks();
+          showToast('تم مسح سجل الروابط');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
