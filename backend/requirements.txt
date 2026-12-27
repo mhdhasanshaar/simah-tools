@@ -1,7 +1,4 @@
 fastapi
-uvicorn
+uvicorn[standard]
 yt-dlp>=2026.12.12
 youtube-transcript-api
-gradio
-spaces
-bgutil-ytdlp-pot-provider

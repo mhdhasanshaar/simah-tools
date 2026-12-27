@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import urllib.request
 from urllib.parse import quote, urlparse
 
 import yt_dlp
@@ -57,7 +58,9 @@ def _start_pot():
         print("POT provider failed:", e, flush=True)
 
 
-threading.Thread(target=_start_pot, daemon=True).start()
+# Enable POT provider only when explicitly requested (saves RAM on free 512MB hosts like Render)
+if os.environ.get("ENABLE_POT", "0") == "1" or os.environ.get("SPACE_ID"):
+    threading.Thread(target=_start_pot, daemon=True).start()
 
 app.add_middleware(
     CORSMiddleware,
@@ -93,19 +96,14 @@ def _detect_platform(url):
 
 def _resolve_redirect(url):
     """Expand short share links such as facebook.com/share/r/... or fb.watch/..."""
-    try:
-        import urllib.request
-        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": _BROWSER_UA})
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            return resp.geturl() or url
-    except Exception:
+    for method in ("HEAD", "GET"):
         try:
-            import urllib.request
-            req = urllib.request.Request(url, method="GET", headers={"User-Agent": _BROWSER_UA})
+            req = urllib.request.Request(url, method=method, headers={"User-Agent": _BROWSER_UA})
             with urllib.request.urlopen(req, timeout=10) as resp:
                 return resp.geturl() or url
         except Exception:
-            return url
+            continue
+    return url
 
 
 def yt_id(url):
@@ -176,8 +174,7 @@ def _extract_with_fallback(url, base_opts, download=False):
         try:
             opts = _build_opts(base_opts, platform=platform, player_clients=clients)
             with yt_dlp.YoutubeDL(opts) as ydl:
-                # NOTE: Never use process=False here — Facebook Reels & some extractors
-                # only populate real formats when process=True (the default).
+                # Never pass process=False — Facebook Reels & other extractors require full processing
                 info = ydl.extract_info(url, download=download)
                 if info and info.get("entries"):
                     info = next((e for e in info["entries"] if e), info)
@@ -195,8 +192,10 @@ def _extract_with_fallback(url, base_opts, download=False):
 
 
 @app.get("/")
+@app.get("/api/health")
 def root():
     return {
+        "ok": True,
         "service": "Simah Downloader API",
         "yt_dlp_version": getattr(yt_dlp.version, "__version__", "unknown"),
         "pot_ready": _POT_READY,
@@ -308,34 +307,26 @@ def transcript(url: str = Query(...), fmt: str = "txt", lang: str = "ar,en"):
     )
 
 
-try:
-    import spaces
-
-    @spaces.GPU
-    def _gpu_ping():
-        return "ok"
-except Exception:
-    def _gpu_ping():
-        return "ok"
-
-
-import gradio as gr
-
-with gr.Blocks(title="Simah Downloader") as demo:
-    gr.Markdown("# Simah Downloader API")
-    btn = gr.Button("Ping")
-    out = gr.Textbox(label="Status")
-    btn.click(fn=_gpu_ping, outputs=out)
-
+# Optional Hugging Face Spaces Gradio wrapper (skipped automatically on Render / Docker)
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", server_port=7860, prevent_thread_lock=True, ssr_mode=False)
-    demo.app.include_router(app.router)
-    routes = demo.app.router.routes
-    api = [r for r in routes if getattr(r, "path", "").startswith("/api/")]
-    for r in api:
-        routes.remove(r)
-    demo.app.router.routes = api + routes
-    import time
+    if os.environ.get("SPACE_ID"):
+        import time
+        import gradio as gr
 
-    while True:
-        time.sleep(3600)
+        with gr.Blocks(title="Simah Downloader") as demo:
+            gr.Markdown("# Simah Downloader API")
+            gr.Markdown("API is running on `/api/analyze`, `/api/download`, `/api/transcript`.")
+
+        demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), prevent_thread_lock=True, ssr_mode=False)
+        demo.app.include_router(app.router)
+        routes = demo.app.router.routes
+        api = [r for r in routes if getattr(r, "path", "").startswith("/api/")]
+        for r in api:
+            routes.remove(r)
+        demo.app.router.routes = api + routes
+        while True:
+            time.sleep(3600)
+    else:
+        import uvicorn
+
+        uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "10000")))

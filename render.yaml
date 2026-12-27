@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: simah-downloader-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENABLE_POT
+        value: "0"
+      - key: YT_COOKIES
+        sync: false
+      - key: IG_COOKIES
+        sync: false
+      - key: FB_COOKIES
+        sync: false
+      - key: TT_COOKIES
+        sync: false
