@@ -240,17 +240,26 @@
         </div>
 
         <!-- Supported Platforms Row with Live Engine Status -->
-        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-          <span title="محرك مباشر بدون علامة مائية (TikWM)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">TikTok</span> مباشر</span>
-          <span title="محرك مباشر (FxTwitter API)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">X / Twitter</span> مباشر</span>
-          <span title="يعمل عبر خادم سِمة" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">SoundCloud</span></span>
-          <span title="تحميل ومعالجة محلية داخل المتصفح" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>روابط وصور مباشرة</span>
-          <span title="الترانسكربت والصورة المصغّرة يعملان فوراً؛ الفيديو يعتمد على تحديث خادمك" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-[11px] font-bold text-amber-800 dark:text-amber-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span class="font-latin">YouTube</span></span>
-          <span title="يعتمد على تحديث yt-dlp وإضافة كوكيز في Hugging Face Space" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-[11px] font-bold text-amber-800 dark:text-amber-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span class="font-latin">Instagram / Facebook</span></span>
-          <label class="px-3 py-1 rounded-full bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[11px] font-extrabold text-[#4E1D4E] dark:text-purple-300 cursor-pointer hover:bg-[#4E1D4E]/20 transition">
-            <span>+ رفع صورة للتحويل</span>
-            <input id="quick-image-upload" type="file" accept="image/*" class="hidden" />
-          </label>
+        <div class="pt-1 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400">متاح حالياً:</span>
+            <span title="محرك مباشر بدون علامة مائية (TikWM)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">TikTok</span></span>
+            <span title="محرك مباشر (FxTwitter API)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">X / Twitter</span></span>
+            <span title="يعمل عبر خادم سِمة" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">SoundCloud</span></span>
+            <span title="الترانسكربت (TXT / SRT / MD) والصورة المصغّرة تعملان فوراً" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">YouTube</span> (ترانسكربت وصورة مصغّرة)</span>
+            <span title="تحميل ومعالجة محلية داخل المتصفح" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>روابط وصور مباشرة</span>
+            <label class="px-3 py-1 rounded-full bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[11px] font-extrabold text-[#4E1D4E] dark:text-purple-300 cursor-pointer hover:bg-[#4E1D4E]/20 transition">
+              <span>+ رفع صورة للتحويل</span>
+              <input id="quick-image-upload" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="text-[11px] font-extrabold text-zinc-500 dark:text-zinc-400">قريباً:</span>
+            <span title="تحميل فيديو وصوت YouTube — قريباً" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 text-[11px] font-bold text-zinc-500 dark:text-zinc-400"><span class="w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500"></span>فيديو <span class="font-latin">YouTube</span></span>
+            <span title="تحميل Instagram — قريباً" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 text-[11px] font-bold text-zinc-500 dark:text-zinc-400"><span class="w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500"></span><span class="font-latin">Instagram</span></span>
+            <span title="تحميل Facebook — قريباً" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 text-[11px] font-bold text-zinc-500 dark:text-zinc-400"><span class="w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500"></span><span class="font-latin">Facebook</span></span>
+            <span class="text-[11px] font-semibold text-zinc-400 dark:text-zinc-500">وباقي المنصات</span>
+          </div>
         </div>
       </form>
 
