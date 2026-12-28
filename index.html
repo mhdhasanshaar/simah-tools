@@ -448,7 +448,7 @@
 
             <div id="fields-url" class="ctype-fields space-y-2">
               <label for="input-url" class="block text-xs font-bold text-zinc-600 dark:text-zinc-400">أدخل الرابط الإلكتروني</label>
-              <input id="input-url" type="url" dir="ltr" value="https://instagram.com/" placeholder="https://instagram.com/username" class="font-latin w-full px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#4E1D4E]/35 focus:border-[#4E1D4E] transition" />
+              <input id="input-url" type="url" dir="ltr" value="" placeholder="https://example.com" class="font-latin w-full px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#4E1D4E]/35 focus:border-[#4E1D4E] transition" />
             </div>
 
             <div id="fields-whatsapp" class="ctype-fields hidden space-y-3">
@@ -1549,13 +1549,43 @@
           { id: 'telegram', name: 'تيليجرام', brandColor: '#229ED9', markup: `<path d="M82.4 22.8L17.6 47.8c-4.4 1.8-4.4 4.2-.8 5.3l16.6 5.2 38.5-24.3c1.8-1.1 3.5-.5 2.1.7L42.8 62.9l-1.2 17.5c1.8 0 2.6-.8 3.6-1.8l8.6-8.4 17.9 13.2c3.3 1.8 5.7.9 6.5-3.1l11.8-55.6c1.2-4.8-1.8-7-7.6-1.9z" fill="COLOR"/>` },
           { id: 'website', name: 'موقع', brandColor: '#2563EB', markup: `<circle cx="50" cy="50" r="32" fill="none" stroke="COLOR" stroke-width="6.5"/><ellipse cx="50" cy="50" rx="15" ry="32" fill="none" stroke="COLOR" stroke-width="6"/><line x1="18" y1="50" x2="82" y2="50" stroke="COLOR" stroke-width="6"/><line x1="23" y1="34" x2="77" y2="34" stroke="COLOR" stroke-width="5"/><line x1="23" y1="66" x2="77" y2="66" stroke="COLOR" stroke-width="5"/>` },
           { id: 'phone', name: 'هاتف', brandColor: '#16A34A', markup: `<path d="M32 22c-3 0-6 2-7 5-2 7 1 20 12 31s24 14 31 12c3-1 5-4 5-7v-8c0-2-1-4-3-5l-10-4c-2-1-4 0-5 1l-4 5c-5-3-10-8-13-13l5-4c1-1 2-3 1-5l-4-10c-1-2-3-3-5-3h-3z" fill="COLOR"/>` },
+          { id: 'link', name: 'رابط', brandColor: '#4E1D4E', markup: `<path d="M41 59l18-18" fill="none" stroke="COLOR" stroke-width="7.5" stroke-linecap="round"/><path d="M44 42l-6-6a14 14 0 0 0-20 20l6 6a14 14 0 0 0 20 0l4-4" transform="translate(8 -8)" fill="none" stroke="COLOR" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 58l6 6a14 14 0 0 0 20-20l-6-6a14 14 0 0 0-20 0l-4 4" transform="translate(-8 8)" fill="none" stroke="COLOR" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` },
+          { id: 'wifi', name: 'واي فاي', brandColor: '#0284C7', markup: `<path d="M18 39c18-16 46-16 64 0" fill="none" stroke="COLOR" stroke-width="7.5" stroke-linecap="round"/><path d="M29 52c12-10.5 30-10.5 42 0" fill="none" stroke="COLOR" stroke-width="7.5" stroke-linecap="round"/><path d="M40 65c6-5 14-5 20 0" fill="none" stroke="COLOR" stroke-width="7.5" stroke-linecap="round"/><circle cx="50" cy="76" r="5.5" fill="COLOR"/>` },
+          { id: 'email', name: 'إيميل', brandColor: '#6366F1', markup: `<rect x="14" y="24" width="72" height="52" rx="10" fill="none" stroke="COLOR" stroke-width="7"/><path d="M18 30l32 24 32-24" fill="none" stroke="COLOR" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` },
+          { id: 'text', name: 'نص', brandColor: '#52525B', markup: `<line x1="20" y1="30" x2="80" y2="30" stroke="COLOR" stroke-width="7.5" stroke-linecap="round"/><line x1="20" y1="50" x2="80" y2="50" stroke="COLOR" stroke-width="7.5" stroke-linecap="round"/><line x1="20" y1="70" x2="58" y2="70" stroke="COLOR" stroke-width="7.5" stroke-linecap="round"/>` },
           { id: 'location', name: 'الموقع', brandColor: '#EF4444', markup: `<path d="M50 16c-14.4 0-26 11.6-26 26 0 19.5 26 44 26 44s26-24.5 26-44c0-14.4-11.6-26-26-26zm0 35.5c-5.2 0-9.5-4.3-9.5-9.5s4.3-9.5 9.5-9.5 9.5 4.3 9.5 9.5-4.3 9.5-9.5 9.5z" fill="COLOR"/>` },
           { id: 'none', name: 'بدون', brandColor: '#71717A', markup: '' }
         ];
 
+        const detectUrlIcon = (url) => {
+          const u = String(url || '').toLowerCase();
+          if (!u.trim()) return 'link';
+          if (u.includes('instagram.com') || u.includes('instagr.am')) return 'instagram';
+          if (u.includes('wa.me') || u.includes('whatsapp.com')) return 'whatsapp';
+          if (u.includes('facebook.com') || u.includes('fb.com') || u.includes('fb.watch')) return 'facebook';
+          if (u.includes('x.com') || u.includes('twitter.com')) return 'x';
+          if (u.includes('tiktok.com')) return 'tiktok';
+          if (u.includes('snapchat.com')) return 'snapchat';
+          if (u.includes('linkedin.com')) return 'linkedin';
+          if (u.includes('youtube.com') || u.includes('youtu.be')) return 'youtube';
+          if (u.includes('t.me') || u.includes('telegram.')) return 'telegram';
+          if (u.includes('maps.google') || u.includes('goo.gl/maps') || u.includes('maps.app.goo.gl')) return 'location';
+          return 'link';
+        };
+
+        const defaultIconForContent = (type, s) => {
+          switch (type) {
+            case 'whatsapp': return 'whatsapp';
+            case 'wifi': return 'wifi';
+            case 'contact': return s.contactSub === 'mailto' ? 'email' : 'phone';
+            case 'text': return 'text';
+            default: return detectUrlIcon(s.url);
+          }
+        };
+
         const defaultState = () => ({
           contentType: 'url',
-          url: 'https://instagram.com/',
+          url: '',
           waPhone: '', waMsg: '',
           wifiSsid: '', wifiPass: '', wifiSec: 'WPA',
           contactSub: 'tel', contactVal: '', plainText: '',
@@ -1563,11 +1593,12 @@
           primaryColor: '#4E1D4E', bgColor: '#FFFFFF',
           useGradient: false, secondaryColor: '#9333EA', gradAngle: 135,
           dotStyle: 'organic', eyeStyle: 'leaf',
-          iconId: 'instagram', iconColorMode: 'mono',
+          iconId: 'link', iconColorMode: 'mono',
           customLogoUrl: '', logoSizePct: 22, logoBorder: true,
         });
 
         let state = defaultState();
+        let autoIconEnabled = true;
 
         function getPayload() {
           switch (state.contentType) {
@@ -1767,6 +1798,7 @@
             btn.innerHTML = `${previewSvg}<span class="truncate max-w-full">${icon.name}</span>`;
             btn.addEventListener('click', () => {
               state.iconId = icon.id;
+              autoIconEnabled = false;
               state.customLogoUrl = '';
               document.getElementById('dropzone-empty').classList.remove('hidden');
               document.getElementById('dropzone-filled').classList.add('hidden');
@@ -1803,6 +1835,7 @@
         // Reset button
         document.getElementById('qr-btn-reset').addEventListener('click', () => {
           state = defaultState();
+          autoIconEnabled = true;
           document.getElementById('input-url').value = state.url;
           document.getElementById('input-banner-text').value = state.bannerText;
           document.getElementById('color-primary').value = state.primaryColor;
@@ -1821,17 +1854,32 @@
         document.querySelectorAll('.ctype-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.contentType = btn.dataset.type;
+            autoIconEnabled = true;
             document.querySelectorAll('.ctype-btn').forEach((b) => {
               b.className = 'ctype-btn py-2.5 px-2 rounded-xl text-xs font-bold border transition bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-[#4E1D4E]';
             });
             btn.className = 'ctype-btn py-2.5 px-2 rounded-xl text-xs font-bold border transition bg-[#4E1D4E] text-white border-[#4E1D4E] shadow-sm';
             document.querySelectorAll('.ctype-fields').forEach((f) => f.classList.add('hidden'));
             document.getElementById(`fields-${state.contentType}`).classList.remove('hidden');
+            if (!state.customLogoUrl) {
+              state.iconId = defaultIconForContent(state.contentType, state);
+              renderSocialIconsGrid();
+            }
             renderPreview();
           });
         });
 
-        document.getElementById('input-url').addEventListener('input', (e) => { state.url = e.target.value; renderPreview(); });
+        document.getElementById('input-url').addEventListener('input', (e) => {
+          state.url = e.target.value;
+          if (autoIconEnabled && !state.customLogoUrl) {
+            const detected = detectUrlIcon(state.url);
+            if (detected !== state.iconId) {
+              state.iconId = detected;
+              renderSocialIconsGrid();
+            }
+          }
+          renderPreview();
+        });
         document.getElementById('input-wa-phone').addEventListener('input', (e) => { state.waPhone = e.target.value; renderPreview(); });
         document.getElementById('input-wa-msg').addEventListener('input', (e) => { state.waMsg = e.target.value; renderPreview(); });
         document.getElementById('input-wifi-ssid').addEventListener('input', (e) => { state.wifiSsid = e.target.value; renderPreview(); });
@@ -1847,6 +1895,10 @@
               b.className = 'contact-sub-btn flex-1 py-2 rounded-xl text-xs font-bold border bg-zinc-50 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700';
             });
             btn.className = 'contact-sub-btn flex-1 py-2 rounded-xl text-xs font-bold border bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300 border-[#4E1D4E]/40';
+            if (autoIconEnabled && !state.customLogoUrl) {
+              state.iconId = state.contactSub === 'mailto' ? 'email' : 'phone';
+              renderSocialIconsGrid();
+            }
             renderPreview();
           });
         });
