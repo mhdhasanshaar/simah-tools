@@ -88,6 +88,10 @@
       overflow: hidden;
       unicode-bidi: plaintext;
     }
+    textarea.cell-input::placeholder {
+      direction: rtl;
+      text-align: right;
+    }
     .cell-td:hover .cell-expand-btn {
       opacity: 1;
     }
@@ -1258,7 +1262,7 @@
                       <button type="button" data-del-scimg="${rowIdx}" class="absolute top-1 left-1 p-0.5 rounded bg-black/60 text-white hover:bg-rose-600"><i data-lucide="x" class="w-3 h-3"></i></button>
                     </div>
                   ` : ''}
-                  <textarea rows="2" dir="auto" data-r="${rowIdx}" data-c="${colIdx}" data-field="${col.id}" placeholder="${col.placeholder}" class="cell-input text-xs sm:text-[13px] leading-relaxed text-[#18181b] dark:text-[#f4f4f5] placeholder:text-[#71717a]">${escHtml(val)}</textarea>
+                  <textarea rows="2" dir="rtl" data-r="${rowIdx}" data-c="${colIdx}" data-field="${col.id}" placeholder="${col.placeholder}" class="cell-input text-xs sm:text-[13px] leading-relaxed text-[#18181b] dark:text-[#f4f4f5] placeholder:text-[#71717a]">${escHtml(val)}</textarea>
                   <div class="flex items-center justify-between gap-1 pt-0.5">
                     <label class="flex items-center gap-1 text-[10px] font-bold text-[#4E1D4E] dark:text-[#c084fc] hover:underline cursor-pointer">
                       <i data-lucide="upload" class="w-3 h-3"></i><span>صورة</span>
@@ -1270,7 +1274,7 @@
               `;
             } else {
               inner = `
-                <textarea rows="2" dir="auto" data-r="${rowIdx}" data-c="${colIdx}" data-field="${col.id}" placeholder="${col.placeholder}" class="cell-input text-xs sm:text-[13px] leading-relaxed text-[#18181b] dark:text-[#f4f4f5] placeholder:text-[#71717a]">${escHtml(val)}</textarea>
+                <textarea rows="2" dir="rtl" data-r="${rowIdx}" data-c="${colIdx}" data-field="${col.id}" placeholder="${col.placeholder}" class="cell-input text-xs sm:text-[13px] leading-relaxed text-[#18181b] dark:text-[#f4f4f5] placeholder:text-[#71717a]">${escHtml(val)}</textarea>
                 <button type="button" data-expand-r="${rowIdx}" data-expand-f="${col.id}" data-expand-l="${col.label}" class="cell-expand-btn opacity-0 absolute top-1 left-1 p-1 rounded bg-white/90 dark:bg-[#27272a]/90 border border-[#e4e4e7] dark:border-[#27272a] text-[#4E1D4E] dark:text-[#c084fc] hover:bg-[#4E1D4E] hover:text-white transition" title="توسيع المحرر">
                   <i data-lucide="maximize-2" class="w-3 h-3"></i>
                 </button>
