@@ -585,12 +585,15 @@
       const EXECUTION_TYPES = ['تصوير', 'تصميم', 'موشن', 'AI', 'تصوير + AI', 'موشن + AI', 'مواد جاهزة', 'CGI'];
       const REF_ASPECTS = ['الألوان', 'الإضاءة', 'الحركة', 'التكوين', 'أسلوب المونتاج', 'التيبوغرافيا'];
 
+      const DEFAULT_VISIBLE_OPTIONAL_COLUMNS = ['voiceover', 'onScreenText', 'notes'];
+
       const ALL_COLUMNS = [
-        // Core visible by default (Visual Description -> Voiceover -> On-Screen Text -> Notes)
+        // Core (always visible)
         { id: 'visualDescription', label: 'الوصف البصري للمشهد', core: true, icon: 'eye', defaultWidth: 285, placeholder: 'مثال: يظهر المنتج في منتصف الكادر مع إضاءة جانبية...' },
-        { id: 'voiceover', label: 'التعليق الصوتي', core: true, icon: 'mic', defaultWidth: 245, placeholder: 'التعليق الصوتي أو الحوار...' },
-        { id: 'onScreenText', label: 'النص على الشاشة', core: true, icon: 'type', defaultWidth: 195, placeholder: 'النص الظاهر على الشاشة...' },
-        { id: 'notes', label: 'الملاحظات', core: true, icon: 'sticky-note', defaultWidth: 195, placeholder: 'ملاحظات لفريق التنفيذ...' },
+        // Optional (visible by default, can be hidden)
+        { id: 'voiceover', label: 'التعليق الصوتي', core: false, icon: 'mic', defaultWidth: 245, placeholder: 'التعليق الصوتي أو الحوار...' },
+        { id: 'onScreenText', label: 'النص على الشاشة', core: false, icon: 'type', defaultWidth: 195, placeholder: 'النص الظاهر على الشاشة...' },
+        { id: 'notes', label: 'الملاحظات', core: false, icon: 'sticky-note', defaultWidth: 195, placeholder: 'ملاحظات لفريق التنفيذ...' },
         // Optional (hidden by default)
         { id: 'motion', label: 'الحركة والتنفيذ', core: false, icon: 'move', defaultWidth: 235, placeholder: 'مثال: تقترب الكاميرا تدريجياً وتظهر الأيقونات بالتتابع...' },
         { id: 'sceneRef', label: 'المرجع البصري', core: false, icon: 'link', defaultWidth: 195, placeholder: 'رابط مرجعي أو إرفاق صورة...' },
@@ -666,7 +669,7 @@
         },
         scenes: [createEmptyScene(), createEmptyScene(), createEmptyScene()],
         references: [],
-        tableSettings: { visibleOptionalColumns: [], columnWidths: {}, rowHeights: {} },
+        tableSettings: { visibleOptionalColumns: [...DEFAULT_VISIBLE_OPTIONAL_COLUMNS], columnWidths: {}, rowHeights: {}, optionalDefaultsV2: true },
         updatedAt: Date.now()
       });
 
@@ -755,7 +758,7 @@
             aspects: ['الإضاءة', 'الألوان'], sceneId: 'all', imageData: null
           }
         ],
-        tableSettings: { visibleOptionalColumns: ['sceneRef', 'duration'], columnWidths: {}, rowHeights: {} },
+        tableSettings: { visibleOptionalColumns: [...DEFAULT_VISIBLE_OPTIONAL_COLUMNS, 'sceneRef', 'duration'], columnWidths: {}, rowHeights: {}, optionalDefaultsV2: true },
         updatedAt: Date.now()
       });
 
@@ -800,8 +803,26 @@
         }
       };
 
+      const ensureDefaultOptionalColumns = (project) => {
+        if (!project) return [];
+        if (!project.tableSettings) {
+          project.tableSettings = { visibleOptionalColumns: [...DEFAULT_VISIBLE_OPTIONAL_COLUMNS], columnWidths: {}, rowHeights: {}, optionalDefaultsV2: true };
+        }
+        const ts = project.tableSettings;
+        if (!Array.isArray(ts.visibleOptionalColumns)) {
+          ts.visibleOptionalColumns = [...DEFAULT_VISIBLE_OPTIONAL_COLUMNS];
+          ts.optionalDefaultsV2 = true;
+        } else if (!ts.optionalDefaultsV2) {
+          DEFAULT_VISIBLE_OPTIONAL_COLUMNS.forEach(id => {
+            if (!ts.visibleOptionalColumns.includes(id)) ts.visibleOptionalColumns.push(id);
+          });
+          ts.optionalDefaultsV2 = true;
+        }
+        return ts.visibleOptionalColumns;
+      };
+
       const getVisibleColumns = () => {
-        const opt = state.activeProject?.tableSettings?.visibleOptionalColumns || [];
+        const opt = ensureDefaultOptionalColumns(state.activeProject);
         return ALL_COLUMNS.filter(c => c.core || opt.includes(c.id));
       };
 
@@ -1107,7 +1128,7 @@
       };
 
       const renderOptionalColumnsMenu = () => {
-        const optVisible = state.activeProject.tableSettings?.visibleOptionalColumns || [];
+        const optVisible = ensureDefaultOptionalColumns(state.activeProject);
         const badge = document.getElementById('optColsBadge');
         if (optVisible.length > 0) {
           badge.textContent = optVisible.length;
