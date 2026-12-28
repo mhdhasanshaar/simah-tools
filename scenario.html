@@ -1043,12 +1043,28 @@
         saveTimer = setTimeout(() => persistProject(state.activeProject), 220);
       };
 
-      const pushHistory = () => {
+      let typingHistoryKey = null;
+      let typingHistoryTime = 0;
+
+      const pushHistory = (keepTypingKey = false) => {
         if (!state.activeProject) return;
         state.historyPast.push(JSON.parse(JSON.stringify(state.activeProject)));
         if (state.historyPast.length > 40) state.historyPast.shift();
         state.historyFuture = [];
+        if (!keepTypingKey) {
+          typingHistoryKey = null;
+          typingHistoryTime = 0;
+        }
         updateUndoButtons();
+      };
+
+      const pushHistoryDebounced = (key, windowMs = 900) => {
+        const now = Date.now();
+        if (typingHistoryKey !== key || (now - typingHistoryTime) > windowMs) {
+          pushHistory(true);
+        }
+        typingHistoryKey = key;
+        typingHistoryTime = now;
       };
 
       const updateUndoButtons = () => {
@@ -1365,6 +1381,7 @@
             const r = Number(el.dataset.r);
             const f = el.dataset.field;
             const v = f === 'duration' ? (el.value === '' ? '' : Number(el.value)) : el.value;
+            pushHistoryDebounced(`cell:${r}:${f}`);
             state.activeProject.scenes[r][f] = v;
             if (el.tagName === 'TEXTAREA') autoSizeTextarea(el);
             if (f === 'duration') updateTimingsInPlace();
@@ -1625,19 +1642,19 @@
         container.querySelectorAll('[data-ref-title]').forEach(inp => {
           inp.oninput = () => {
             const r = state.activeProject.references.find(x => x.id === inp.dataset.refTitle);
-            if (r) { r.title = inp.value; scheduleAutoSave(); }
+            if (r) { pushHistoryDebounced(`ref-title:${r.id}`); r.title = inp.value; scheduleAutoSave(); }
           };
         });
         container.querySelectorAll('[data-ref-desc]').forEach(ta => {
           ta.oninput = () => {
             const r = state.activeProject.references.find(x => x.id === ta.dataset.refDesc);
-            if (r) { r.description = ta.value; scheduleAutoSave(); }
+            if (r) { pushHistoryDebounced(`ref-desc:${r.id}`); r.description = ta.value; scheduleAutoSave(); }
           };
         });
         container.querySelectorAll('[data-ref-scene]').forEach(s => {
           s.onchange = () => {
             const r = state.activeProject.references.find(x => x.id === s.dataset.refScene);
-            if (r) { r.sceneId = s.value; scheduleAutoSave(); }
+            if (r) { pushHistory(); r.sceneId = s.value; scheduleAutoSave(); }
           };
         });
         container.querySelectorAll('[data-ref-asp]').forEach(b => {
@@ -1731,6 +1748,8 @@
 
       const handleUndo = () => {
         if (state.historyPast.length === 0) return;
+        typingHistoryKey = null;
+        typingHistoryTime = 0;
         state.historyFuture.unshift(JSON.parse(JSON.stringify(state.activeProject)));
         state.activeProject = state.historyPast.pop();
         renderAll();
@@ -1739,6 +1758,8 @@
 
       const handleRedo = () => {
         if (state.historyFuture.length === 0) return;
+        typingHistoryKey = null;
+        typingHistoryTime = 0;
         state.historyPast.push(JSON.parse(JSON.stringify(state.activeProject)));
         state.activeProject = state.historyFuture.shift();
         renderAll();
@@ -2094,6 +2115,7 @@
         const ta = document.getElementById('expandedTa');
         ta.focus();
         ta.oninput = () => {
+          pushHistoryDebounced(`expanded:${rowIdx}:${field}`);
           state.activeProject.scenes[rowIdx][field] = ta.value;
           const cellTa = document.querySelector(`textarea[data-r="${rowIdx}"][data-field="${field}"]`);
           if (cellTa) { cellTa.value = ta.value; autoSizeTextarea(cellTa); }
@@ -2398,6 +2420,8 @@
           const el = document.getElementById(id);
           const ev = el.tagName === 'SELECT' ? 'change' : 'input';
           el.addEventListener(ev, () => {
+            if (ev === 'change') pushHistory();
+            else pushHistoryDebounced(`meta:${key}`);
             state.activeProject.meta[key] = el.value;
             if (key === 'title') document.getElementById('headerProjectTitle').textContent = el.value || 'سيناريو جديد';
             if (key === 'version') document.getElementById('headerProjectVersion').textContent = el.value || 'v1.0';
@@ -2413,6 +2437,7 @@
         bindMeta('metaVideoType', 'videoType');
         document.getElementById('metaPlatformCustom').addEventListener('input', (e) => {
           const v = e.target.value;
+          pushHistoryDebounced('meta:platformCustom');
           state.activeProject.meta.platformCustom = v;
           state.activeProject.meta.platform = v.trim() || 'مخصص';
           state.activeProject.meta.aspectRatio = '';
