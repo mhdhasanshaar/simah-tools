@@ -2196,16 +2196,51 @@
       const openGuideModal = () => {
         document.getElementById('modalRoot').innerHTML = `
           <div id="modalOverlay" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white dark:bg-[#18181b] border border-[#e4e4e7] dark:border-[#27272a] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
-              <div class="flex items-center justify-between px-4 py-3 border-b border-[#e4e4e7] dark:border-[#27272a]">
+            <div class="bg-white dark:bg-[#18181b] border border-[#e4e4e7] dark:border-[#27272a] rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+              <div class="flex items-center justify-between px-4 py-3 border-b border-[#e4e4e7] dark:border-[#27272a] flex-shrink-0">
                 <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4 text-[#4E1D4E] dark:text-[#c084fc]"></i><span>دليل كتابة السيناريو الواضح</span></h3>
-                <button id="mClose" class="p-1 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <button id="mClose" class="p-1 rounded-lg hover:bg-[#f4f4f5] dark:hover:bg-[#27272a] transition"><i data-lucide="x" class="w-4 h-4"></i></button>
               </div>
-              <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
-                <div class="p-3 rounded-xl border border-rose-300/60 bg-rose-50/60 dark:bg-rose-950/20"><div class="font-extrabold text-rose-600 dark:text-rose-400 mb-1">❌ وصف بصري غير كافٍ</div><p>ظهور المنتج بطريقة جذابة.</p></div>
-                <div class="p-3 rounded-xl border border-[#4d9142]/40 bg-[#4d9142]/10"><div class="font-extrabold text-[#4d9142] dark:text-[#a8e69f] mb-1">✅ وصف بصري واضح</div><p>يظهر المنتج في منتصف الكادر على خلفية داكنة، مع إضاءة جانبية تبرز تفاصيل العبوة، وتظهر ثلاث أيقونات بجانبه تعبّر عن مزاياه.</p></div>
-                <div class="p-3 rounded-xl border border-rose-300/60 bg-rose-50/60 dark:bg-rose-950/20"><div class="font-extrabold text-rose-600 dark:text-rose-400 mb-1">❌ وصف حركة غير كافٍ</div><p>تحريك العناصر بشكل احترافي.</p></div>
-                <div class="p-3 rounded-xl border border-[#4d9142]/40 bg-[#4d9142]/10"><div class="font-extrabold text-[#4d9142] dark:text-[#a8e69f] mb-1">✅ وصف حركة واضح</div><p>تقترب الكاميرا تدريجياً من المنتج، ثم تظهر الأيقونات بالتتابع من اليمين إلى اليسار بالتزامن مع التعليق الصوتي.</p></div>
+              <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs leading-relaxed">
+                <!-- Before / After Comparisons -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="p-3 rounded-xl border border-rose-300/60 bg-rose-50/60 dark:bg-rose-950/20"><div class="font-extrabold text-rose-600 dark:text-rose-400 mb-1">❌ وصف بصري غير كافٍ</div><p>ظهور المنتج بطريقة جذابة.</p></div>
+                  <div class="p-3 rounded-xl border border-[#4d9142]/40 bg-[#4d9142]/10"><div class="font-extrabold text-[#4d9142] dark:text-[#a8e69f] mb-1">✅ وصف بصري واضح</div><p>يظهر المنتج في منتصف الكادر على خلفية داكنة، مع إضاءة جانبية تبرز تفاصيل العبوة، وتظهر ثلاث أيقونات بجانبه تعبّر عن مزاياه.</p></div>
+                  <div class="p-3 rounded-xl border border-rose-300/60 bg-rose-50/60 dark:bg-rose-950/20"><div class="font-extrabold text-rose-600 dark:text-rose-400 mb-1">❌ وصف حركة غير كافٍ</div><p>تحريك العناصر بشكل احترافي.</p></div>
+                  <div class="p-3 rounded-xl border border-[#4d9142]/40 bg-[#4d9142]/10"><div class="font-extrabold text-[#4d9142] dark:text-[#a8e69f] mb-1">✅ وصف حركة واضح</div><p>تقترب الكاميرا تدريجياً من المنتج، ثم تظهر الأيقونات بالتتابع من اليمين إلى اليسار بالتزامن مع التعليق الصوتي.</p></div>
+                  <div class="p-3 rounded-xl border border-rose-300/60 bg-rose-50/60 dark:bg-rose-950/20"><div class="font-extrabold text-rose-600 dark:text-rose-400 mb-1">❌ مرجع بصري غير محدد</div><p>نفس ستايل الفيديو المشهور، اعمليه فخم وعصري.</p></div>
+                  <div class="p-3 rounded-xl border border-[#4d9142]/40 bg-[#4d9142]/10"><div class="font-extrabold text-[#4d9142] dark:text-[#a8e69f] mb-1">✅ مرجع بصري واضح ومرفق</div><p>إرفاق رابط أو صورة المرجع مع تحديد المطلوب منه فقط (مثلاً: نأخذ الإضاءة وتوزيع الألوان، دون أسلوب الخط أو الحركة).</p></div>
+                </div>
+
+                <!-- Importance of Visual References -->
+                <div class="p-3.5 rounded-xl border border-[#4E1D4E]/25 dark:border-[#c084fc]/30 bg-[#4E1D4E]/5 dark:bg-[#4E1D4E]/15 space-y-2">
+                  <div class="font-extrabold text-[#4E1D4E] dark:text-[#e9d5ff] flex items-center gap-1.5">
+                    <i data-lucide="image" class="w-4 h-4"></i>
+                    <span>لماذا إضافة المرجع البصري أمر أساسي؟</span>
+                  </div>
+                  <ul class="space-y-1.5 text-[#3f3f46] dark:text-[#e4e4e7] list-disc list-inside">
+                    <li><strong>يختصر جولات التعديلات:</strong> صورة واحدة أو رابط مرجعي يغني عن عشرات السطور ويمنع سوء الفهم بين الكاتب وفريق التنفيذ.</li>
+                    <li><strong>يوصل «الإحساس البصري»:</strong> درجات الألوان، قوة الإضاءة، إيقاع المونتاج وزاوية التصوير أمور يصعب نقلها بدقة بالنص وحده.</li>
+                    <li><strong>يرفع دقة التنفيذ والـ AI:</strong> يمنح المصمم والمصور وأدوات التوليد نقطة انطلاق واضحة قريبة من تصور العميل من أول نسخة.</li>
+                  </ul>
+                  <p class="text-[11px] font-bold text-[#4E1D4E]/90 dark:text-[#d8b4fe] pt-0.5">
+                    💡 نصيحة: أضف مراجعك العامة في قسم <strong>«المراجع البصرية»</strong> أسفل الجدول، أو فعّل عمود <strong>«المرجع البصري»</strong> لكل مشهد من زر <strong>«أعمدة إضافية»</strong>.
+                  </p>
+                </div>
+
+                <!-- Quick Pre-Handoff Checklist -->
+                <div class="p-3.5 rounded-xl border border-[#e4e4e7] dark:border-[#27272a] bg-[#f4f4f5]/60 dark:bg-[#27272a]/50 space-y-2">
+                  <div class="font-extrabold text-[#18181b] dark:text-[#f4f4f5] flex items-center gap-1.5">
+                    <i data-lucide="check-square" class="w-4 h-4 text-[#4d9142] dark:text-[#a8e69f]"></i>
+                    <span>قائمة تحقق سريعة قبل تسليم السيناريو</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[#3f3f46] dark:text-[#d4d4d8]">
+                    <div>• هل كل مشهد مفهوم للمنفّذ دون الحاجة لشرح إضافي؟</div>
+                    <div>• هل النص على الشاشة مختصر ومناسب لمدة اللقطة؟</div>
+                    <div>• هل أرفقت مرجعاً بصرياً وحدّدت الجانب المطلوب منه؟</div>
+                    <div>• هل ذكرت الأصول المطلوبة (الشعار، صور المنتج، الخطوط)؟</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>`;
