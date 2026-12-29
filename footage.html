@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة أحجام التصوير والتخزين — أدوات سِمة</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="assets/simah-shared.css" />
+  <script src="assets/simah-shared.js"></script>
+
+  <!-- Decoupled Camera Database & Pure Calculation Engine -->
+  <script src="assets/footage-cameras-db.js"></script>
+  <script src="assets/footage-engine.js"></script>
+
+  <!-- Fonts: Cairo (Arabic UI) & Inter (Numbers/Menu Codes) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            cairo: ['Cairo', 'sans-serif'],
+            latin: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#972587',
+              dark: '#751B68',
+              deep: '#53124A',
+              light: '#BA49AA',
+              soft: '#FBF2FA',
+            },
+            gold: {
+              DEFAULT: '#D8A234',
+              dark: '#B8861F',
+              soft: '#FDF8EC',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --brand: #972587;
+      --brand-dark: #751B68;
+      --gold: #D8A234;
+    }
+    body { font-family: 'Cairo', 'Inter', sans-serif; }
+    .font-latin { font-family: 'Inter', 'Cairo', sans-serif; }
+    .num { font-family: 'Inter', 'Cairo', sans-serif; font-variant-numeric: tabular-nums; }
+    input[type='range'] { accent-color: #972587; }
+    .dark input[type='range'] { accent-color: #D8A234; }
+    .glass-card {
+      backdrop-filter: blur(12px);
+    }
+    .soft-shadow {
+      box-shadow: 0 10px 30px -12px rgba(151, 37, 135, 0.14);
+    }
+    .dark .soft-shadow {
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    }
+    @media print {
+      header, footer, .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body data-page-service="footage" class="min-h-screen bg-[#FAF8FA] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors duration-300 flex flex-col">
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 max-w-[92vw]">
+    <div class="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-bold border border-zinc-700/50 dark:border-zinc-200">
+      <span id="toast-icon" class="text-[#D8A234]">✓</span>
+      <span id="toast-msg"></span>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 glass-card bg-white/85 dark:bg-zinc-900/85 border-b border-zinc-200/80 dark:border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#972587] to-[#6B1760] flex items-center justify-center shadow-md shadow-[#972587]/25 flex-shrink-0 group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3v-4z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="block text-base sm:text-lg font-black tracking-tight text-zinc-900 dark:text-white" data-i18n="brandTitle">أدوات <span class="text-[#972587] dark:text-[#e879f9]">سِمة</span></span>
+          <span class="hidden sm:block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400" data-i18n="brandSub">حاسبة أحجام التصوير والتخزين</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-projects" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-bold transition">
+          <svg class="w-4 h-4 text-[#972587] dark:text-[#e879f9]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+          <span id="header-project-name" class="max-w-[120px] sm:max-w-[180px] truncate"></span>
+        </button>
+
+        <button id="btn-presets" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FDF8EC] dark:bg-amber-950/30 border border-[#D8A234]/40 hover:border-[#D8A234] text-xs font-extrabold text-[#9A6F16] dark:text-[#D8A234] transition">
+          <span>★</span>
+          <span data-i18n="presets">المفضلة</span>
+        </button>
+
+        <button id="btn-calibrate" type="button" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FBF2FA] dark:bg-[#972587]/20 border border-[#972587]/30 hover:border-[#972587] text-xs font-extrabold text-[#972587] dark:text-[#f0abfc] transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+          <span data-i18n="calibrate">معايرة بملف حقيقي</span>
+        </button>
+
+        <button id="lang-toggle" type="button" class="px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-extrabold font-latin transition" title="Switch language">EN</button>
+
+        <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-amber-300 transition active:scale-95">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full space-y-6">
+
+    <!-- Hero Title & Quick Actions -->
+    <div class="rounded-3xl bg-gradient-to-l from-[#972587] via-[#7E1D71] to-[#53124A] text-white p-5 sm:p-6 soft-shadow relative overflow-hidden">
+      <div class="absolute -left-16 -top-16 w-56 h-56 rounded-full bg-[#D8A234]/20 blur-3xl pointer-events-none"></div>
+      <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#D8A234]"></span>
+            <span data-i18n="heroBadge">مرجع الكاميرات v1.0 • 10 موديلات موثقة</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight" data-i18n="pageTitle">حاسبة أحجام ملفات التصوير والتخزين</h1>
+          <p class="text-xs sm:text-sm text-white/80 font-medium max-w-2xl" data-i18n="pageSubtitle">قدّر أحجام ملفات الفيديو الأصلية وProxy والتسجيل الخارجي وسعات بطاقات الذاكرة والنسخ الاحتياطية بدقة قبل بدء التصوير.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button id="btn-add-camera" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D8A234] hover:bg-[#c59127] text-zinc-950 text-xs sm:text-sm font-black shadow-lg shadow-black/20 transition active:scale-95">
+            <span>+</span>
+            <span data-i18n="addCamera">إضافة كاميرا</span>
+          </button>
+          <button id="btn-calibrate-mobile" type="button" class="md:hidden inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition" data-i18n="calibrateShort">معايرة</button>
+          <button id="btn-presets-mobile" type="button" class="sm:hidden inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">★ <span data-i18n="presets">المفضلة</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main 12-Col Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT/START: Project Settings & Cameras (8 cols) -->
+      <div class="lg:col-span-8 space-y-5">
+
+        <!-- Project Bar (Name + Shared Duration Mode) -->
+        <section class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-4 sm:p-5 soft-shadow space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-6">
+              <label for="project-name" class="block text-[11px] font-extrabold text-zinc-500 dark:text-zinc-400 mb-1" data-i18n="projectName">اسم المشروع</label>
+              <input id="project-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#972587]/30 focus:border-[#972587]" />
+            </div>
+            <div class="sm:col-span-6">
+              <label class="block text-[11px] font-extrabold text-zinc-500 dark:text-zinc-400 mb-1" data-i18n="durationMode">أسلوب حساب المدة</label>
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800">
+                <button type="button" data-dmode="per-camera" class="dmode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition" data-i18n="perCameraDur">مدة مستقلة لكل كاميرا</button>
+                <button type="button" data-dmode="shared" class="dmode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition" data-i18n="sharedDur">مدة مشتركة للمشروع</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shared Duration Inputs (visible when durationMode === 'shared') -->
+          <div id="shared-duration-panel" class="hidden pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-[#972587] dark:text-[#f0abfc]" data-i18n="sharedDurTitle">المدة المشتركة لجميع الكاميرات</span>
+              <label class="inline-flex items-center gap-2 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 cursor-pointer">
+                <input id="shared-use-schedule" type="checkbox" class="rounded accent-[#972587]" />
+                <span data-i18n="useSchedule">حساب من جدول أيام وساعات</span>
+              </label>
+            </div>
+            <div id="shared-direct-row" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-500 mb-1" data-i18n="hours">ساعات</label>
+                <input id="shared-hours" type="number" min="0" step="1" class="num w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-500 mb-1" data-i18n="minutes">دقائق</label>
+                <input id="shared-minutes" type="number" min="0" step="1" class="num w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-sm font-bold" />
+              </div>
+            </div>
+            <div id="shared-schedule-row" class="hidden grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-500 mb-1" data-i18n="shootHoursDay">ساعات/يوم</label>
+                <input id="shared-sch-hours" type="number" min="0" step="0.5" class="num w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-500 mb-1" data-i18n="dutyCycle">نسبة REC %</label>
+                <input id="shared-sch-duty" type="number" min="0" max="100" step="5" class="num w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-500 mb-1" data-i18n="days">عدد الأيام</label>
+                <input id="shared-sch-days" type="number" min="0" step="1" class="num w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-sm font-bold" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Cameras List Container -->
+        <div id="cameras-container" class="space-y-4"></div>
+
+        <!-- Bottom Add Camera CTA -->
+        <button id="btn-add-camera-bottom" type="button" class="w-full py-3.5 rounded-2xl border-2 border-dashed border-[#972587]/35 dark:border-[#972587]/50 hover:border-[#972587] bg-[#FBF2FA]/60 dark:bg-[#972587]/10 hover:bg-[#FBF2FA] dark:hover:bg-[#972587]/20 text-[#972587] dark:text-[#f0abfc] font-extrabold text-sm transition flex items-center justify-center gap-2 no-print">
+          <span>+</span>
+          <span data-i18n="addAnotherCamera">إضافة كاميرا جديدة للمشروع</span>
+        </button>
+
+        <!-- Technical Reliability Notice -->
+        <div class="rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 p-4 text-[11px] sm:text-xs text-amber-900 dark:text-amber-200 leading-relaxed space-y-1">
+          <div class="font-extrabold flex items-center gap-1.5">
+            <span>ℹ️</span>
+            <span data-i18n="reliabilityTitle">ملاحظة تقنية مهمة</span>
+          </div>
+          <p data-i18n="reliabilityBody">معدلات البت الاسمية تقديرية؛ قد تختلف الأحجام الفعلية في الترميزات المتغيرة (VBR) وRAW الخارجي. توافق البطاقات يعتمد على فئة السرعة (V60 / V90 / VPG) وليس السعة فقط، كما أن حدود المقطع والحرارة والبطارية عوامل مستقلة. يمكنك استخدام «معايرة بملف حقيقي» لأدق تقدير.</p>
+        </div>
+      </div>
+
+      <!-- RIGHT/END: Sticky Live Results & Storage Planner (4 cols) -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+
+        <!-- Main Total Card -->
+        <section class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 overflow-hidden soft-shadow">
+          <div class="p-5 bg-gradient-to-br from-[#972587] to-[#53124A] text-white space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-white/80" data-i18n="totalStorageReq">إجمالي التخزين المطلوب</span>
+              <div class="inline-flex rounded-lg bg-black/25 p-0.5 text-[10px] font-extrabold font-latin">
+                <button type="button" data-unit="dec" class="unit-btn px-2 py-0.5 rounded-md bg-[#D8A234] text-zinc-950">GB/TB</button>
+                <button type="button" data-unit="bin" class="unit-btn px-2 py-0.5 rounded-md text-white/80">GiB/TiB</button>
+              </div>
+            </div>
+            <div>
+              <div id="res-total-storage" class="num text-3xl sm:text-4xl font-black tracking-tight">0 GB</div>
+              <div class="text-[11px] text-white/75 font-semibold mt-0.5 flex items-center justify-between">
+                <span data-i18n="uniqueMedia">المادة الفريدة (قبل النسخ والهامش):</span>
+                <span id="res-unique-total" class="num font-extrabold text-[#F5D98E]">0 GB</span>
+              </div>
+            </div>
+            <!-- Stacked Breakdown Bar -->
+            <div class="w-full h-2.5 rounded-full bg-black/25 overflow-hidden flex">
+              <div id="bar-internal" class="h-full bg-[#D8A234] transition-all duration-300" style="width:0%"></div>
+              <div id="bar-external" class="h-full bg-sky-400 transition-all duration-300" style="width:0%"></div>
+              <div id="bar-proxy" class="h-full bg-emerald-400 transition-all duration-300" style="width:0%"></div>
+              <div id="bar-audio" class="h-full bg-rose-300 transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-4">
+            <!-- Separate Buckets -->
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-2xl bg-[#FDF8EC] dark:bg-amber-950/20 border border-[#D8A234]/25">
+                <div class="flex items-center gap-1.5 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
+                  <span class="w-2 h-2 rounded-full bg-[#D8A234]"></span><span data-i18n="internalOrig">الأصل الداخلي</span>
+                </div>
+                <div id="res-internal" class="num font-black text-sm mt-1">0 GB</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-sky-50 dark:bg-sky-950/20 border border-sky-200/70 dark:border-sky-800/40">
+                <div class="flex items-center gap-1.5 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
+                  <span class="w-2 h-2 rounded-full bg-sky-400"></span><span data-i18n="externalRec">التسجيل الخارجي</span>
+                </div>
+                <div id="res-external" class="num font-black text-sm mt-1">0 GB</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/40">
+                <div class="flex items-center gap-1.5 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Proxy</span>
+                </div>
+                <div id="res-proxy" class="num font-black text-sm mt-1">0 GB</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-800/40">
+                <div class="flex items-center gap-1.5 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
+                  <span class="w-2 h-2 rounded-full bg-rose-400"></span><span data-i18n="indepAudio">صوت / نسخ متزامنة</span>
+                </div>
+                <div id="res-audio-dup" class="num font-black text-sm mt-1">0 GB</div>
+              </div>
+            </div>
+
+            <!-- Storage Planner (Reserve + Backups + Working Space) -->
+            <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-3">
+              <h3 class="text-xs font-extrabold text-zinc-800 dark:text-zinc-200" data-i18n="storagePlan">خطة التخزين والنسخ الاحتياطية</h3>
+
+              <div>
+                <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                  <span class="text-zinc-500" data-i18n="reserveMargin">الهامش الاحتياطي</span>
+                  <span id="reserve-val" class="num text-[#972587] dark:text-[#f0abfc] font-extrabold">10%</span>
+                </div>
+                <input id="input-reserve" type="range" min="0" max="50" step="1" value="10" class="w-full" />
+                <div class="flex gap-1.5 mt-1.5">
+                  <button type="button" data-res="10" class="res-chip flex-1 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[10px] font-bold num">10%</button>
+                  <button type="button" data-res="15" class="res-chip flex-1 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[10px] font-bold num">15%</button>
+                  <button type="button" data-res="20" class="res-chip flex-1 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[10px] font-bold num">20%</button>
+                  <button type="button" data-res="25" class="res-chip flex-1 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[10px] font-bold num">25%</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-zinc-500 mb-1" data-i18n="backupCopies">نسخ احتياطية إضافية</label>
+                  <select id="input-backups" class="w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs font-bold">
+                    <option value="0" data-i18n="bk0">0 (الأصل فقط)</option>
+                    <option value="1" selected data-i18n="bk1">1 (الأصل + نسخة)</option>
+                    <option value="2" data-i18n="bk2">2 (الأصل + نسختان)</option>
+                    <option value="3" data-i18n="bk3">3 (الأصل + 3 نسخ)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-zinc-500 mb-1" data-i18n="workSpace">مساحة عمل (GB)</label>
+                  <input id="input-work-gb" type="number" min="0" step="10" value="0" class="num w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />
+                </div>
+              </div>
+
+              <div class="text-[11px] bg-zinc-50 dark:bg-zinc-950/70 rounded-xl p-2.5 space-y-1">
+                <div class="flex justify-between"><span class="text-zinc-500" data-i18n="plannedWithReserve">المخطط مع الهامش</span><span id="res-planned" class="num font-bold">0 GB</span></div>
+                <div class="flex justify-between"><span class="text-zinc-500" data-i18n="backupSize">إجمالي النسخ الاحتياطية</span><span id="res-backups" class="num font-bold">0 GB</span></div>
+              </div>
+            </div>
+
+            <!-- Memory Cards Calculator -->
+            <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-extrabold text-zinc-800 dark:text-zinc-200" data-i18n="cardsTitle">حاسبة بطاقات الذاكرة</h3>
+                <div class="flex items-center gap-1.5">
+                  <select id="input-card-size" class="num px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-bold border border-zinc-200 dark:border-zinc-700"></select>
+                  <input id="input-card-usable" type="number" min="50" max="100" value="95" title="Usable %" class="num w-14 px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-bold border border-zinc-200 dark:border-zinc-700 text-center" />
+                </div>
+              </div>
+              <div id="cards-breakdown" class="space-y-1.5 text-[11px]"></div>
+            </div>
+
+            <!-- Exports -->
+            <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-2 no-print">
+              <button id="btn-copy-summary" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#972587] hover:bg-[#751B68] text-white text-xs font-extrabold transition active:scale-[0.98] flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                <span data-i18n="copySummary">نسخ ملخص المشروع (رسالة منسقة)</span>
+              </button>
+              <div class="grid grid-cols-3 gap-2">
+                <button id="btn-export-pdf" type="button" class="py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-extrabold transition">PDF</button>
+                <button id="btn-export-csv" type="button" class="py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-extrabold transition">CSV</button>
+                <button id="btn-export-json" type="button" class="py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-extrabold transition">JSON</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Per-Camera Quick Summary -->
+        <section class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 soft-shadow space-y-2.5">
+          <h3 class="text-xs font-extrabold text-zinc-800 dark:text-zinc-200" data-i18n="perCameraSummary">ملخص حسب الكاميرا</h3>
+          <div id="per-camera-summary" class="space-y-1.5 text-xs"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal Root -->
+  <div id="modal-root"></div>
+
+  <!-- Footer -->
+  <footer class="border-t border-zinc-200/70 dark:border-zinc-800/70 py-5 text-center text-xs text-zinc-500 dark:text-zinc-400">
+    <span>© <span id="simah-year"></span> <strong class="text-[#972587] dark:text-[#e879f9]">أدوات سِمة</strong> — <span data-i18n="footerNote">مرجع الكاميرات v1.0 (2026-12-29)</span></span>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const DB = window.SIMAH_CAMERA_DB;
+    const ENG = window.SIMAH_FOOTAGE_ENGINE;
+
+    const STORAGE_PROJECTS = 'simah_footage_projects_v1';
+    const STORAGE_ACTIVE = 'simah_footage_active_id_v1';
+    const STORAGE_PRESETS = 'simah_footage_presets_v1';
+    const STORAGE_LANG = 'simah_footage_lang_v1';
+
+    const I18N = {
+      ar: {
+        brandTitle: 'أدوات <span class="text-[#972587] dark:text-[#e879f9]">سِمة</span>',
+        brandSub: 'حاسبة أحجام التصوير والتخزين',
+        presets: 'المفضلة',
+        calibrate: 'معايرة بملف حقيقي',
+        calibrateShort: 'معايرة',
+        heroBadge: 'مرجع الكاميرات v1.0 • 10 موديلات موثقة',
+        pageTitle: 'حاسبة أحجام ملفات التصوير والتخزين',
+        pageSubtitle: 'قدّر أحجام ملفات الفيديو الأصلية وProxy والتسجيل الخارجي وسعات بطاقات الذاكرة والنسخ الاحتياطية بدقة قبل بدء التصوير.',
+        addCamera: 'إضافة كاميرا',
+        addAnotherCamera: 'إضافة كاميرا جديدة للمشروع',
+        projectName: 'اسم المشروع',
+        durationMode: 'أسلوب حساب المدة',
+        perCameraDur: 'مدة مستقلة لكل كاميرا',
+        sharedDur: 'مدة مشتركة للمشروع',
+        sharedDurTitle: 'المدة المشتركة لجميع الكاميرات',
+        useSchedule: 'حساب من جدول أيام وساعات',
+        hours: 'ساعات',
+        minutes: 'دقائق',
+        shootHoursDay: 'ساعات/يوم',
+        dutyCycle: 'نسبة REC %',
+        days: 'عدد الأيام',
+        reliabilityTitle: 'ملاحظة تقنية مهمة',
+        reliabilityBody: 'معدلات البت الاسمية تقديرية؛ قد تختلف الأحجام الفعلية في الترميزات المتغيرة (VBR) وRAW الخارجي. توافق البطاقات يعتمد على فئة السرعة (V60 / V90 / VPG) وليس السعة فقط، كما أن حدود المقطع والحرارة والبطارية عوامل مستقلة. يمكنك استخدام «معايرة بملف حقيقي» لأدق تقدير.',
+        totalStorageReq: 'إجمالي التخزين المطلوب',
+        uniqueMedia: 'المادة الفريدة (قبل النسخ والهامش):',
+        internalOrig: 'الأصل الداخلي',
+        externalRec: 'التسجيل الخارجي',
+        indepAudio: 'صوت / نسخ متزامنة',
+        storagePlan: 'خطة التخزين والنسخ الاحتياطية',
+        reserveMargin: 'الهامش الاحتياطي',
+        backupCopies: 'نسخ احتياطية إضافية',
+        bk0: '0 (الأصل فقط)',
+        bk1: '1 (الأصل + نسخة)',
+        bk2: '2 (الأصل + نسختان)',
+        bk3: '3 (الأصل + 3 نسخ)',
+        workSpace: 'مساحة عمل (GB)',
+        plannedWithReserve: 'المخطط مع الهامش',
+        backupSize: 'إجمالي النسخ الاحتياطية',
+        cardsTitle: 'حاسبة بطاقات الذاكرة',
+        copySummary: 'نسخ ملخص المشروع (رسالة منسقة)',
+        perCameraSummary: 'ملخص حسب الكاميرا',
+        footerNote: 'مرجع الكاميرات v1.0 (2026-12-29)',
+        camCount: 'عدد الكاميرات المتطابقة',
+        addSegment: '+ إضافة فترة تصوير بإعدادات أخرى',
+        duplicate: 'تكرار',
+        savePreset: 'حفظ بالمفضلة',
+        remove: 'حذف',
+        camera: 'الكاميرا',
+        recMode: 'وضع التسجيل',
+        imagerMode: 'وضع المستشعر',
+        fileFormat: 'صيغة الملف',
+        resolution: 'الدقة',
+        fps: 'الفريمات (FPS)',
+        hdrMode: 'HDR / SDR',
+        recordSetting: 'الإعداد ومعدل البت',
+        customBitrate: 'معدل بت مخصص (Mbps)',
+        customPh: 'اتركه فارغاً لاستخدام الرسمي',
+        perMin: 'في الدقيقة',
+        perHour: 'في الساعة',
+        segTotal: 'إجمالي الفترة',
+        audioOpts: 'الصوت (خارج معدل الفيديو)',
+        audioNone: 'بدون صوت إضافي',
+        proxyOpts: 'تسجيل Proxy متوافق',
+        externalOpts: 'تسجيل خارجي (مسجل مستقل)',
+        extOff: 'بدون تسجيل خارجي',
+        extCustom: 'معدل مخصص (Mbps)',
+        simultaneous: 'نسخة متزامنة على بطاقة ثانية (تُحفظ منفصلة)',
+        sourceLink: 'المصدر الرسمي',
+        rateNominal: 'معدل اسمي',
+        rateCardTime: 'تقدير زمن بطاقة',
+        rateFileSize: 'حجم معلن MB/min',
+        rateMeasured: 'معاير بملف حقيقي',
+        rateCustom: 'إدخال مخصص',
+        audioIncl: 'شامل الصوت',
+        audioExcl: 'فيديو فقط',
+        cardsNeeded: 'بطاقة مطلوبة',
+        availPerCard: 'متاح للبطاقة',
+        noCardsNeeded: 'لا توجد بيانات لهذا الوسيط',
+        copiedMsg: 'تم نسخ ملخص المشروع إلى الحافظة!',
+      },
+      en: {
+        brandTitle: 'Simah <span class="text-[#972587] dark:text-[#e879f9]">Tools</span>',
+        brandSub: 'Footage & Storage Calculator',
+        presets: 'Presets',
+        calibrate: 'Calibrate from Real File',
+        calibrateShort: 'Calibrate',
+        heroBadge: 'Camera Reference v1.0 • 10 Documented Models',
+        pageTitle: 'Footage Size & Storage Calculator',
+        pageSubtitle: 'Estimate original video, Proxy, external recorder files, memory cards, and backup storage before production.',
+        addCamera: 'Add Camera',
+        addAnotherCamera: 'Add Another Camera',
+        projectName: 'Project Name',
+        durationMode: 'Duration Mode',
+        perCameraDur: 'Per Camera / Segment',
+        sharedDur: 'Shared Project Duration',
+        sharedDurTitle: 'Shared Duration for All Cameras',
+        useSchedule: 'Calculate from shoot schedule',
+        hours: 'Hours',
+        minutes: 'Minutes',
+        shootHoursDay: 'Hours/Day',
+        dutyCycle: 'REC Duty %',
+        days: 'Days',
+        reliabilityTitle: 'Technical Reliability Note',
+        reliabilityBody: 'Nominal bitrates are planning estimates; actual VBR and external RAW sizes vary. Card compatibility depends on speed class (V60 / V90 / VPG), not capacity alone. Clip limits, heat, and battery are independent factors. Use "Calibrate from Real File" for best accuracy.',
+        totalStorageReq: 'Total Storage Required',
+        uniqueMedia: 'Unique Media (before reserve/backups):',
+        internalOrig: 'Internal Original',
+        externalRec: 'External Recorder',
+        indepAudio: 'Audio / Sync Copies',
+        storagePlan: 'Storage & Backup Plan',
+        reserveMargin: 'Reserve Margin',
+        backupCopies: 'Additional Backups',
+        bk0: '0 (Original only)',
+        bk1: '1 (Orig + 1 backup)',
+        bk2: '2 (Orig + 2 backups)',
+        bk3: '3 (Orig + 3 backups)',
+        workSpace: 'Working Space (GB)',
+        plannedWithReserve: 'Planned w/ Reserve',
+        backupSize: 'Total Backups',
+        cardsTitle: 'Memory Card Estimator',
+        copySummary: 'Copy Project Summary (Formatted)',
+        perCameraSummary: 'Per-Camera Breakdown',
+        footerNote: 'Camera Reference v1.0 (2026-12-29)',
+        camCount: 'Identical Camera Count',
+        addSegment: '+ Add Shooting Segment',
+        duplicate: 'Duplicate',
+        savePreset: 'Save Preset',
+        remove: 'Delete',
+        camera: 'Camera',
+        recMode: 'Recording Mode',
+        imagerMode: 'Imager Mode',
+        fileFormat: 'File Format',
+        resolution: 'Resolution',
+        fps: 'Frame Rate (FPS)',
+        hdrMode: 'HDR / SDR',
+        recordSetting: 'Record Setting / Bitrate',
+        customBitrate: 'Custom Bitrate (Mbps)',
+        customPh: 'Blank = official rate',
+        perMin: 'Per Minute',
+        perHour: 'Per Hour',
+        segTotal: 'Segment Total',
+        audioOpts: 'Audio (outside video rate)',
+        audioNone: 'No extra audio',
+        proxyOpts: 'Compatible Proxy',
+        externalOpts: 'External Recorder',
+        extOff: 'No external recorder',
+        extCustom: 'Custom bitrate (Mbps)',
+        simultaneous: 'Save simultaneous 2nd card copy',
+        sourceLink: 'Official Source',
+        rateNominal: 'Nominal Rate',
+        rateCardTime: 'Card-Time Estimate',
+        rateFileSize: 'Published MB/min',
+        rateMeasured: 'Measured File',
+        rateCustom: 'Custom Rate',
+        audioIncl: 'Audio incl.',
+        audioExcl: 'Video only',
+        cardsNeeded: 'cards needed',
+        availPerCard: 'per card',
+        noCardsNeeded: 'No media data',
+        copiedMsg: 'Project summary copied to clipboard!',
+      },
+    };
+
+    let lang = localStorage.getItem(STORAGE_LANG) || 'ar';
+    let unitSystem = 'dec'; // 'dec' | 'bin'
+    let toastTimer = null;
+
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const t = (k) => (I18N[lang] && I18N[lang][k]) || I18N.ar[k] || k;
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = isError ? '!' : '✓';
+      box.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('opacity-0', 'translate-y-4'), 2900);
+    }
+
+    function fmtSize(bytes) {
+      const c = ENG.convertBytes(bytes);
+      if (unitSystem === 'bin') {
+        if (c.TiB >= 1) return `${c.TiB.toFixed(2)} TiB`;
+        return `${c.GiB.toFixed(c.GiB >= 100 ? 1 : 2)} GiB`;
+      }
+      if (c.TB >= 1) return `${c.TB.toFixed(2)} TB`;
+      return `${c.GB.toFixed(c.GB >= 100 ? 1 : 2)} GB`;
+    }
+
+    function fmtDuration(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      if (h > 0) return lang === 'ar' ? `${h}س ${m}د` : `${h}h ${m}m`;
+      if (m > 0) return lang === 'ar' ? `${m}د` : `${m}m`;
+      return lang === 'ar' ? `${s}ث` : `${s}s`;
+    }
+
+    // -------------------------------------------------------------------------
+    // Default Models & Persistence
+    // -------------------------------------------------------------------------
+    function createSegment(cameraId = 'sony-fx3a', hours = 1, minutes = 0) {
+      const cam = DB.getCameraById(cameraId);
+      const compat = ENG.getCompatibleOptions(cam, {});
+      return {
+        id: uid(),
+        label: '',
+        hours,
+        minutes,
+        useSchedule: false,
+        schHours: 4,
+        schDuty: 25,
+        schDays: 1,
+        selection: { ...compat.selection },
+        customBitrateMbps: '',
+        calibratedMbps: '',
+        calibratedLabel: '',
+        audioType: 'NONE', // 'NONE' | 'PCM2' | 'PCM4' | 'AAC256'
+        proxyId: '',
+        externalId: '',
+        externalCustomMbps: '',
+        simultaneousCopy: false,
+        intervalSeconds: 1,
+      };
+    }
+
+    function createCamera(cameraId = 'sony-fx3a', label = '') {
+      return {
+        id: uid(),
+        cameraId,
+        label,
+        count: 1,
+        segments: [createSegment(cameraId, 1, 0)],
+      };
+    }
+
+    function createProject(name = '') {
+      return {
+        id: uid(),
+        name: name || (lang === 'ar' ? 'مشروع تصوير جديد' : 'New Shoot Project'),
+        durationMode: 'per-camera', // 'per-camera' | 'shared'
+        sharedHours: 1,
+        sharedMinutes: 0,
+        sharedUseSchedule: false,
+        sharedSchHours: 4,
+        sharedSchDuty: 25,
+        sharedSchDays: 1,
+        reservePercent: 10,
+        backupCount: 1,
+        workingSpaceGB: 0,
+        cardCapacityGB: 256,
+        cardUsablePct: 95,
+        cameras: [createCamera('sony-fx3a', 'A-Cam')],
+        updatedAt: Date.now(),
+      };
+    }
+
+    let projects = [];
+    let activeProject = null;
+    let presets = [];
+
+    function loadStorage() {
+      try {
+        const rawP = localStorage.getItem(STORAGE_PROJECTS);
+        projects = rawP ? JSON.parse(rawP) : [];
+        if (!Array.isArray(projects)) projects = [];
+      } catch { projects = []; }
+      try {
+        const rawPr = localStorage.getItem(STORAGE_PRESETS);
+        presets = rawPr ? JSON.parse(rawPr) : [];
+        if (!Array.isArray(presets)) presets = [];
+      } catch { presets = []; }
+
+      const activeId = localStorage.getItem(STORAGE_ACTIVE);
+      activeProject = projects.find((p) => p.id === activeId) || projects[0] || null;
+      if (!activeProject) {
+        activeProject = createProject('مشروع تصوير تجريبي');
+        projects = [activeProject];
+        saveStorage();
+      }
+    }
+
+    function saveStorage() {
+      activeProject.updatedAt = Date.now();
+      const idx = projects.findIndex((p) => p.id === activeProject.id);
+      if (idx >= 0) projects[idx] = activeProject;
+      else projects.unshift(activeProject);
+      try {
+        localStorage.setItem(STORAGE_PROJECTS, JSON.stringify(projects));
+        localStorage.setItem(STORAGE_ACTIVE, activeProject.id);
+        localStorage.setItem(STORAGE_PRESETS, JSON.stringify(presets));
+      } catch {}
+    }
+
+    function getAudioCfg(seg) {
+      if (seg.audioType === 'PCM2') return { enabled: true, type: 'PCM', channels: 2, sampleRateHz: 48000, bitDepth: 24 };
+      if (seg.audioType === 'PCM4') return { enabled: true, type: 'PCM', channels: 4, sampleRateHz: 48000, bitDepth: 24 };
+      if (seg.audioType === 'AAC256') return { enabled: true, type: 'AAC', totalKbps: 256 };
+      return { enabled: false, type: 'NONE' };
+    }
+
+    function getSegmentShootSeconds(seg) {
+      if (activeProject.durationMode === 'shared') {
+        if (activeProject.sharedUseSchedule) {
+          return ENG.calcShootingSecondsFromSchedule(activeProject.sharedSchHours, activeProject.sharedSchDuty, activeProject.sharedSchDays);
+        }
+        return ENG.safeNonNegative(activeProject.sharedHours) * 3600 + ENG.safeNonNegative(activeProject.sharedMinutes) * 60;
+      }
+      if (seg.useSchedule) {
+        return ENG.calcShootingSecondsFromSchedule(seg.schHours, seg.schDuty, seg.schDays);
+      }
+      return ENG.safeNonNegative(seg.hours) * 3600 + ENG.safeNonNegative(seg.minutes) * 60;
+    }
+
+    function computeSegment(cam, seg) {
+      const camDef = DB.getCameraById(cam.cameraId);
+      const compat = ENG.getCompatibleOptions(camDef, seg.selection);
+      seg.selection = { ...compat.selection };
+      const rec = compat.record;
+      const shootSec = getSegmentShootSeconds(seg);
+
+      const res = ENG.calcRecordBytes(rec, {
+        shootingSeconds: shootSec,
+        customBitrateMbps: seg.customBitrateMbps !== '' ? seg.customBitrateMbps : null,
+        calibratedMbps: seg.calibratedMbps !== '' ? seg.calibratedMbps : null,
+        intervalSeconds: seg.intervalSeconds || 1,
+        audioCfg: getAudioCfg(seg),
+      });
+
+      // Proxy (only if allowed by active record)
+      let proxyBytes = 0;
+      let proxyMbps = 0;
+      const proxyAllowed = rec && rec.compatibility && rec.compatibility.proxyAllowed && Array.isArray(rec.compatibility.proxyProfiles) && rec.compatibility.proxyProfiles.length > 0;
+      if (proxyAllowed && seg.proxyId && DB.PROXY_PROFILES[seg.proxyId]) {
+        const pp = DB.PROXY_PROFILES[seg.proxyId];
+        proxyMbps = pp.bitrateMbps;
+        proxyBytes = ENG.bytesFromBitrate(proxyMbps, res.timing.effectiveSeconds);
+      } else if (!proxyAllowed) {
+        seg.proxyId = '';
+      }
+
+      // External Recorder
+      let externalBytes = 0;
+      let externalMbps = 0;
+      if (seg.externalId === 'custom' && seg.externalCustomMbps !== '') {
+        externalMbps = ENG.safeNonNegative(seg.externalCustomMbps);
+        externalBytes = ENG.bytesFromBitrate(externalMbps, res.timing.effectiveSeconds);
+      } else if (seg.externalId && seg.externalId !== 'custom') {
+        const extProf = DB.EXTERNAL_PRORES_UHD.find((x) => x.id === seg.externalId);
+        if (extProf) {
+          externalMbps = extProf.bitrateMbps;
+          externalBytes = ENG.bytesFromBitrate(externalMbps, res.timing.effectiveSeconds);
+        }
+      }
+
+      // Simultaneous duplicate card copy (only internal original + proxy if dual slot)
+      const extraSimultaneousBytes = (camDef.supportsSimultaneous && seg.simultaneousCopy) ? (res.totalBytes + proxyBytes) : 0;
+
+      return {
+        camDef, compat, rec, shootSec, res,
+        proxyAllowed, proxyBytes, proxyMbps,
+        externalBytes, externalMbps,
+        extraSimultaneousBytes,
+      };
+    }
+
+    function computeAll() {
+      const streams = [];
+      const camSummaries = [];
+      let totalInternalWps = 0;
+      let totalExternalWps = 0;
+      let totalProxyWps = 0;
+
+      activeProject.cameras.forEach((cam) => {
+        let camInternal = 0, camProxy = 0, camExternal = 0, camDup = 0;
+        let maxWps = 0;
+        const segResults = cam.segments.map((seg) => {
+          const r = computeSegment(cam, seg);
+          camInternal += r.res.totalBytes;
+          camProxy += r.proxyBytes;
+          camExternal += r.externalBytes;
+          camDup += r.extraSimultaneousBytes;
+          const segWps = (r.res.equivalentMbps * 1_000_000) / 8;
+          if (segWps > maxWps) maxWps = segWps;
+          totalExternalWps = Math.max(totalExternalWps, (r.externalMbps * 1_000_000) / 8);
+          totalProxyWps = Math.max(totalProxyWps, (r.proxyMbps * 1_000_000) / 8);
+          streams.push({
+            cameraCount: cam.count,
+            originalInternalBytes: r.res.totalBytes,
+            proxyBytes: r.proxyBytes,
+            externalBytes: r.externalBytes,
+            independentAudioBytes: 0,
+            extraSimultaneousBytes: r.extraSimultaneousBytes,
+          });
+          return r;
+        });
+        totalInternalWps = Math.max(totalInternalWps, maxWps);
+        camSummaries.push({
+          cam,
+          count: cam.count,
+          internalBytes: camInternal * cam.count,
+          proxyBytes: camProxy * cam.count,
+          externalBytes: camExternal * cam.count,
+          dupBytes: camDup * cam.count,
+          totalBytes: (camInternal + camProxy + camExternal) * cam.count,
+          segResults,
+        });
+      });
+
+      const totals = ENG.calcProjectTotals({
+        streams,
+        reservePercent: activeProject.reservePercent,
+        backupCount: activeProject.backupCount,
+        workingSpaceGB: activeProject.workingSpaceGB,
+      });
+
+      return { totals, camSummaries, totalInternalWps, totalExternalWps, totalProxyWps };
+    }
+
+    // -------------------------------------------------------------------------
+    // Language Application
+    // -------------------------------------------------------------------------
+    function applyLanguage() {
+      const isAr = lang === 'ar';
+      document.documentElement.lang = isAr ? 'ar' : 'en';
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.getElementById('lang-toggle').textContent = isAr ? 'EN' : 'عربي';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (I18N[lang][key] !== undefined) el.innerHTML = I18N[lang][key];
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Rendering
+    // -------------------------------------------------------------------------
+    function populateCardSizes() {
+      const sel = document.getElementById('input-card-size');
+      sel.innerHTML = DB.CARD_CAPACITIES_GB.map((sz) => {
+        const label = sz >= 1000 ? `${sz / 1000} TB` : `${sz} GB`;
+        return `<option value="${sz}" ${sz === activeProject.cardCapacityGB ? 'selected' : ''}>${label}</option>`;
+      }).join('');
+    }
+
+    function rateKindBadge(kind) {
+      const map = {
+        manufacturer_nominal: ['rateNominal', 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'],
+        card_time_estimate: ['rateCardTime', 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'],
+        manufacturer_file_size: ['rateFileSize', 'bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300'],
+        measured: ['rateMeasured', 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'],
+        custom: ['rateCustom', 'bg-[#FBF2FA] dark:bg-[#972587]/25 text-[#972587] dark:text-[#f0abfc]'],
+      };
+      const [key, cls] = map[kind] || map.manufacturer_nominal;
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${cls}">${t(key)}</span>`;
+    }
+
+    function renderResultsOnly() {
+      const { totals, camSummaries, totalInternalWps, totalExternalWps, totalProxyWps } = computeAll();
+
+      document.getElementById('res-total-storage').textContent = fmtSize(totals.totalStorageBytes);
+      document.getElementById('res-unique-total').textContent = fmtSize(totals.uniqueProjectBytes);
+      document.getElementById('res-internal').textContent = fmtSize(totals.originalInternalBytes);
+      document.getElementById('res-external').textContent = fmtSize(totals.externalBytes);
+      document.getElementById('res-proxy').textContent = fmtSize(totals.proxyBytes);
+      document.getElementById('res-audio-dup').textContent = fmtSize(totals.independentAudioBytes + totals.extraSimultaneousBytes);
+      document.getElementById('res-planned').textContent = fmtSize(totals.plannedBytes);
+      document.getElementById('res-backups').textContent = fmtSize(totals.backupBytes);
+      document.getElementById('reserve-val').textContent = `${activeProject.reservePercent}%`;
+
+      const u = totals.uniqueProjectBytes || 1;
+      document.getElementById('bar-internal').style.width = `${(totals.originalInternalBytes / u) * 100}%`;
+      document.getElementById('bar-external').style.width = `${(totals.externalBytes / u) * 100}%`;
+      document.getElementById('bar-proxy').style.width = `${(totals.proxyBytes / u) * 100}%`;
+      document.getElementById('bar-audio').style.width = `${(totals.independentAudioBytes / u) * 100}%`;
+
+      // Cards breakdown
+      const cardsEl = document.getElementById('cards-breakdown');
+      const cardRows = [
+        { label: t('internalOrig'), bytes: totals.originalInternalBytes, wps: totalInternalWps, color: 'bg-[#D8A234]' },
+        { label: t('externalRec'), bytes: totals.externalBytes, wps: totalExternalWps, color: 'bg-sky-400' },
+        { label: 'Proxy', bytes: totals.proxyBytes, wps: totalProxyWps, color: 'bg-emerald-400' },
+        { label: t('indepAudio'), bytes: totals.extraSimultaneousBytes, wps: totalInternalWps, color: 'bg-rose-400' },
+      ].filter((r) => r.bytes > 0);
+
+      if (!cardRows.length) {
+        cardsEl.innerHTML = `<div class="text-zinc-400 text-center py-2">${t('noCardsNeeded')}</div>`;
+      } else {
+        cardsEl.innerHTML = cardRows.map((r) => {
+          const est = ENG.calcCardEstimate(r.bytes, r.wps, activeProject.cardCapacityGB, activeProject.cardUsablePct);
+          return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full ${r.color} flex-shrink-0"></span>
+                <span class="font-bold truncate">${r.label}</span>
+              </div>
+              <div class="text-left flex-shrink-0 num">
+                <strong class="text-[#972587] dark:text-[#f0abfc]">${est.cardsNeeded}×</strong>
+                <span class="text-zinc-400 mx-1">|</span>
+                <span class="text-zinc-500">${fmtDuration(est.availableSeconds)} ${t('availPerCard')}</span>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Per-camera quick summary
+      const perCamEl = document.getElementById('per-camera-summary');
+      perCamEl.innerHTML = camSummaries.map((cs) => {
+        const camDef = DB.getCameraById(cs.cam.cameraId);
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950/70">
+            <div class="min-w-0">
+              <div class="font-extrabold truncate">${esc(cs.cam.label || camDef.shortName)} ${cs.count > 1 ? `<span class="text-[#972587] dark:text-[#D8A234]">×${cs.count}</span>` : ''}</div>
+              <div class="text-[10px] text-zinc-400 font-latin truncate">${esc(camDef.shortName)}</div>
+            </div>
+            <div class="num font-black text-[#972587] dark:text-[#f0abfc] flex-shrink-0">${fmtSize(cs.totalBytes)}</div>
+          </div>`;
+      }).join('');
+
+      // Update inline segment badges if rendered
+      camSummaries.forEach((cs) => {
+        cs.segResults.forEach((r, sIdx) => {
+          const seg = cs.cam.segments[sIdx];
+          const elMin = document.getElementById(`seg-min-${seg.id}`);
+          const elHr = document.getElementById(`seg-hr-${seg.id}`);
+          const elTot = document.getElementById(`seg-tot-${seg.id}`);
+          if (elMin) elMin.textContent = fmtSize(r.res.perMinuteBytes);
+          if (elHr) elHr.textContent = fmtSize(r.res.perHourBytes);
+          if (elTot) elTot.textContent = fmtSize(r.res.totalBytes + r.proxyBytes + r.externalBytes);
+        });
+      });
+
+      document.getElementById('header-project-name').textContent = activeProject.name;
+    }
+
+    function renderProjectBar() {
+      document.getElementById('project-name').value = activeProject.name;
+      document.getElementById('input-reserve').value = activeProject.reservePercent;
+      document.getElementById('input-backups').value = String(activeProject.backupCount);
+      document.getElementById('input-work-gb').value = activeProject.workingSpaceGB;
+      document.getElementById('input-card-usable').value = activeProject.cardUsablePct;
+      populateCardSizes();
+
+      const isShared = activeProject.durationMode === 'shared';
+      document.querySelectorAll('.dmode-btn').forEach((b) => {
+        const active = b.dataset.dmode === activeProject.durationMode;
+        b.className = active
+          ? 'dmode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition bg-[#972587] text-white shadow-sm'
+          : 'dmode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white';
+      });
+      document.getElementById('shared-duration-panel').classList.toggle('hidden', !isShared);
+      document.getElementById('shared-hours').value = activeProject.sharedHours;
+      document.getElementById('shared-minutes').value = activeProject.sharedMinutes;
+      document.getElementById('shared-use-schedule').checked = Boolean(activeProject.sharedUseSchedule);
+      document.getElementById('shared-direct-row').classList.toggle('hidden', Boolean(activeProject.sharedUseSchedule));
+      document.getElementById('shared-schedule-row').classList.toggle('hidden', !activeProject.sharedUseSchedule);
+      document.getElementById('shared-sch-hours').value = activeProject.sharedSchHours;
+      document.getElementById('shared-sch-duty').value = activeProject.sharedSchDuty;
+      document.getElementById('shared-sch-days').value = activeProject.sharedSchDays;
+    }
+
+    function renderCameras() {
+      const container = document.getElementById('cameras-container');
+      const isShared = activeProject.durationMode === 'shared';
+
+      container.innerHTML = activeProject.cameras.map((cam, cIdx) => {
+        const camDef = DB.getCameraById(cam.cameraId);
+        const camOpts = DB.CAMERAS.map((c) => `<option value="${c.id}" ${c.id === cam.cameraId ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+
+        const segmentsHtml = cam.segments.map((seg, sIdx) => {
+          const r = computeSegment(cam, seg);
+          const { options, selection } = r.compat;
+          const rec = r.rec;
+          const showImager = options.imagerModes.length > 1;
+          const showHdr = options.hdrModes.length > 1;
+          const showAudio = rec && !rec.audioIncluded && rec.compatibility && rec.compatibility.audioAllowed !== false && seg.calibratedMbps === '';
+
+          const optHtml = (arr, cur) => arr.map((v) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
+
+          const proxyHtml = r.proxyAllowed ? `
+            <div>
+              <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('proxyOpts')}</label>
+              <select data-cam="${cam.id}" data-seg="${seg.id}" data-field="proxyId" class="seg-sel w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">
+                <option value="">Off</option>
+                ${rec.compatibility.proxyProfiles.map((pid) => {
+                  const pp = DB.PROXY_PROFILES[pid];
+                  return pp ? `<option value="${pid}" ${seg.proxyId === pid ? 'selected' : ''}>${esc(pp.label)}</option>` : '';
+                }).join('')}
+              </select>
+            </div>` : '';
+
+          const extHtml = `
+            <div>
+              <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('externalOpts')}</label>
+              <select data-cam="${cam.id}" data-seg="${seg.id}" data-field="externalId" class="seg-sel w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">
+                <option value="">${t('extOff')}</option>
+                ${DB.EXTERNAL_PRORES_UHD.map((ep) => `<option value="${ep.id}" ${seg.externalId === ep.id ? 'selected' : ''}>${esc(ep.label)}</option>`).join('')}
+                <option value="custom" ${seg.externalId === 'custom' ? 'selected' : ''}>${t('extCustom')}</option>
+              </select>
+              ${seg.externalId === 'custom' ? `<input type="number" min="0" step="1" data-cam="${cam.id}" data-seg="${seg.id}" data-field="externalCustomMbps" value="${esc(seg.externalCustomMbps)}" placeholder="Mbps" class="seg-inp num mt-1.5 w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />` : ''}
+            </div>`;
+
+          return `
+            <div class="rounded-2xl bg-zinc-50/70 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-lg bg-[#972587]/10 dark:bg-[#972587]/25 text-[#972587] dark:text-[#f0abfc] text-[10px] font-black">#${sIdx + 1}</span>
+                  ${rateKindBadge(r.res.rateKind)}
+                  <span class="text-[10px] font-bold text-zinc-500">${r.res.audioIncluded ? t('audioIncl') : t('audioExcl')}</span>
+                  ${rec && rec.compatibility && rec.compatibility.cropNote ? `<span class="text-[10px] font-bold text-amber-600 dark:text-amber-400">• ${esc(rec.compatibility.cropNote)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-cal-cam="${cam.id}" data-cal-seg="${seg.id}" class="btn-seg-cal px-2 py-1 rounded-lg bg-[#FBF2FA] dark:bg-[#972587]/20 text-[#972587] dark:text-[#f0abfc] text-[10px] font-extrabold hover:opacity-80 transition">${t('calibrateShort')}</button>
+                  ${cam.segments.length > 1 ? `<button type="button" data-del-cam="${cam.id}" data-del-seg="${seg.id}" class="btn-del-seg px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-[10px] font-bold">✕</button>` : ''}
+                </div>
+              </div>
+
+              <!-- Dynamic Cascading Selectors -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('recMode')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="recordingMode" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.modes, selection.recordingMode)}</select>
+                </div>
+                ${showImager ? `
+                <div>
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('imagerMode')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="imagerMode" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.imagerModes, selection.imagerMode)}</select>
+                </div>` : ''}
+                <div>
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('fileFormat')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="fileFormat" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.formats, selection.fileFormat)}</select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('resolution')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="resolutionLabel" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.resolutions, selection.resolutionLabel)}</select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('fps')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="captureFps" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.fpsOptions, selection.captureFps)}</select>
+                </div>
+                ${showHdr ? `
+                <div>
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('hdrMode')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="hdrMode" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.hdrModes, selection.hdrMode)}</select>
+                </div>` : ''}
+                <div class="${showImager || showHdr ? 'col-span-2 sm:col-span-1' : 'col-span-2 sm:col-span-2'}">
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('recordSetting')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="recordSetting" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.recordSettings, selection.recordSetting)}</select>
+                </div>
+              </div>
+
+              <!-- Duration (if per-camera mode) & Overrides -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-zinc-200/70 dark:border-zinc-800/80">
+                ${!isShared ? `
+                <div>
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('hours')}</label>
+                  <input type="number" min="0" step="1" data-cam="${cam.id}" data-seg="${seg.id}" data-field="hours" value="${seg.hours}" class="seg-inp num w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('minutes')}</label>
+                  <input type="number" min="0" step="1" data-cam="${cam.id}" data-seg="${seg.id}" data-field="minutes" value="${seg.minutes}" class="seg-inp num w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />
+                </div>` : ''}
+                <div>
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('customBitrate')}</label>
+                  <input type="number" min="0" step="0.1" data-cam="${cam.id}" data-seg="${seg.id}" data-field="customBitrateMbps" value="${esc(seg.customBitrateMbps)}" placeholder="${t('customPh')}" class="seg-inp num w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />
+                </div>
+                ${showAudio ? `
+                <div>
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('audioOpts')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-field="audioType" class="seg-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold">
+                    <option value="NONE" ${seg.audioType === 'NONE' ? 'selected' : ''}>${t('audioNone')}</option>
+                    <option value="PCM2" ${seg.audioType === 'PCM2' ? 'selected' : ''}>PCM 2ch 48k/24b (2.30 Mbps)</option>
+                    <option value="PCM4" ${seg.audioType === 'PCM4' ? 'selected' : ''}>PCM 4ch 48k/24b (4.61 Mbps)</option>
+                    <option value="AAC256" ${seg.audioType === 'AAC256' ? 'selected' : ''}>AAC 256 kbps</option>
+                  </select>
+                </div>` : ''}
+              </div>
+
+              <!-- Proxy & External -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${proxyHtml}
+                ${extHtml}
+              </div>
+
+              ${camDef.supportsSimultaneous ? `
+              <label class="inline-flex items-center gap-2 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 cursor-pointer">
+                <input type="checkbox" data-cam="${cam.id}" data-seg="${seg.id}" data-field="simultaneousCopy" ${seg.simultaneousCopy ? 'checked' : ''} class="seg-chk rounded accent-[#972587]" />
+                <span>${t('simultaneous')}</span>
+              </label>` : ''}
+
+              ${seg.calibratedMbps !== '' ? `
+              <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+                <span>✓ ${t('rateMeasured')}: <span class="num">${Number(seg.calibratedMbps).toFixed(2)} Mbps</span> ${seg.calibratedLabel ? `(${esc(seg.calibratedLabel)})` : ''}</span>
+                <button type="button" data-clr-cal-cam="${cam.id}" data-clr-cal-seg="${seg.id}" class="btn-clr-cal text-rose-500 hover:underline text-[10px]">✕</button>
+              </div>` : ''}
+
+              <!-- Live Segment Metrics -->
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-800/80 text-center">
+                <div class="rounded-xl bg-white dark:bg-zinc-900 py-1.5 px-2">
+                  <div class="text-[10px] font-bold text-zinc-400">${t('perMin')}</div>
+                  <div id="seg-min-${seg.id}" class="num text-xs font-black">${fmtSize(r.res.perMinuteBytes)}</div>
+                </div>
+                <div class="rounded-xl bg-white dark:bg-zinc-900 py-1.5 px-2">
+                  <div class="text-[10px] font-bold text-zinc-400">${t('perHour')}</div>
+                  <div id="seg-hr-${seg.id}" class="num text-xs font-black">${fmtSize(r.res.perHourBytes)}</div>
+                </div>
+                <div class="rounded-xl bg-[#FBF2FA] dark:bg-[#972587]/20 py-1.5 px-2">
+                  <div class="text-[10px] font-bold text-[#972587] dark:text-[#f0abfc]">${t('segTotal')}</div>
+                  <div id="seg-tot-${seg.id}" class="num text-xs font-black text-[#972587] dark:text-[#f0abfc]">${fmtSize(r.res.totalBytes + r.proxyBytes + r.externalBytes)}</div>
+                </div>
+              </div>
+
+              ${rec && (rec.notes || rec.sourceUrl) ? `
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-500 dark:text-zinc-400">
+                <span class="leading-relaxed">${esc(rec.notes || '')}</span>
+                ${rec.sourceUrl ? `<a href="${esc(rec.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#972587] dark:text-[#f0abfc] hover:underline flex-shrink-0">${t('sourceLink')} ↗</a>` : ''}
+              </div>` : ''}
+            </div>`;
+        }).join('');
+
+        return `
+          <article class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-4 sm:p-5 soft-shadow space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[200px]">
+                <input type="text" data-cam-id="${cam.id}" value="${esc(cam.label || `${String.fromCharCode(65 + (cIdx % 26))}-Cam`)}" class="cam-label-inp w-28 px-3 py-1.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs font-black focus:outline-none focus:border-[#972587]" />
+                <select data-cam-id="${cam.id}" class="cam-model-sel flex-1 min-w-[190px] px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs sm:text-sm font-extrabold font-latin focus:outline-none focus:border-[#972587]">${camOpts}</select>
+                <div class="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2.5 py-1.5" title="${t('camCount')}">
+                  <span class="text-[11px] font-bold text-zinc-400">×</span>
+                  <input type="number" min="1" max="50" data-cam-id="${cam.id}" value="${cam.count}" class="cam-count-inp num w-10 bg-transparent text-xs font-black text-center focus:outline-none" />
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 no-print">
+                <button type="button" data-preset-cam="${cam.id}" class="btn-save-preset px-2.5 py-1.5 rounded-xl bg-[#FDF8EC] dark:bg-amber-950/30 border border-[#D8A234]/40 text-[11px] font-bold text-[#9A6F16] dark:text-[#D8A234] hover:border-[#D8A234] transition" title="${t('savePreset')}">★</button>
+                <button type="button" data-dup-cam="${cam.id}" class="btn-dup-cam px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[11px] font-bold transition">${t('duplicate')}</button>
+                ${activeProject.cameras.length > 1 ? `<button type="button" data-del-cam="${cam.id}" class="btn-del-cam px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-[11px] font-bold hover:opacity-80 transition">${t('remove')}</button>` : ''}
+              </div>
+            </div>
+
+            ${camDef.notes ? `<p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed -mt-1">${esc(camDef.notes)}</p>` : ''}
+
+            <div class="space-y-3">${segmentsHtml}</div>
+
+            <button type="button" data-add-seg="${cam.id}" class="btn-add-seg text-xs font-extrabold text-[#972587] dark:text-[#f0abfc] hover:underline no-print">${t('addSegment')}</button>
+          </article>`;
+      }).join('');
+
+      bindCameraEvents();
+      renderResultsOnly();
+    }
+
+    function bindCameraEvents() {
+      const findCam = (id) => activeProject.cameras.find((c) => c.id === id);
+      const findSeg = (cid, sid) => { const c = findCam(cid); return c ? c.segments.find((s) => s.id === sid) : null; };
+
+      document.querySelectorAll('.cam-label-inp').forEach((el) => {
+        el.oninput = () => { const c = findCam(el.dataset.camId); if (c) { c.label = el.value; saveStorage(); renderResultsOnly(); } };
+      });
+      document.querySelectorAll('.cam-count-inp').forEach((el) => {
+        el.oninput = () => { const c = findCam(el.dataset.camId); if (c) { c.count = Math.max(1, Math.floor(ENG.safeNonNegative(el.value, 1))); saveStorage(); renderResultsOnly(); } };
+      });
+      document.querySelectorAll('.cam-model-sel').forEach((el) => {
+        el.onchange = () => {
+          const c = findCam(el.dataset.camId);
+          if (!c) return;
+          c.cameraId = el.value;
+          c.segments = c.segments.map((s) => ({
+            ...createSegment(el.value, s.hours, s.minutes),
+            label: s.label,
+          }));
+          saveStorage(); renderCameras();
+        };
+      });
+      document.querySelectorAll('.casc-sel').forEach((el) => {
+        el.onchange = () => {
+          const c = findCam(el.dataset.cam);
+          const s = findSeg(el.dataset.cam, el.dataset.seg);
+          if (!c || !s) return;
+          s.selection[el.dataset.sel] = el.value;
+          const compat = ENG.getCompatibleOptions(DB.getCameraById(c.cameraId), s.selection);
+          s.selection = { ...compat.selection };
+          s.calibratedMbps = '';
+          saveStorage(); renderCameras();
+        };
+      });
+      document.querySelectorAll('.seg-inp').forEach((el) => {
+        el.oninput = () => {
+          const s = findSeg(el.dataset.cam, el.dataset.seg);
+          if (!s) return;
+          const f = el.dataset.field;
+          s[f] = el.value === '' ? (f === 'hours' || f === 'minutes' ? 0 : '') : Math.max(0, ENG.safeNonNegative(el.value, 0));
+          saveStorage(); renderResultsOnly();
+        };
+      });
+      document.querySelectorAll('.seg-sel').forEach((el) => {
+        el.onchange = () => {
+          const s = findSeg(el.dataset.cam, el.dataset.seg);
+          if (!s) return;
+          s[el.dataset.field] = el.value;
+          saveStorage(); renderCameras();
+        };
+      });
+      document.querySelectorAll('.seg-chk').forEach((el) => {
+        el.onchange = () => {
+          const s = findSeg(el.dataset.cam, el.dataset.seg);
+          if (!s) return;
+          s[el.dataset.field] = el.checked;
+          saveStorage(); renderResultsOnly();
+        };
+      });
+      document.querySelectorAll('.btn-add-seg').forEach((el) => {
+        el.onclick = () => {
+          const c = findCam(el.dataset.addSeg);
+          if (!c) return;
+          c.segments.push(createSegment(c.cameraId, 0, 30));
+          saveStorage(); renderCameras();
+        };
+      });
+      document.querySelectorAll('.btn-del-seg').forEach((el) => {
+        el.onclick = () => {
+          const c = findCam(el.dataset.delCam);
+          if (!c || c.segments.length <= 1) return;
+          c.segments = c.segments.filter((s) => s.id !== el.dataset.delSeg);
+          saveStorage(); renderCameras();
+        };
+      });
+      document.querySelectorAll('.btn-dup-cam').forEach((el) => {
+        el.onclick = () => {
+          const c = findCam(el.dataset.dupCam);
+          if (!c) return;
+          const copy = JSON.parse(JSON.stringify(c));
+          copy.id = uid();
+          copy.label = (copy.label || 'Cam') + ' Copy';
+          copy.segments.forEach((s) => { s.id = uid(); });
+          activeProject.cameras.push(copy);
+          saveStorage(); renderCameras();
+        };
+      });
+      document.querySelectorAll('.btn-del-cam').forEach((el) => {
+        el.onclick = () => {
+          if (activeProject.cameras.length <= 1) return;
+          activeProject.cameras = activeProject.cameras.filter((c) => c.id !== el.dataset.delCam);
+          saveStorage(); renderCameras();
+        };
+      });
+      document.querySelectorAll('.btn-save-preset').forEach((el) => {
+        el.onclick = () => {
+          const c = findCam(el.dataset.presetCam);
+          if (!c) return;
+          const def = DB.getCameraById(c.cameraId);
+          const s = c.segments[0];
+          const name = prompt(lang === 'ar' ? 'اسم الإعداد المفضل (Preset):' : 'Preset Name:', `${def.shortName} — ${s.selection.resolutionLabel} ${s.selection.captureFps}p`);
+          if (!name) return;
+          presets.unshift({ id: uid(), name, cameraId: c.cameraId, segment: JSON.parse(JSON.stringify(s)) });
+          saveStorage();
+          showToast(lang === 'ar' ? 'تم حفظ الإعداد في المفضلة ★' : 'Saved to Presets ★');
+        };
+      });
+      document.querySelectorAll('.btn-seg-cal').forEach((el) => {
+        el.onclick = () => openCalibrationModal(el.dataset.calCam, el.dataset.calSeg);
+      });
+      document.querySelectorAll('.btn-clr-cal').forEach((el) => {
+        el.onclick = () => {
+          const s = findSeg(el.dataset.clrCalCam, el.dataset.clrCalSeg);
+          if (s) { s.calibratedMbps = ''; s.calibratedLabel = ''; saveStorage(); renderCameras(); }
+        };
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Modals: Projects, Presets, Calibration
+    // -------------------------------------------------------------------------
+    function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+
+    function openProjectsModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div id="m-ov" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
+              <h3 class="text-sm font-black">${lang === 'ar' ? 'المشاريع المحفوظة' : 'Saved Projects'}</h3>
+              <button id="m-close" class="p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-white">✕</button>
+            </div>
+            <div class="p-4 flex gap-2 border-b border-zinc-100 dark:border-zinc-800">
+              <button id="m-new-proj" class="flex-1 py-2.5 rounded-xl bg-[#972587] text-white text-xs font-extrabold">+ ${lang === 'ar' ? 'مشروع جديد' : 'New Project'}</button>
+              <label class="px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer hover:bg-zinc-200 dark:hover:bg-zinc-700">
+                ${lang === 'ar' ? 'استيراد JSON' : 'Import JSON'}
+                <input id="m-import-json" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-2 flex-1">
+              ${projects.map((p) => `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border ${p.id === activeProject.id ? 'border-[#972587] bg-[#FBF2FA] dark:bg-[#972587]/15' : 'border-zinc-200 dark:border-zinc-800'}">
+                  <button type="button" data-open-p="${p.id}" class="m-open-p flex-1 text-right min-w-0">
+                    <div class="text-xs font-extrabold truncate">${esc(p.name)}</div>
+                    <div class="text-[11px] text-zinc-500">${(p.cameras || []).length} ${lang === 'ar' ? 'كاميرات' : 'cameras'}</div>
+                  </button>
+                  <button type="button" data-del-p="${p.id}" class="m-del-p text-rose-500 text-xs font-bold px-2">✕</button>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('m-ov').onclick = closeModal;
+      document.getElementById('m-close').onclick = closeModal;
+      document.getElementById('m-new-proj').onclick = () => {
+        activeProject = createProject();
+        saveStorage(); renderProjectBar(); renderCameras(); closeModal();
+      };
+      document.getElementById('m-import-json').onchange = (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.cameras)) throw new Error('Invalid');
+            parsed.id = uid();
+            activeProject = parsed;
+            saveStorage(); renderProjectBar(); renderCameras(); closeModal();
+            showToast(lang === 'ar' ? 'تم استيراد المشروع بنجاح' : 'Project imported');
+          } catch { showToast(lang === 'ar' ? 'ملف JSON غير صالح' : 'Invalid JSON file', true); }
+        };
+        r.readAsText(f);
+      };
+      document.querySelectorAll('.m-open-p').forEach((b) => {
+        b.onclick = () => {
+          const p = projects.find((x) => x.id === b.dataset.openP);
+          if (p) { activeProject = p; saveStorage(); renderProjectBar(); renderCameras(); closeModal(); }
+        };
+      });
+      document.querySelectorAll('.m-del-p').forEach((b) => {
+        b.onclick = () => {
+          if (projects.length <= 1) return;
+          projects = projects.filter((x) => x.id !== b.dataset.delP);
+          if (activeProject.id === b.dataset.delP) activeProject = projects[0];
+          saveStorage(); openProjectsModal(); renderProjectBar(); renderCameras();
+        };
+      });
+    }
+
+    function openPresetsModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div id="m-ov" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
+              <h3 class="text-sm font-black">★ ${t('presets')}</h3>
+              <button id="m-close" class="p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-white">✕</button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-2">
+              ${!presets.length ? `<p class="text-xs text-zinc-400 text-center py-6">${lang === 'ar' ? 'لا توجد إعدادات مفضلة بعد. اضغط زر ★ في أي كاميرا لحفظها.' : 'No presets yet. Click ★ on any camera card to save it.'}</p>` : presets.map((pr) => `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border border-zinc-200 dark:border-zinc-800">
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold truncate">${esc(pr.name)}</div>
+                    <div class="text-[11px] text-zinc-500 font-latin truncate">${esc(DB.getCameraById(pr.cameraId).shortName)}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-use-pr="${pr.id}" class="m-use-pr px-3 py-1.5 rounded-lg bg-[#972587] text-white text-[11px] font-bold">${lang === 'ar' ? 'إضافة' : 'Add'}</button>
+                    <button type="button" data-del-pr="${pr.id}" class="m-del-pr text-rose-500 text-xs px-1.5">✕</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('m-ov').onclick = closeModal;
+      document.getElementById('m-close').onclick = closeModal;
+      document.querySelectorAll('.m-use-pr').forEach((b) => {
+        b.onclick = () => {
+          const pr = presets.find((x) => x.id === b.dataset.usePr);
+          if (!pr) return;
+          const cam = createCamera(pr.cameraId, pr.name.slice(0, 14));
+          cam.segments = [{ ...JSON.parse(JSON.stringify(pr.segment)), id: uid() }];
+          activeProject.cameras.push(cam);
+          saveStorage(); renderCameras(); closeModal();
+          showToast(lang === 'ar' ? 'تمت إضافة الكاميرا من المفضلة' : 'Camera added from preset');
+        };
+      });
+      document.querySelectorAll('.m-del-pr').forEach((b) => {
+        b.onclick = () => {
+          presets = presets.filter((x) => x.id !== b.dataset.delPr);
+          saveStorage(); openPresetsModal();
+        };
+      });
+    }
+
+    function openCalibrationModal(targetCamId = null, targetSegId = null) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div id="m-ov" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
+              <h3 class="text-sm font-black">${t('calibrate')}</h3>
+              <button id="m-close" class="p-1 text-zinc-400">✕</button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+              <label class="block p-4 rounded-2xl border-2 border-dashed border-[#972587]/40 bg-[#FBF2FA]/50 dark:bg-[#972587]/10 text-center cursor-pointer hover:border-[#972587] transition">
+                <span class="font-extrabold text-[#972587] dark:text-[#f0abfc] block">${lang === 'ar' ? 'اختر ملف فيديو محلي (لا يتم رفعه لأي سيرفر)' : 'Pick local video file (stays on your device)'}</span>
+                <input id="cal-file" type="file" accept="video/*" class="hidden" />
+              </label>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold text-zinc-500 mb-1">${lang === 'ar' ? 'الحجم (MB عشري)' : 'Size (decimal MB)'}</label>
+                  <input id="cal-mb" type="number" min="0" step="0.1" placeholder="750" class="num w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-zinc-500 mb-1">${lang === 'ar' ? 'المدة (ثواني)' : 'Duration (seconds)'}</label>
+                  <input id="cal-sec" type="number" min="0" step="0.1" placeholder="60" class="num w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 font-bold" />
+                </div>
+              </div>
+              <div id="cal-result" class="hidden p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300 font-bold"></div>
+              <div class="flex gap-2">
+                <button id="cal-apply" type="button" class="flex-1 py-2.5 rounded-xl bg-[#972587] text-white font-extrabold">${lang === 'ar' ? 'حساب وتطبيق' : 'Calculate & Apply'}</button>
+              </div>
+              <p class="text-[10px] text-zinc-400 leading-relaxed">${lang === 'ar' ? 'الملف المقاس يشمل الصوت والـcontainer تلقائياً، ولن تُضاف أي قيمة صوت فوقه.' : 'Measured file includes audio & container; no extra audio will be added on top.'}</p>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('m-ov').onclick = closeModal;
+      document.getElementById('m-close').onclick = closeModal;
+
+      document.getElementById('cal-file').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        document.getElementById('cal-mb').value = (file.size / 1_000_000).toFixed(2);
+        const v = document.createElement('video');
+        v.preload = 'metadata';
+        v.onloadedmetadata = () => {
+          URL.revokeObjectURL(v.src);
+          if (Number.isFinite(v.duration) && v.duration > 0) {
+            document.getElementById('cal-sec').value = v.duration.toFixed(2);
+          }
+        };
+        v.src = URL.createObjectURL(file);
+      };
+
+      document.getElementById('cal-apply').onclick = () => {
+        const mb = Number(document.getElementById('cal-mb').value);
+        const sec = Number(document.getElementById('cal-sec').value);
+        try {
+          const cal = ENG.calibrateFromFile(mb * 1_000_000, sec);
+          const resEl = document.getElementById('cal-result');
+          resEl.classList.remove('hidden');
+          resEl.textContent = `${cal.measuredMbps.toFixed(2)} Mbps ≈ ${cal.gbPerMinute.toFixed(2)} GB/min • ${cal.gbPerHour.toFixed(2)} GB/hr`;
+          const cam = targetCamId ? activeProject.cameras.find((c) => c.id === targetCamId) : activeProject.cameras[0];
+          const seg = cam ? (targetSegId ? cam.segments.find((s) => s.id === targetSegId) : cam.segments[0]) : null;
+          if (seg) {
+            seg.calibratedMbps = Number(cal.measuredMbps.toFixed(3));
+            seg.calibratedLabel = `${mb}MB / ${sec}s`;
+            saveStorage(); renderCameras();
+            showToast(lang === 'ar' ? `تم تطبيق المعايرة: ${cal.measuredMbps.toFixed(1)} Mbps` : `Applied: ${cal.measuredMbps.toFixed(1)} Mbps`);
+          }
+        } catch {
+          showToast(lang === 'ar' ? 'أدخل حجماً ومدة صالحة أكبر من صفر' : 'Enter valid size and duration > 0', true);
+        }
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // Exports (Summary, CSV, JSON, Printable PDF)
+    // -------------------------------------------------------------------------
+    function buildSummaryText() {
+      const { totals, camSummaries } = computeAll();
+      const lines = [
+        `🎬 *${activeProject.name}*`,
+        `────────────────`,
+        ...camSummaries.map((cs) => {
+          const d = DB.getCameraById(cs.cam.cameraId);
+          return `• ${cs.cam.label || d.shortName} (${d.shortName}${cs.count > 1 ? ` ×${cs.count}` : ''}): ${fmtSize(cs.totalBytes)}`;
+        }),
+        `────────────────`,
+        `📦 الأصل الداخلي: ${fmtSize(totals.originalInternalBytes)}`,
+        totals.externalBytes > 0 ? `🖥 التسجيل الخارجي: ${fmtSize(totals.externalBytes)}` : '',
+        totals.proxyBytes > 0 ? `⚡ Proxy: ${fmtSize(totals.proxyBytes)}` : '',
+        totals.extraSimultaneousBytes > 0 ? `🗂 نسخ متزامنة: ${fmtSize(totals.extraSimultaneousBytes)}` : '',
+        `✨ المادة الفريدة: ${fmtSize(totals.uniqueProjectBytes)}`,
+        `🛡 الهامش (${activeProject.reservePercent}%) + النسخ (${activeProject.backupCount}): ${fmtSize(totals.reserveBytes + totals.backupBytes)}`,
+        `✅ *إجمالي التخزين المطلوب: ${fmtSize(totals.totalStorageBytes)}*`,
+      ].filter(Boolean);
+      return lines.join('\n');
+    }
+
+    function exportCSV() {
+      const { totals, camSummaries } = computeAll();
+      const rows = [['Camera Label', 'Model', 'Count', 'Mode', 'Format', 'Resolution', 'FPS', 'Bitrate Mbps', 'Rate Kind', 'Duration (s)', 'Internal GB', 'Proxy GB', 'External GB']];
+      camSummaries.forEach((cs) => {
+        const d = DB.getCameraById(cs.cam.cameraId);
+        cs.segResults.forEach((r) => {
+          rows.push([
+            cs.cam.label || d.shortName,
+            d.name,
+            cs.count,
+            r.rec ? r.rec.recordingMode : '',
+            r.rec ? r.rec.fileFormat : '',
+            r.rec ? r.rec.resolutionLabel : '',
+            r.rec ? r.rec.captureFps : '',
+            r.res.equivalentMbps.toFixed(2),
+            r.res.rateKind,
+            Math.round(r.shootSec),
+            ENG.convertBytes(r.res.totalBytes * cs.count).GB.toFixed(3),
+            ENG.convertBytes(r.proxyBytes * cs.count).GB.toFixed(3),
+            ENG.convertBytes(r.externalBytes * cs.count).GB.toFixed(3),
+          ]);
+        });
+      });
+      rows.push([]);
+      rows.push(['Total Unique GB', ENG.convertBytes(totals.uniqueProjectBytes).GB.toFixed(3)]);
+      rows.push(['Reserve %', totals.reservePercent]);
+      rows.push(['Backup Copies', totals.backupCount]);
+      rows.push(['Total Storage Required GB', ENG.convertBytes(totals.totalStorageBytes).GB.toFixed(3)]);
+      const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = `simah-footage-${Date.now()}.csv`;
+      a.click();
+      showToast(lang === 'ar' ? 'تم تصدير ملف CSV' : 'CSV exported');
+    }
+
+    function exportPDF() {
+      const { totals, camSummaries } = computeAll();
+      const rows = camSummaries.map((cs) => {
+        const d = DB.getCameraById(cs.cam.cameraId);
+        return `<tr><td>${esc(cs.cam.label || d.shortName)}</td><td>${esc(d.name)}</td><td>${cs.count}</td><td>${fmtSize(cs.internalBytes)}</td><td>${fmtSize(cs.proxyBytes)}</td><td>${fmtSize(cs.externalBytes)}</td><td><strong>${fmtSize(cs.totalBytes)}</strong></td></tr>`;
+      }).join('');
+      const w = window.open('', '_blank');
+      if (!w) return showToast('يرجى السماح بالنوافذ المنبثقة للطباعة', true);
+      w.document.write(`<!DOCTYPE html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="UTF-8"/><title>${esc(activeProject.name)}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet"/>
+        <style>body{font-family:Cairo,sans-serif;padding:28px;color:#18181b}header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #972587;padding-bottom:12px;margin-bottom:18px}h1{margin:0;color:#972587;font-size:22px}.badge{background:#D8A234;color:#18181b;padding:4px 12px;border-radius:99px;font-weight:700;font-size:12px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}th,td{border:1px solid #e4e4e7;padding:8px;text-align:right}th{background:#972587;color:#fff}.totals{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.box{border:1px solid #e4e4e7;border-radius:10px;padding:12px;background:#faf8fa}.big{font-size:20px;font-weight:900;color:#972587}</style></head><body>
+        <header><div><h1>${esc(activeProject.name)}</h1><div style="font-size:12px;color:#52525b">SIMAH Footage & Storage Report</div></div><span class="badge">${new Date().toLocaleDateString()}</span></header>
+        <table><thead><tr><th>الكاميرا</th><th>الموديل</th><th>العدد</th><th>داخلي</th><th>Proxy</th><th>خارجي</th><th>الإجمالي</th></tr></thead><tbody>${rows}</tbody></table>
+        <div class="totals"><div class="box"><div>المادة الفريدة</div><div class="big">${fmtSize(totals.uniqueProjectBytes)}</div></div><div class="box"><div>الهامش + النسخ (${totals.reservePercent}% / ${totals.backupCount})</div><div class="big">${fmtSize(totals.reserveBytes + totals.backupBytes)}</div></div><div class="box"><div>إجمالي التخزين المطلوب</div><div class="big">${fmtSize(totals.totalStorageBytes)}</div></div></div>
+        <script>window.onload=()=>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Event Wiring
+    // -------------------------------------------------------------------------
+    function bindGlobalEvents() {
+      document.getElementById('project-name').oninput = (e) => { activeProject.name = e.target.value; saveStorage(); document.getElementById('header-project-name').textContent = activeProject.name; };
+      document.querySelectorAll('.dmode-btn').forEach((b) => {
+        b.onclick = () => { activeProject.durationMode = b.dataset.dmode; saveStorage(); renderProjectBar(); renderCameras(); };
+      });
+      document.getElementById('shared-hours').oninput = (e) => { activeProject.sharedHours = ENG.safeNonNegative(e.target.value, 0); saveStorage(); renderResultsOnly(); };
+      document.getElementById('shared-minutes').oninput = (e) => { activeProject.sharedMinutes = ENG.safeNonNegative(e.target.value, 0); saveStorage(); renderResultsOnly(); };
+      document.getElementById('shared-use-schedule').onchange = (e) => { activeProject.sharedUseSchedule = e.target.checked; saveStorage(); renderProjectBar(); renderResultsOnly(); };
+      document.getElementById('shared-sch-hours').oninput = (e) => { activeProject.sharedSchHours = ENG.safeNonNegative(e.target.value, 0); saveStorage(); renderResultsOnly(); };
+      document.getElementById('shared-sch-duty').oninput = (e) => { activeProject.sharedSchDuty = ENG.safeNonNegative(e.target.value, 0); saveStorage(); renderResultsOnly(); };
+      document.getElementById('shared-sch-days').oninput = (e) => { activeProject.sharedSchDays = ENG.safeNonNegative(e.target.value, 0); saveStorage(); renderResultsOnly(); };
+
+      document.getElementById('input-reserve').oninput = (e) => { activeProject.reservePercent = ENG.safeNonNegative(e.target.value, 10); saveStorage(); renderResultsOnly(); };
+      document.querySelectorAll('.res-chip').forEach((b) => {
+        b.onclick = () => { activeProject.reservePercent = Number(b.dataset.res); document.getElementById('input-reserve').value = activeProject.reservePercent; saveStorage(); renderResultsOnly(); };
+      });
+      document.getElementById('input-backups').onchange = (e) => { activeProject.backupCount = Number(e.target.value); saveStorage(); renderResultsOnly(); };
+      document.getElementById('input-work-gb').oninput = (e) => { activeProject.workingSpaceGB = ENG.safeNonNegative(e.target.value, 0); saveStorage(); renderResultsOnly(); };
+      document.getElementById('input-card-size').onchange = (e) => { activeProject.cardCapacityGB = Number(e.target.value); saveStorage(); renderResultsOnly(); };
+      document.getElementById('input-card-usable').oninput = (e) => { activeProject.cardUsablePct = Math.min(100, Math.max(50, ENG.safeNonNegative(e.target.value, 95))); saveStorage(); renderResultsOnly(); };
+
+      document.querySelectorAll('.unit-btn').forEach((b) => {
+        b.onclick = () => {
+          unitSystem = b.dataset.unit;
+          document.querySelectorAll('.unit-btn').forEach((x) => {
+            x.className = x.dataset.unit === unitSystem ? 'unit-btn px-2 py-0.5 rounded-md bg-[#D8A234] text-zinc-950' : 'unit-btn px-2 py-0.5 rounded-md text-white/80';
+          });
+          renderResultsOnly();
+        };
+      });
+
+      const addCam = () => {
+        const letter = String.fromCharCode(65 + (activeProject.cameras.length % 26));
+        activeProject.cameras.push(createCamera('canon-r50', `${letter}-Cam`));
+        saveStorage(); renderCameras();
+      };
+      document.getElementById('btn-add-camera').onclick = addCam;
+      document.getElementById('btn-add-camera-bottom').onclick = addCam;
+
+      document.getElementById('btn-projects').onclick = openProjectsModal;
+      document.getElementById('btn-presets').onclick = openPresetsModal;
+      document.getElementById('btn-presets-mobile').onclick = openPresetsModal;
+      document.getElementById('btn-calibrate').onclick = () => openCalibrationModal();
+      document.getElementById('btn-calibrate-mobile').onclick = () => openCalibrationModal();
+
+      document.getElementById('lang-toggle').onclick = () => {
+        lang = lang === 'ar' ? 'en' : 'ar';
+        localStorage.setItem(STORAGE_LANG, lang);
+        applyLanguage(); renderProjectBar(); renderCameras();
+      };
+
+      document.getElementById('btn-copy-summary').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(buildSummaryText());
+          showToast(t('copiedMsg'));
+        } catch {
+          showToast('تعذر النسخ التلقائي', true);
+        }
+      };
+      document.getElementById('btn-export-csv').onclick = exportCSV;
+      document.getElementById('btn-export-pdf').onclick = exportPDF;
+      document.getElementById('btn-export-json').onclick = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(activeProject, null, 2)], { type: 'application/json' }));
+        a.download = `simah-footage-${Date.now()}.json`;
+        a.click();
+        showToast(lang === 'ar' ? 'تم تصدير ملف JSON' : 'JSON exported');
+      };
+    }
+
+    // Boot
+    loadStorage();
+    applyLanguage();
+    renderProjectBar();
+    renderCameras();
+    bindGlobalEvents();
+  })();
+  </script>
+</body>
+</html>
