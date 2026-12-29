@@ -590,35 +590,35 @@
   // ---------------------------------------------------------------------------
   const CAMERAS = [
     {
-      id: 'sony-fx5', brand: 'Sony', name: 'Sony FX5 (ILME-FX5)', shortName: 'FX5',
+      id: 'sony-fx5', brand: 'Sony', name: 'Sony FX5', shortName: 'FX5',
       hasInternalRaw: true, hasExternalRaw: true, supportsProxy: true, supportsSimultaneous: true,
       supportsAudioConfig: true, defaultAudio: { type: 'PCM', channels: 4, sampleRateHz: 48000, bitDepth: 24 },
       sourceUrl: FX5_SRC,
-      notes: 'دعم X-OCN RAW داخلي (CFexpress Type A VPG400) وXAVC. بدون أوضاع Firmware مستقبلية غير مؤكدة.',
+      notes: 'دعم X-OCN RAW داخلي (CFexpress Type A VPG400) وXAVC.',
       records: sonyFx5Records,
     },
     {
-      id: 'sony-fx3a', brand: 'Sony', name: 'Sony FX3A (ILME-FX3A)', shortName: 'FX3A',
+      id: 'sony-fx3a', brand: 'Sony', name: 'Sony FX3A', shortName: 'FX3A',
       hasInternalRaw: false, hasExternalRaw: true, supportsProxy: true, supportsSimultaneous: true,
       supportsAudioConfig: true, defaultAudio: { type: 'PCM', channels: 2, sampleRateHz: 48000, bitDepth: 24 },
       sourceUrl: FX3A_SRC,
-      notes: 'الموديل المعتمد FX3A (وليس FX3). يدعم DCI 4K وUHD 120p وإخراج RAW 16-bit عبر HDMI إلى مسجل متوافق.',
+      notes: 'يدعم DCI 4K وUHD 120p وإخراج RAW 16-bit عبر HDMI.',
       records: sonyFx3aRecords,
     },
     {
-      id: 'sony-a7-iv', brand: 'Sony', name: 'Sony Alpha A7 IV (ILCE-7M4)', shortName: 'A7 IV',
+      id: 'sony-a7-iv', brand: 'Sony', name: 'Sony Alpha A7 IV', shortName: 'A7 IV',
       hasInternalRaw: false, hasExternalRaw: false, supportsProxy: true, supportsSimultaneous: true,
       supportsAudioConfig: true, defaultAudio: { type: 'PCM', channels: 2, sampleRateHz: 48000, bitDepth: 24 },
       sourceUrl: A74_SRC,
-      notes: 'لا يدعم 4K 100/120p أو RAW داخلي أو إخراج ProRes RAW إلى Atomos. 4K 50/60p بـ Super 35 crop.',
+      notes: '4K 50/60p مع Super 35 crop.',
       records: sonyA74Records,
     },
     {
-      id: 'sony-a7-iii', brand: 'Sony', name: 'Sony Alpha A7 III (ILCE-7M3)', shortName: 'A7 III',
+      id: 'sony-a7-iii', brand: 'Sony', name: 'Sony Alpha A7 III', shortName: 'A7 III',
       hasInternalRaw: false, hasExternalRaw: false, supportsProxy: true, supportsSimultaneous: true,
       supportsAudioConfig: true, defaultAudio: { type: 'PCM', channels: 2, sampleRateHz: 48000, bitDepth: 16 },
       sourceUrl: A73_SRC,
-      notes: 'لا يدعم 4K 50/60p أو RAW داخلي. Proxy 720p 9Mbps متاح إلا مع AVCHD أو 100/120p.',
+      notes: 'Proxy 720p 9Mbps متاح إلا مع AVCHD أو 100/120p.',
       records: sonyA73Records,
     },
     {

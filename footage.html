@@ -72,7 +72,7 @@
     }
   </style>
 </head>
-<body data-page-service="footage" class="min-h-screen bg-[#FAF8FA] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors duration-300 flex flex-col">
+<body data-page-service="footage" class="min-h-screen overflow-x-hidden bg-[#FAF8FA] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors duration-300 flex flex-col">
 
   <!-- Toast -->
   <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 max-w-[92vw]">
@@ -943,6 +943,22 @@
       document.getElementById('shared-sch-days').value = activeProject.sharedSchDays;
     }
 
+    const IC = {
+      cam: `<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l6-3v10l-6-3v-4z"/></svg>`,
+      copy: `<svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>`,
+      trash: `<svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/></svg>`,
+      star: `<svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>`,
+      gauge: `<svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+      clock: `<svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>`,
+      audio: `<svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>`,
+      layers: `<svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>`,
+      ext: `<svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>`,
+      sliders: `<svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/></svg>`,
+      info: `<svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 16v-4m0-4h.01"/></svg>`,
+      sd: `<svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 2h9l5 5v15a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2z"/></svg>`,
+      plus: `<svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14m-7-7h14"/></svg>`,
+    };
+
     function renderCameras() {
       const container = document.getElementById('cameras-container');
       const isShared = activeProject.durationMode === 'shared';
@@ -962,9 +978,9 @@
           const optHtml = (arr, cur) => arr.map((v) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
 
           const proxyHtml = r.proxyAllowed ? `
-            <div>
-              <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('proxyOpts')}</label>
-              <select data-cam="${cam.id}" data-seg="${seg.id}" data-field="proxyId" class="seg-sel w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">
+            <div class="min-w-0">
+              <label class="flex items-center gap-1 text-[10px] font-bold text-zinc-500 mb-1">${IC.layers}<span>${t('proxyOpts')}</span></label>
+              <select data-cam="${cam.id}" data-seg="${seg.id}" data-field="proxyId" class="seg-sel w-full min-w-0 px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">
                 <option value="">Off</option>
                 ${rec.compatibility.proxyProfiles.map((pid) => {
                   const pp = DB.PROXY_PROFILES[pid];
@@ -974,102 +990,104 @@
             </div>` : '';
 
           const extHtml = `
-            <div>
-              <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('externalOpts')}</label>
-              <select data-cam="${cam.id}" data-seg="${seg.id}" data-field="externalId" class="seg-sel w-full px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">
+            <div class="min-w-0">
+              <label class="flex items-center gap-1 text-[10px] font-bold text-zinc-500 mb-1">${IC.ext}<span>${t('externalOpts')}</span></label>
+              <select data-cam="${cam.id}" data-seg="${seg.id}" data-field="externalId" class="seg-sel w-full min-w-0 px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">
                 <option value="">${t('extOff')}</option>
                 ${DB.EXTERNAL_PRORES_UHD.map((ep) => `<option value="${ep.id}" ${seg.externalId === ep.id ? 'selected' : ''}>${esc(ep.label)}</option>`).join('')}
                 <option value="custom" ${seg.externalId === 'custom' ? 'selected' : ''}>${t('extCustom')}</option>
               </select>
-              ${seg.externalId === 'custom' ? `<input type="number" min="0" step="1" data-cam="${cam.id}" data-seg="${seg.id}" data-field="externalCustomMbps" value="${esc(seg.externalCustomMbps)}" placeholder="Mbps" class="seg-inp num mt-1.5 w-full px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />` : ''}
+              ${seg.externalId === 'custom' ? `<input type="number" min="0" step="1" data-cam="${cam.id}" data-seg="${seg.id}" data-field="externalCustomMbps" value="${esc(seg.externalCustomMbps)}" placeholder="Mbps" class="seg-inp num mt-1.5 w-full px-2.5 py-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />` : ''}
             </div>`;
 
+          const noteTooltip = [camDef.notes, rec && rec.notes].filter(Boolean).join(' • ');
+
           return `
-            <div class="rounded-2xl bg-zinc-50/70 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-3.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 flex-wrap">
+            <div class="rounded-2xl bg-zinc-50/80 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800 p-3.5 sm:p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                   <span class="px-2 py-0.5 rounded-lg bg-[#972587]/10 dark:bg-[#972587]/25 text-[#972587] dark:text-[#f0abfc] text-[10px] font-black">#${sIdx + 1}</span>
                   ${rateKindBadge(r.res.rateKind)}
-                  <span class="text-[10px] font-bold text-zinc-500">${r.res.audioIncluded ? t('audioIncl') : t('audioExcl')}</span>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-bold text-zinc-500">${IC.audio}<span>${r.res.audioIncluded ? t('audioIncl') : t('audioExcl')}</span></span>
                   ${rec && rec.compatibility && rec.compatibility.cropNote ? `<span class="text-[10px] font-bold text-amber-600 dark:text-amber-400">• ${esc(rec.compatibility.cropNote)}</span>` : ''}
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" data-cal-cam="${cam.id}" data-cal-seg="${seg.id}" class="btn-seg-cal px-2 py-1 rounded-lg bg-[#FBF2FA] dark:bg-[#972587]/20 text-[#972587] dark:text-[#f0abfc] text-[10px] font-extrabold hover:opacity-80 transition">${t('calibrateShort')}</button>
-                  ${cam.segments.length > 1 ? `<button type="button" data-del-cam="${cam.id}" data-del-seg="${seg.id}" class="btn-del-seg px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-[10px] font-bold">✕</button>` : ''}
+                <div class="flex items-center gap-1 flex-shrink-0">
+                  <button type="button" data-cal-cam="${cam.id}" data-cal-seg="${seg.id}" title="${t('calibrate')}" class="btn-seg-cal inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FBF2FA] dark:bg-[#972587]/20 text-[#972587] dark:text-[#f0abfc] text-[10px] font-extrabold hover:opacity-85 transition">${IC.gauge}<span class="hidden sm:inline">${t('calibrateShort')}</span></button>
+                  ${cam.segments.length > 1 ? `<button type="button" data-del-cam="${cam.id}" data-del-seg="${seg.id}" title="${t('remove')}" class="btn-del-seg p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">${IC.trash}</button>` : ''}
                 </div>
               </div>
 
               <!-- Dynamic Cascading Selectors -->
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('recMode')}</label>
-                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="recordingMode" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.modes, selection.recordingMode)}</select>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div class="min-w-0">
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1 truncate">${t('recMode')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="recordingMode" class="casc-sel w-full min-w-0 px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.modes, selection.recordingMode)}</select>
                 </div>
                 ${showImager ? `
-                <div>
-                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('imagerMode')}</label>
-                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="imagerMode" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.imagerModes, selection.imagerMode)}</select>
+                <div class="min-w-0">
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1 truncate">${t('imagerMode')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="imagerMode" class="casc-sel w-full min-w-0 px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.imagerModes, selection.imagerMode)}</select>
                 </div>` : ''}
-                <div>
-                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('fileFormat')}</label>
-                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="fileFormat" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.formats, selection.fileFormat)}</select>
+                <div class="min-w-0">
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1 truncate">${t('fileFormat')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="fileFormat" class="casc-sel w-full min-w-0 px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.formats, selection.fileFormat)}</select>
                 </div>
-                <div>
-                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('resolution')}</label>
-                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="resolutionLabel" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.resolutions, selection.resolutionLabel)}</select>
+                <div class="min-w-0">
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1 truncate">${t('resolution')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="resolutionLabel" class="casc-sel w-full min-w-0 px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.resolutions, selection.resolutionLabel)}</select>
                 </div>
-                <div>
-                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('fps')}</label>
-                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="captureFps" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.fpsOptions, selection.captureFps)}</select>
+                <div class="min-w-0">
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1 truncate">${t('fps')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="captureFps" class="casc-sel w-full min-w-0 px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.fpsOptions, selection.captureFps)}</select>
                 </div>
                 ${showHdr ? `
-                <div>
-                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('hdrMode')}</label>
-                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="hdrMode" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.hdrModes, selection.hdrMode)}</select>
+                <div class="min-w-0">
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1 truncate">${t('hdrMode')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="hdrMode" class="casc-sel w-full min-w-0 px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.hdrModes, selection.hdrMode)}</select>
                 </div>` : ''}
-                <div class="${showImager || showHdr ? 'col-span-2 sm:col-span-1' : 'col-span-2 sm:col-span-2'}">
-                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('recordSetting')}</label>
-                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="recordSetting" class="casc-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.recordSettings, selection.recordSetting)}</select>
+                <div class="min-w-0 ${showImager || showHdr ? 'col-span-2 sm:col-span-1' : 'col-span-2'}">
+                  <label class="block text-[10px] font-bold text-zinc-500 mb-1 truncate">${t('recordSetting')}</label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-sel="recordSetting" class="casc-sel w-full min-w-0 px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold font-latin">${optHtml(options.recordSettings, selection.recordSetting)}</select>
                 </div>
               </div>
 
-              <!-- Duration (if per-camera mode) & Overrides -->
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-zinc-200/70 dark:border-zinc-800/80">
+              <!-- Duration & Overrides -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800/80">
                 ${!isShared ? `
-                <div>
-                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('hours')}</label>
-                  <input type="number" min="0" step="1" data-cam="${cam.id}" data-seg="${seg.id}" data-field="hours" value="${seg.hours}" class="seg-inp num w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />
+                <div class="min-w-0">
+                  <label class="flex items-center gap-1 text-[10px] font-bold text-zinc-500 mb-1">${IC.clock}<span>${t('hours')}</span></label>
+                  <input type="number" min="0" step="1" data-cam="${cam.id}" data-seg="${seg.id}" data-field="hours" value="${seg.hours}" class="seg-inp num w-full px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />
                 </div>
-                <div>
-                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('minutes')}</label>
-                  <input type="number" min="0" step="1" data-cam="${cam.id}" data-seg="${seg.id}" data-field="minutes" value="${seg.minutes}" class="seg-inp num w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />
+                <div class="min-w-0">
+                  <label class="flex items-center gap-1 text-[10px] font-bold text-zinc-500 mb-1">${IC.clock}<span>${t('minutes')}</span></label>
+                  <input type="number" min="0" step="1" data-cam="${cam.id}" data-seg="${seg.id}" data-field="minutes" value="${seg.minutes}" class="seg-inp num w-full px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />
                 </div>` : ''}
-                <div>
-                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('customBitrate')}</label>
-                  <input type="number" min="0" step="0.1" data-cam="${cam.id}" data-seg="${seg.id}" data-field="customBitrateMbps" value="${esc(seg.customBitrateMbps)}" placeholder="${t('customPh')}" class="seg-inp num w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />
+                <div class="min-w-0">
+                  <label class="flex items-center gap-1 text-[10px] font-bold text-zinc-500 mb-1">${IC.sliders}<span class="truncate">${t('customBitrate')}</span></label>
+                  <input type="number" min="0" step="0.1" data-cam="${cam.id}" data-seg="${seg.id}" data-field="customBitrateMbps" value="${esc(seg.customBitrateMbps)}" placeholder="${t('customPh')}" class="seg-inp num w-full px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold" />
                 </div>
                 ${showAudio ? `
-                <div>
-                  <label class="block text-[10px] font-bold text-zinc-500 mb-1">${t('audioOpts')}</label>
-                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-field="audioType" class="seg-sel w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold">
+                <div class="min-w-0">
+                  <label class="flex items-center gap-1 text-[10px] font-bold text-zinc-500 mb-1">${IC.audio}<span class="truncate">${t('audioOpts')}</span></label>
+                  <select data-cam="${cam.id}" data-seg="${seg.id}" data-field="audioType" class="seg-sel w-full min-w-0 px-2.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold">
                     <option value="NONE" ${seg.audioType === 'NONE' ? 'selected' : ''}>${t('audioNone')}</option>
-                    <option value="PCM2" ${seg.audioType === 'PCM2' ? 'selected' : ''}>PCM 2ch 48k/24b (2.30 Mbps)</option>
-                    <option value="PCM4" ${seg.audioType === 'PCM4' ? 'selected' : ''}>PCM 4ch 48k/24b (4.61 Mbps)</option>
+                    <option value="PCM2" ${seg.audioType === 'PCM2' ? 'selected' : ''}>PCM 2ch 48k/24b</option>
+                    <option value="PCM4" ${seg.audioType === 'PCM4' ? 'selected' : ''}>PCM 4ch 48k/24b</option>
                     <option value="AAC256" ${seg.audioType === 'AAC256' ? 'selected' : ''}>AAC 256 kbps</option>
                   </select>
                 </div>` : ''}
               </div>
 
               <!-- Proxy & External -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${proxyHtml}
                 ${extHtml}
               </div>
 
               ${camDef.supportsSimultaneous ? `
               <label class="inline-flex items-center gap-2 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 cursor-pointer">
-                <input type="checkbox" data-cam="${cam.id}" data-seg="${seg.id}" data-field="simultaneousCopy" ${seg.simultaneousCopy ? 'checked' : ''} class="seg-chk rounded accent-[#972587]" />
-                <span>${t('simultaneous')}</span>
+                <input type="checkbox" data-cam="${cam.id}" data-seg="${seg.id}" data-field="simultaneousCopy" ${seg.simultaneousCopy ? 'checked' : ''} class="seg-chk rounded accent-[#972587] w-4 h-4" />
+                <span class="inline-flex items-center gap-1">${IC.sd}<span>${t('simultaneous')}</span></span>
               </label>` : ''}
 
               ${seg.calibratedMbps !== '' ? `
@@ -1080,51 +1098,59 @@
 
               <!-- Live Segment Metrics -->
               <div class="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-800/80 text-center">
-                <div class="rounded-xl bg-white dark:bg-zinc-900 py-1.5 px-2">
+                <div class="rounded-xl bg-white dark:bg-zinc-900 py-2 px-1.5">
                   <div class="text-[10px] font-bold text-zinc-400">${t('perMin')}</div>
-                  <div id="seg-min-${seg.id}" class="num text-xs font-black">${fmtSize(r.res.perMinuteBytes)}</div>
+                  <div id="seg-min-${seg.id}" class="num text-xs font-black mt-0.5">${fmtSize(r.res.perMinuteBytes)}</div>
                 </div>
-                <div class="rounded-xl bg-white dark:bg-zinc-900 py-1.5 px-2">
+                <div class="rounded-xl bg-white dark:bg-zinc-900 py-2 px-1.5">
                   <div class="text-[10px] font-bold text-zinc-400">${t('perHour')}</div>
-                  <div id="seg-hr-${seg.id}" class="num text-xs font-black">${fmtSize(r.res.perHourBytes)}</div>
+                  <div id="seg-hr-${seg.id}" class="num text-xs font-black mt-0.5">${fmtSize(r.res.perHourBytes)}</div>
                 </div>
-                <div class="rounded-xl bg-[#FBF2FA] dark:bg-[#972587]/20 py-1.5 px-2">
+                <div class="rounded-xl bg-[#FBF2FA] dark:bg-[#972587]/20 py-2 px-1.5">
                   <div class="text-[10px] font-bold text-[#972587] dark:text-[#f0abfc]">${t('segTotal')}</div>
-                  <div id="seg-tot-${seg.id}" class="num text-xs font-black text-[#972587] dark:text-[#f0abfc]">${fmtSize(r.res.totalBytes + r.proxyBytes + r.externalBytes)}</div>
+                  <div id="seg-tot-${seg.id}" class="num text-xs font-black text-[#972587] dark:text-[#f0abfc] mt-0.5">${fmtSize(r.res.totalBytes + r.proxyBytes + r.externalBytes)}</div>
                 </div>
               </div>
 
-              ${rec && (rec.notes || rec.sourceUrl) ? `
-              <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-500 dark:text-zinc-400">
-                <span class="leading-relaxed">${esc(rec.notes || '')}</span>
-                ${rec.sourceUrl ? `<a href="${esc(rec.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#972587] dark:text-[#f0abfc] hover:underline flex-shrink-0">${t('sourceLink')} ↗</a>` : ''}
+              ${(noteTooltip || (rec && rec.sourceUrl)) ? `
+              <div class="flex items-center justify-between gap-2 text-[10px] text-zinc-400 dark:text-zinc-500">
+                ${noteTooltip ? `
+                <details class="min-w-0 flex-1">
+                  <summary class="inline-flex items-center gap-1 cursor-pointer hover:text-zinc-700 dark:hover:text-zinc-300 font-bold list-none">${IC.info}<span>${lang === 'ar' ? 'تفاصيل الوضع' : 'Mode notes'}</span></summary>
+                  <p class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">${esc(noteTooltip)}</p>
+                </details>` : '<span></span>'}
+                ${rec && rec.sourceUrl ? `<a href="${esc(rec.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#972587] dark:text-[#f0abfc] hover:underline flex-shrink-0">${t('sourceLink')} ↗</a>` : ''}
               </div>` : ''}
             </div>`;
         }).join('');
 
         return `
-          <article class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-4 sm:p-5 soft-shadow space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[200px]">
-                <input type="text" data-cam-id="${cam.id}" value="${esc(cam.label || `${String.fromCharCode(65 + (cIdx % 26))}-Cam`)}" class="cam-label-inp w-28 px-3 py-1.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs font-black focus:outline-none focus:border-[#972587]" />
-                <select data-cam-id="${cam.id}" class="cam-model-sel flex-1 min-w-[190px] px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs sm:text-sm font-extrabold font-latin focus:outline-none focus:border-[#972587]">${camOpts}</select>
-                <div class="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2.5 py-1.5" title="${t('camCount')}">
-                  <span class="text-[11px] font-bold text-zinc-400">×</span>
-                  <input type="number" min="1" max="50" data-cam-id="${cam.id}" value="${cam.count}" class="cam-count-inp num w-10 bg-transparent text-xs font-black text-center focus:outline-none" />
-                </div>
+          <article class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-3.5 sm:p-5 soft-shadow space-y-3.5">
+            <!-- Mobile-friendly Camera Header -->
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-[#FBF2FA] dark:bg-[#972587]/25 text-[#972587] dark:text-[#f0abfc] flex items-center justify-center flex-shrink-0">${IC.cam}</div>
+                <select data-cam-id="${cam.id}" class="cam-model-sel flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-sm font-extrabold font-latin focus:outline-none focus:border-[#972587]">${camOpts}</select>
               </div>
-              <div class="flex items-center gap-1.5 no-print">
-                <button type="button" data-preset-cam="${cam.id}" class="btn-save-preset px-2.5 py-1.5 rounded-xl bg-[#FDF8EC] dark:bg-amber-950/30 border border-[#D8A234]/40 text-[11px] font-bold text-[#9A6F16] dark:text-[#D8A234] hover:border-[#D8A234] transition" title="${t('savePreset')}">★</button>
-                <button type="button" data-dup-cam="${cam.id}" class="btn-dup-cam px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[11px] font-bold transition">${t('duplicate')}</button>
-                ${activeProject.cameras.length > 1 ? `<button type="button" data-del-cam="${cam.id}" class="btn-del-cam px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-[11px] font-bold hover:opacity-80 transition">${t('remove')}</button>` : ''}
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <input type="text" data-cam-id="${cam.id}" value="${esc(cam.label || `${String.fromCharCode(65 + (cIdx % 26))}-Cam`)}" class="cam-label-inp w-24 sm:w-28 px-2.5 py-1.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-xs font-black focus:outline-none focus:border-[#972587]" />
+                  <div class="flex items-center gap-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2 py-1.5" title="${t('camCount')}">
+                    <span class="text-[11px] font-bold text-zinc-400">×</span>
+                    <input type="number" min="1" max="50" data-cam-id="${cam.id}" value="${cam.count}" class="cam-count-inp num w-9 bg-transparent text-xs font-black text-center focus:outline-none" />
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 no-print flex-shrink-0">
+                  <button type="button" data-preset-cam="${cam.id}" class="btn-save-preset p-2 rounded-xl bg-[#FDF8EC] dark:bg-amber-950/30 border border-[#D8A234]/40 text-[#9A6F16] dark:text-[#D8A234] hover:border-[#D8A234] transition" title="${t('savePreset')}">${IC.star}</button>
+                  <button type="button" data-dup-cam="${cam.id}" class="btn-dup-cam p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition" title="${t('duplicate')}">${IC.copy}</button>
+                  ${activeProject.cameras.length > 1 ? `<button type="button" data-del-cam="${cam.id}" class="btn-del-cam p-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 hover:opacity-85 transition" title="${t('remove')}">${IC.trash}</button>` : ''}
+                </div>
               </div>
             </div>
 
-            ${camDef.notes ? `<p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed -mt-1">${esc(camDef.notes)}</p>` : ''}
-
             <div class="space-y-3">${segmentsHtml}</div>
 
-            <button type="button" data-add-seg="${cam.id}" class="btn-add-seg text-xs font-extrabold text-[#972587] dark:text-[#f0abfc] hover:underline no-print">${t('addSegment')}</button>
+            <button type="button" data-add-seg="${cam.id}" class="btn-add-seg inline-flex items-center gap-1.5 text-xs font-extrabold text-[#972587] dark:text-[#f0abfc] hover:underline no-print">${IC.plus}<span>${t('addSegment').replace(/^\+\s*/, '')}</span></button>
           </article>`;
       }).join('');
 
