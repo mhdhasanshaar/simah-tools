@@ -390,12 +390,12 @@
               <span id="res-unique-total" class="num font-bold">0 GB</span>
             </div>
             <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--hairline)]">
-              <span class="text-[var(--ink-2)] font-semibold" data-i18n="plannedWithReserve">مع الهامش</span>
-              <span id="res-planned" class="num font-bold">0 GB</span>
+              <span class="text-[var(--ink-2)] font-semibold" data-i18n="reserveMargin">هامش الأمان</span>
+              <span id="res-reserve-bytes" class="num font-bold text-[#972587] dark:text-[#D8A234]">0 GB</span>
             </div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[var(--ink-2)] font-semibold" data-i18n="backupSize">النسخ الاحتياطية</span>
-              <span id="res-backups" class="num font-bold text-[#972587] dark:text-[#D8A234]">0 GB</span>
+              <span class="text-[var(--ink-2)] font-semibold" data-i18n="workSpaceLabel">مساحة عمل إضافية</span>
+              <span id="res-work-bytes" class="num font-bold">0 GB</span>
             </div>
           </div>
         </div>
@@ -502,21 +502,13 @@
           </div>
         </div>
 
-        <!-- Backups & Working Space -->
-        <div class="pt-3 border-t border-[var(--hairline)] grid grid-cols-12 gap-2 items-end">
-          <div class="col-span-7 space-y-1.5">
-            <span class="micro-label block" data-i18n="backupsShort">نسخ إضافية</span>
-            <div class="grid grid-cols-4 gap-1">
-              <button type="button" data-bk="0" class="bk-btn seg-pill !px-0 !py-1.5 text-center num">0</button>
-              <button type="button" data-bk="1" class="bk-btn seg-pill !px-0 !py-1.5 text-center num">1</button>
-              <button type="button" data-bk="2" class="bk-btn seg-pill !px-0 !py-1.5 text-center num">2</button>
-              <button type="button" data-bk="3" class="bk-btn seg-pill !px-0 !py-1.5 text-center num">3</button>
-            </div>
+        <!-- Working Space -->
+        <div class="pt-3 border-t border-[var(--hairline)] space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="micro-label" data-i18n="workSpaceLabel">مساحة عمل إضافية</span>
+            <span class="num text-[10px] font-bold text-[var(--ink-3)]">GB</span>
           </div>
-          <div class="col-span-5 space-y-1.5">
-            <span class="micro-label block" data-i18n="workShort">عمل GB</span>
-            <input id="input-work-gb" type="number" min="0" step="10" value="0" class="num w-full px-2.5 py-1.5 rounded-xl bg-[var(--surface-well)] border border-[var(--hairline)] text-xs font-bold text-center focus:outline-none focus:border-[#972587]" />
-          </div>
+          <input id="input-work-gb" type="number" min="0" step="10" value="0" class="num w-full px-3 py-2 rounded-xl bg-[var(--surface-well)] border border-[var(--hairline)] text-xs font-bold text-center focus:outline-none focus:border-[#972587]" />
         </div>
       </div>
     </section>
@@ -674,8 +666,6 @@
         totalStorageReq: 'إجمالي التخزين المطلوب',
         camsShort: 'كاميرا',
         uniqueMedia: 'المادة الفريدة',
-        plannedWithReserve: 'مع الهامش الاحتياطي',
-        backupSize: 'النسخ الاحتياطية',
         distributionTitle: 'توزيع البيانات',
         internalShort: 'الأصل',
         externalShort: 'خارجي',
@@ -690,8 +680,7 @@
         shootHoursDay: 'س/يوم',
         days: 'أيام',
         reserveMargin: 'هامش الأمان',
-        backupsShort: 'نسخ إضافية',
-        workShort: 'عمل GB',
+        workSpaceLabel: 'مساحة عمل إضافية',
         rigHeading: 'تجهيز الكاميرات',
         cardsTitle: 'بطاقات الذاكرة والوسائط',
         cardsSub: 'اختر سعة البطاقة لحساب العدد والمدة المتاحة لكل وسيط',
@@ -755,8 +744,6 @@
         totalStorageReq: 'Total Storage Required',
         camsShort: 'Cams',
         uniqueMedia: 'Unique Media',
-        plannedWithReserve: 'With Reserve',
-        backupSize: 'Backups',
         distributionTitle: 'Data Distribution',
         internalShort: 'Original',
         externalShort: 'External',
@@ -771,8 +758,7 @@
         shootHoursDay: 'h/day',
         days: 'days',
         reserveMargin: 'Safety Reserve',
-        backupsShort: 'Backups',
-        workShort: 'Work GB',
+        workSpaceLabel: 'Extra Working Space',
         rigHeading: 'Camera Rig',
         cardsTitle: 'Memory Cards & Media',
         cardsSub: 'Choose card size to estimate count & runtime per media stream',
@@ -921,7 +907,7 @@
         sharedSchDuty: 25,
         sharedSchDays: 1,
         reservePercent: 10,
-        backupCount: 1,
+        backupCount: 0,
         workingSpaceGB: 0,
         cardCapacityGB: 256,
         cardUsablePct: 95,
@@ -1071,7 +1057,7 @@
       const totals = ENG.calcProjectTotals({
         streams,
         reservePercent: activeProject.reservePercent,
-        backupCount: activeProject.backupCount,
+        backupCount: 0,
         workingSpaceGB: activeProject.workingSpaceGB,
       });
 
@@ -1168,8 +1154,8 @@
       document.getElementById('res-total-unit').textContent = totalParts.unit;
       document.getElementById('mob-total-readout').textContent = `${totalParts.val} ${totalParts.unit}`;
       document.getElementById('res-unique-total').textContent = fmtSize(totals.uniqueProjectBytes);
-      document.getElementById('res-planned').textContent = fmtSize(totals.plannedBytes);
-      document.getElementById('res-backups').textContent = fmtSize(totals.backupBytes);
+      document.getElementById('res-reserve-bytes').textContent = fmtSize(totals.reserveBytes);
+      document.getElementById('res-work-bytes').textContent = fmtSize(totals.workingSpaceBytes);
       document.getElementById('res-internal').textContent = fmtSize(totals.originalInternalBytes);
       document.getElementById('res-external').textContent = fmtSize(totals.externalBytes);
       document.getElementById('res-proxy').textContent = fmtSize(totals.proxyBytes);
@@ -1287,9 +1273,6 @@
       document.getElementById('input-work-gb').value = activeProject.workingSpaceGB;
       document.getElementById('input-card-usable').value = activeProject.cardUsablePct;
 
-      document.querySelectorAll('.bk-btn').forEach((b) => {
-        b.classList.toggle('is-active', Number(b.dataset.bk) === Number(activeProject.backupCount));
-      });
 
       const isShared = activeProject.durationMode === 'shared';
       document.querySelectorAll('.dmode-btn').forEach((b) => {
@@ -2028,7 +2011,9 @@
         totals.proxyBytes > 0 ? `⚡ Proxy: ${fmtSize(totals.proxyBytes)}` : '',
         totals.extraSimultaneousBytes > 0 ? `🗂 نسخ متزامنة: ${fmtSize(totals.extraSimultaneousBytes)}` : '',
         `✨ المادة الفريدة: ${fmtSize(totals.uniqueProjectBytes)}`,
-        `🛡 الهامش (${activeProject.reservePercent}%) + النسخ (${activeProject.backupCount}): ${fmtSize(totals.reserveBytes + totals.backupBytes)}`,
+        `🛡 الهامش (${activeProject.reservePercent}%): ${fmtSize(totals.reserveBytes)}`,
+        totals.workingSpaceBytes > 0 ? `🧰 مساحة عمل إضافية: ${fmtSize(totals.workingSpaceBytes)}` : '',
+
         `✅ *الإجمالي المطلوب: ${fmtSize(totals.totalStorageBytes)}*`,
       ].filter(Boolean).join('\n');
     }
@@ -2050,7 +2035,7 @@
           ]);
         });
       });
-      rows.push([], ['Total Unique GB', ENG.convertBytes(totals.uniqueProjectBytes).GB.toFixed(3)], ['Reserve %', totals.reservePercent], ['Backup Copies', totals.backupCount], ['Total Storage Required GB', ENG.convertBytes(totals.totalStorageBytes).GB.toFixed(3)]);
+      rows.push([], ['Total Unique GB', ENG.convertBytes(totals.uniqueProjectBytes).GB.toFixed(3)], ['Reserve %', totals.reservePercent], ['Reserve GB', ENG.convertBytes(totals.reserveBytes).GB.toFixed(3)], ['Working Space GB', ENG.convertBytes(totals.workingSpaceBytes).GB.toFixed(3)], ['Total Storage Required GB', ENG.convertBytes(totals.totalStorageBytes).GB.toFixed(3)]);
       const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -2072,7 +2057,7 @@
         <style>body{font-family:Cairo,sans-serif;padding:30px;color:#141416}header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #972587;padding-bottom:14px;margin-bottom:20px}h1{margin:0;color:#972587;font-size:22px}.badge{background:#FBF6EA;color:#9A6F16;border:1px solid #D8A234;padding:4px 12px;border-radius:99px;font-weight:700;font-size:11px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #e4e4e7;padding:9px;text-align:right}th{background:#141416;color:#fff}.totals{margin-top:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.box{border:1px solid #e4e4e7;border-radius:14px;padding:14px;background:#F6F5F2}.big{font-size:20px;font-weight:900;color:#972587;margin-top:4px}</style></head><body>
         <header><div><h1>${esc(activeProject.name)}</h1><div style="font-size:12px;color:#64748b">SIMAH Footage & Storage Report</div></div><span class="badge">${new Date().toLocaleDateString()}</span></header>
         <table><thead><tr><th>الكاميرا</th><th>الموديل</th><th>العدد</th><th>داخلي</th><th>Proxy</th><th>خارجي</th><th>الإجمالي</th></tr></thead><tbody>${rows}</tbody></table>
-        <div class="totals"><div class="box"><div>المادة الفريدة</div><div class="big">${fmtSize(totals.uniqueProjectBytes)}</div></div><div class="box"><div>الهامش + النسخ (${totals.reservePercent}% / ${totals.backupCount})</div><div class="big">${fmtSize(totals.reserveBytes + totals.backupBytes)}</div></div><div class="box"><div>الإجمالي المطلوب</div><div class="big">${fmtSize(totals.totalStorageBytes)}</div></div></div>
+        <div class="totals"><div class="box"><div>المادة الفريدة</div><div class="big">${fmtSize(totals.uniqueProjectBytes)}</div></div><div class="box"><div>هامش الأمان (${totals.reservePercent}%)</div><div class="big">${fmtSize(totals.reserveBytes)}</div></div><div class="box"><div>الإجمالي المطلوب</div><div class="big">${fmtSize(totals.totalStorageBytes)}</div></div></div>
         <script>window.onload=()=>window.print();<\/script></body></html>`);
       w.document.close();
     }
@@ -2095,14 +2080,6 @@
       document.getElementById('input-reserve').oninput = (e) => { activeProject.reservePercent = ENG.safeNonNegative(e.target.value, 10); saveStorage(); renderResultsOnly(); };
       document.querySelectorAll('.res-chip').forEach((b) => {
         b.onclick = () => { activeProject.reservePercent = Number(b.dataset.res); document.getElementById('input-reserve').value = activeProject.reservePercent; saveStorage(); renderResultsOnly(); };
-      });
-      document.querySelectorAll('.bk-btn').forEach((b) => {
-        b.onclick = () => {
-          activeProject.backupCount = Number(b.dataset.bk);
-          saveStorage();
-          document.querySelectorAll('.bk-btn').forEach((x) => x.classList.toggle('is-active', Number(x.dataset.bk) === activeProject.backupCount));
-          renderResultsOnly();
-        };
       });
       document.getElementById('input-work-gb').oninput = (e) => { activeProject.workingSpaceGB = ENG.safeNonNegative(e.target.value, 0); saveStorage(); renderResultsOnly(); };
       document.getElementById('input-card-usable').oninput = (e) => { activeProject.cardUsablePct = Math.min(100, Math.max(50, ENG.safeNonNegative(e.target.value, 95))); saveStorage(); renderResultsOnly(); };
