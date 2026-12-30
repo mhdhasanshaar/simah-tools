@@ -270,6 +270,255 @@
       .pill-strip-scroll::-webkit-scrollbar { display: none; }
     }
 
+    /* Realistic SDXC / CFexpress Memory Card Visualizer */
+    :root {
+      --mem-body-top: #FBFAF8;
+      --mem-body-bot: #E7E4DD;
+      --mem-stroke: rgba(20, 20, 22, 0.16);
+      --mem-inner-bg: #EBE9E3;
+      --mem-inner-stroke: rgba(20, 20, 22, 0.12);
+      --mem-tick: rgba(20, 20, 22, 0.12);
+      --mem-pin-tray: #D7D3CA;
+      --mem-pill-bg: rgba(255, 255, 255, 0.90);
+      --mem-pill-ink: #141416;
+      --mem-shadow: 0 6px 14px -8px rgba(20, 20, 22, 0.28), 0 1px 0 rgba(255,255,255,0.9) inset;
+    }
+    html.dark {
+      --mem-body-top: #2C2C32;
+      --mem-body-bot: #1A1A1F;
+      --mem-stroke: rgba(255, 255, 255, 0.16);
+      --mem-inner-bg: #131317;
+      --mem-inner-stroke: rgba(255, 255, 255, 0.10);
+      --mem-tick: rgba(255, 255, 255, 0.11);
+      --mem-pin-tray: #0E0E11;
+      --mem-pill-bg: rgba(20, 20, 24, 0.86);
+      --mem-pill-ink: #F5F5F7;
+      --mem-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255,255,255,0.08) inset;
+    }
+
+    .mem-tray {
+      background: var(--surface-well);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 14px 16px;
+      transition: border-color 0.2s ease;
+    }
+    .mem-tray:hover {
+      border-color: var(--hairline-strong);
+    }
+
+    .mem-shelf {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+      padding-top: 6px;
+      padding-bottom: 2px;
+    }
+
+    .mem-card-slot {
+      width: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: default;
+    }
+    @media (min-width: 640px) {
+      .mem-card-slot { width: 78px; }
+    }
+    .mem-card-slot:hover {
+      transform: translateY(-4px);
+    }
+
+    .mem-card {
+      position: relative;
+      width: 72px;
+      height: 96px;
+      filter: drop-shadow(0 5px 10px rgba(20, 20, 22, 0.14));
+      transition: filter 0.22s ease;
+    }
+    html.dark .mem-card {
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+    }
+    .mem-card-slot:hover .mem-card {
+      filter: drop-shadow(0 10px 18px rgba(20, 20, 22, 0.22));
+    }
+    html.dark .mem-card-slot:hover .mem-card {
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.72));
+    }
+    @media (min-width: 640px) {
+      .mem-card { width: 78px; height: 104px; }
+    }
+
+    .mem-card svg.mem-shell {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .mem-window {
+      position: absolute;
+      top: 15%;
+      left: 11.5%;
+      right: 11.5%;
+      bottom: 26%;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--mem-inner-bg);
+      border: 1px solid var(--mem-inner-stroke);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.10);
+    }
+    html.dark .mem-window {
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .mem-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to bottom, transparent calc(25% - 1px), var(--mem-tick) 25%, transparent calc(25% + 1px)),
+        linear-gradient(to bottom, transparent calc(50% - 1px), var(--mem-tick) 50%, transparent calc(50% + 1px)),
+        linear-gradient(to bottom, transparent calc(75% - 1px), var(--mem-tick) 75%, transparent calc(75% + 1px));
+    }
+
+    .mem-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      transition: height 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.10) 0px, rgba(255,255,255,0.10) 3px, transparent 3px, transparent 7px),
+        linear-gradient(180deg, var(--c-hi) 0%, var(--c-main) 100%);
+    }
+    .mem-fill.is-partial::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 8px 1px var(--c-hi);
+    }
+    .mem-fill.is-full::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
+    .mem-overlay {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 3px 5px;
+      pointer-events: none;
+    }
+
+    .mem-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', 'Inter', monospace;
+      font-size: 7.5px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      padding: 1.5px 3px;
+      border-radius: 3px;
+      background: var(--mem-pill-bg);
+      color: var(--mem-pill-ink);
+    }
+
+    .mem-pct-pill {
+      font-family: 'JetBrains Mono', 'Inter', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 3px 5px;
+      border-radius: 6px;
+      background: var(--mem-pill-bg);
+      color: var(--mem-pill-ink);
+      border: 1px solid var(--hairline);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      backdrop-filter: blur(4px);
+    }
+
+    .mem-full-tag {
+      font-family: 'JetBrains Mono', 'Inter', monospace;
+      font-size: 6.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      padding: 1.5px 4px;
+      border-radius: 9999px;
+      background: var(--mem-pill-bg);
+      color: var(--c-main);
+      text-transform: uppercase;
+    }
+
+    .mem-cap-chip {
+      position: absolute;
+      bottom: 18.2%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      font-family: 'JetBrains Mono', 'Inter', monospace;
+      font-size: 7px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: var(--ink-2);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Stacked deck indicator when cardsNeeded > 6 */
+    .mem-stack {
+      position: relative;
+      width: 68px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (min-width: 640px) {
+      .mem-stack { width: 74px; height: 104px; }
+    }
+    .mem-stack-card {
+      position: absolute;
+      width: 58px;
+      height: 78px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, var(--mem-body-top), var(--mem-body-bot));
+      border: 1px solid var(--mem-stroke);
+      box-shadow: var(--mem-shadow);
+    }
+    .mem-stack-card.c1 { transform: translate(-5px, -5px) rotate(-6deg); opacity: 0.55; }
+    .mem-stack-card.c2 { transform: translate(4px, -3px) rotate(4deg); opacity: 0.78; }
+    .mem-stack-card.c3 {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border-color: var(--c-main);
+      background: var(--surface);
+    }
+
     @media print {
       header, footer, .no-print { display: none !important; }
       body { background: #fff !important; color: #111 !important; }
@@ -558,8 +807,23 @@
         <!-- Card Size Pill Selector -->
         <div id="card-size-pills" class="pill-strip pill-strip-scroll"></div>
 
+        <!-- Shared SVG Gradients for Realistic Memory Cards -->
+        <svg aria-hidden="true" width="0" height="0" class="absolute pointer-events-none" style="overflow:hidden">
+          <defs>
+            <linearGradient id="mem-body-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" style="stop-color: var(--mem-body-top)" />
+              <stop offset="100%" style="stop-color: var(--mem-body-bot)" />
+            </linearGradient>
+            <linearGradient id="mem-gold-pin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F2D178" />
+              <stop offset="48%" stop-color="#D8A234" />
+              <stop offset="100%" stop-color="#9A6B12" />
+            </linearGradient>
+          </defs>
+        </svg>
+
         <!-- Card Visual Breakdown -->
-        <div id="cards-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="cards-breakdown" class="grid grid-cols-1 gap-3"></div>
       </div>
 
       <!-- Export & Share Dock Bento (5 cols) -->
@@ -727,6 +991,10 @@
         cardsWord: 'بطاقات',
         cardWord: 'بطاقة',
         noCardsNeeded: 'لا توجد بيانات وسائط بعد',
+        usableWord: 'متاح فعلياً',
+        fullTag: 'FULL',
+        fullMore: 'ممتلئة',
+        freeWord: 'فارغ',
         copiedMsg: 'تم نسخ ملخص المشروع إلى الحافظة',
         pickCamTitle: 'اختر موديل الكاميرا',
         allBrands: 'الكل',
@@ -805,6 +1073,10 @@
         cardsWord: 'cards',
         cardWord: 'card',
         noCardsNeeded: 'No media data yet',
+        usableWord: 'usable',
+        fullTag: 'FULL',
+        fullMore: 'full',
+        freeWord: 'free',
         copiedMsg: 'Project summary copied to clipboard',
         pickCamTitle: 'Choose Camera Model',
         allBrands: 'All',
@@ -1146,6 +1418,218 @@
       });
     }
 
+    const STREAM_PALETTE = {
+      internal: { main: '#972587', hi: '#C94EB8' },
+      external: { main: '#D8A234', hi: '#F0C964' },
+      proxy: { main: '#1E8A7E', hi: '#3BB8AA' },
+      sync: { main: '#64748B', hi: '#94A3B8' },
+    };
+
+    let lastCardsSignature = '';
+
+    function buildCardShellSvg(isCfx, lockColor) {
+      if (isCfx) {
+        // Rugged CFexpress industrial silhouette with 10 high-speed gold contact fingers
+        const pins = Array.from({ length: 10 }, (_, idx) =>
+          `<rect x="${12 + idx * 5.5}" y="89" width="3.8" height="10" rx="0.9" fill="url(#mem-gold-pin)" />`
+        ).join('');
+        return `
+          <svg class="mem-shell" viewBox="0 0 78 104" fill="none" aria-hidden="true">
+            <path d="M9 1.5 H69 L76.5 9 V95 L69 102.5 H9 L1.5 95 V9 Z" fill="url(#mem-body-grad)" style="stroke:var(--mem-stroke)" stroke-width="1.4" />
+            <rect x="11" y="5" width="56" height="5.5" rx="2" style="fill:var(--mem-pin-tray)" opacity="0.7" />
+            <line x1="20" y1="7.75" x2="58" y2="7.75" stroke="${lockColor}" stroke-width="1.6" stroke-linecap="round" opacity="0.85" />
+            <rect x="2.2" y="34" width="2.4" height="16" rx="1" style="fill:var(--mem-stroke)" />
+            <rect x="73.4" y="34" width="2.4" height="16" rx="1" style="fill:var(--mem-stroke)" />
+            <rect x="8.5" y="87" width="61" height="13.5" rx="2.5" style="fill:var(--mem-pin-tray)" />
+            ${pins}
+          </svg>`;
+      }
+      // Classic SD / SDXC silhouette with chamfered corner, write-protect switch & 8 beveled gold pins
+      const pins = Array.from({ length: 8 }, (_, idx) =>
+        `<rect x="${11.5 + idx * 7}" y="88.5" width="4.6" height="10.5" rx="1" fill="url(#mem-gold-pin)" />`
+      ).join('');
+      return `
+        <svg class="mem-shell" viewBox="0 0 78 104" fill="none" aria-hidden="true">
+          <path d="M10 1.5 H57 L76.5 21 V95 Q76.5 102.5 69 102.5 H9 Q1.5 102.5 1.5 95 V10 Q1.5 1.5 10 1.5 Z" fill="url(#mem-body-grad)" style="stroke:var(--mem-stroke)" stroke-width="1.4" />
+          <line x1="15" y1="6.5" x2="46" y2="6.5" style="stroke:var(--mem-stroke)" stroke-width="1.4" stroke-linecap="round" />
+          <line x1="15" y1="10" x2="40" y2="10" style="stroke:var(--mem-stroke)" stroke-width="1.1" stroke-linecap="round" opacity="0.65" />
+          <path d="M1.5 28 L4.2 30.5 V42.5 L1.5 45 Z" style="fill:var(--mem-pin-tray)" />
+          <rect x="0.8" y="30.5" width="3.2" height="5.5" rx="1" fill="${lockColor}" />
+          <rect x="8.5" y="86.5" width="61" height="14" rx="2.5" style="fill:var(--mem-pin-tray)" />
+          ${pins}
+        </svg>`;
+    }
+
+    function fmtCardGB(bytes) {
+      const gb = bytes / 1_000_000_000;
+      if (unitSystem === 'bin') {
+        const gib = bytes / (1024 ** 3);
+        if (gib >= 1000) return `${(gib / 1024).toFixed(2)}T`;
+        return `${gib >= 100 ? gib.toFixed(0) : gib.toFixed(1)}G`;
+      }
+      if (gb >= 1000) return `${(gb / 1000).toFixed(2)}T`;
+      return `${gb >= 100 ? gb.toFixed(0) : gb.toFixed(1)}G`;
+    }
+
+    function getCardSlotPlan(totalCards) {
+      if (totalCards <= 6) {
+        return { slots: Array.from({ length: totalCards }, (_, i) => i), hiddenFull: 0 };
+      }
+      // Show cards #1, #2, #3, stacked deck indicator (+N full), and final card #N
+      return { slots: [0, 1, 2, totalCards - 1], hiddenFull: totalCards - 4 };
+    }
+
+    function renderCardsBreakdown(totals, totalInternalWps, totalExternalWps, totalProxyWps) {
+      const cardsEl = document.getElementById('cards-breakdown');
+      const cardRows = [
+        { key: 'internal', label: t('internalShort'), bytes: totals.originalInternalBytes, wps: totalInternalWps, pal: STREAM_PALETTE.internal },
+        { key: 'external', label: t('externalShort'), bytes: totals.externalBytes, wps: totalExternalWps, pal: STREAM_PALETTE.external },
+        { key: 'proxy', label: 'Proxy', bytes: totals.proxyBytes, wps: totalProxyWps, pal: STREAM_PALETTE.proxy },
+        { key: 'sync', label: t('syncShort'), bytes: totals.extraSimultaneousBytes, wps: totalInternalWps, pal: STREAM_PALETTE.sync },
+      ].filter((r) => r.bytes > 0);
+
+      if (!cardRows.length) {
+        lastCardsSignature = 'empty|' + lang;
+        cardsEl.innerHTML = `<div class="text-xs text-[var(--ink-3)] text-center py-6 bento-well">${t('noCardsNeeded')}</div>`;
+        return;
+      }
+
+      const capGB = activeProject.cardCapacityGB;
+      const isCfx = capGB >= 512;
+      const fmtBadge = isCfx ? 'CFX' : 'SDXC';
+
+      const rowsData = cardRows.map((r) => {
+        const est = ENG.calcCardEstimate(r.bytes, r.wps, capGB, activeProject.cardUsablePct);
+        const plan = getCardSlotPlan(est.cardsNeeded);
+        return { r, est, plan };
+      });
+
+      const signature = [
+        lang,
+        unitSystem,
+        capGB,
+        rowsData.map((d) => `${d.r.key}:${d.est.cardsNeeded}:${d.plan.hiddenFull}`).join(','),
+      ].join('|');
+
+      const updateValuesInPlace = () => {
+        rowsData.forEach(({ r, est, plan }) => {
+          const cntEl = document.getElementById(`mc-cnt-${r.key}`);
+          if (cntEl) cntEl.textContent = `${est.cardsNeeded} ${est.cardsNeeded === 1 ? t('cardWord') : t('cardsWord')}`;
+          const usableEl = document.getElementById(`mc-usable-${r.key}`);
+          if (usableEl) usableEl.textContent = `${fmtSize(est.usableBytesPerCard)} ${t('usableWord')}`;
+          const durEl = document.getElementById(`mc-dur-${r.key}`);
+          if (durEl) durEl.textContent = `${fmtDuration(est.availableSeconds)} ${t('availPerCard')}`;
+          const totEl = document.getElementById(`mc-tot-${r.key}`);
+          if (totEl) totEl.textContent = fmtSize(r.bytes);
+
+          plan.slots.forEach((slotIdx) => {
+            const isLast = slotIdx === est.cardsNeeded - 1;
+            const usedBytes = isLast
+              ? Math.max(0, Math.min(est.usableBytesPerCard, r.bytes - (est.cardsNeeded - 1) * est.usableBytesPerCard))
+              : est.usableBytesPerCard;
+            const exactPct = est.usableBytesPerCard > 0 ? Math.min(100, (usedBytes / est.usableBytesPerCard) * 100) : 0;
+            const isFull = exactPct >= 99.5;
+            const pctLabel = exactPct > 0 && exactPct < 1 ? '<1%' : `${isFull ? 100 : Math.round(exactPct)}%`;
+            const visualPct = exactPct === 0 ? 0 : Math.max(7, exactPct);
+            const freeBytes = Math.max(0, est.usableBytesPerCard - usedBytes);
+
+            const fillEl = document.getElementById(`mc-fill-${r.key}-${slotIdx}`);
+            if (fillEl) {
+              fillEl.style.height = `${visualPct.toFixed(1)}%`;
+              fillEl.classList.toggle('is-full', isFull);
+              fillEl.classList.toggle('is-partial', !isFull && exactPct > 0);
+            }
+            const pctEl = document.getElementById(`mc-pct-${r.key}-${slotIdx}`);
+            if (pctEl) pctEl.textContent = pctLabel;
+            const tagEl = document.getElementById(`mc-tag-${r.key}-${slotIdx}`);
+            if (tagEl) tagEl.style.opacity = isFull ? '1' : '0';
+            const usedEl = document.getElementById(`mc-used-${r.key}-${slotIdx}`);
+            if (usedEl) usedEl.textContent = fmtCardGB(usedBytes);
+            const slotWrap = document.getElementById(`mc-slot-${r.key}-${slotIdx}`);
+            if (slotWrap) {
+              slotWrap.title = `#${slotIdx + 1} · ${pctLabel} (${fmtSize(usedBytes)} / ${fmtSize(est.usableBytesPerCard)} · ${fmtSize(freeBytes)} ${t('freeWord')})`;
+            }
+          });
+        });
+      };
+
+      if (signature === lastCardsSignature) {
+        updateValuesInPlace();
+        return;
+      }
+
+      lastCardsSignature = signature;
+      cardsEl.innerHTML = rowsData.map(({ r, est, plan }) => {
+        const cardStyle = `--c-main:${r.pal.main};--c-hi:${r.pal.hi};`;
+        const renderOneCard = (slotIdx) => `
+          <div id="mc-slot-${r.key}-${slotIdx}" class="mem-card-slot" style="${cardStyle}">
+            <div class="mem-card" dir="ltr">
+              ${buildCardShellSvg(isCfx, r.pal.main)}
+              <div class="mem-window">
+                <div class="mem-ticks"></div>
+                <div id="mc-fill-${r.key}-${slotIdx}" class="mem-fill" style="height:0%"></div>
+                <div class="mem-overlay">
+                  <div class="mem-top-row">
+                    <span>${fmtBadge}</span>
+                    <span>#${slotIdx + 1}</span>
+                  </div>
+                  <span id="mc-pct-${r.key}-${slotIdx}" class="mem-pct-pill">0%</span>
+                  <span id="mc-tag-${r.key}-${slotIdx}" class="mem-full-tag" style="opacity:0">${t('fullTag')}</span>
+                </div>
+              </div>
+              <span class="mem-cap-chip">${capGB >= 1000 ? `${capGB / 1000}TB` : `${capGB}GB`}</span>
+            </div>
+            <span id="mc-used-${r.key}-${slotIdx}" class="num text-[10px] font-bold text-[var(--ink-2)] leading-none" dir="ltr">0G</span>
+          </div>`;
+
+        let cardsHtml = '';
+        if (plan.hiddenFull > 0) {
+          cardsHtml = plan.slots.slice(0, 3).map(renderOneCard).join('');
+          cardsHtml += `
+            <div class="flex flex-col items-center gap-1.5" style="${cardStyle}">
+              <div class="mem-stack" dir="ltr">
+                <div class="mem-stack-card c1"></div>
+                <div class="mem-stack-card c2"></div>
+                <div class="mem-stack-card c3">
+                  <span class="num text-base font-extrabold leading-none" style="color:${r.pal.main}">+${plan.hiddenFull}</span>
+                  <span class="text-[9px] font-bold text-[var(--ink-3)]">${t('fullMore')}</span>
+                </div>
+              </div>
+              <span class="num text-[10px] font-bold text-[var(--ink-3)] leading-none" dir="ltr">${fmtBadge}</span>
+            </div>`;
+          cardsHtml += renderOneCard(plan.slots[3]);
+        } else {
+          cardsHtml = plan.slots.map(renderOneCard).join('');
+        }
+
+        return `
+          <div class="mem-tray space-y-2.5 card-enter">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${r.pal.main}"></span>
+                <span class="text-xs font-extrabold truncate">${r.label}</span>
+                <span id="mc-cnt-${r.key}" class="num px-2 py-0.5 rounded-full bg-[var(--surface)] border border-[var(--hairline)] text-[10px] font-extrabold text-[var(--ink)]">${est.cardsNeeded} ${est.cardsNeeded === 1 ? t('cardWord') : t('cardsWord')}</span>
+              </div>
+              <div class="flex items-center gap-2 text-[10px] font-bold text-[var(--ink-3)] flex-wrap">
+                <span class="num text-[var(--ink-2)]" id="mc-tot-${r.key}">${fmtSize(r.bytes)}</span>
+                <span class="opacity-40">·</span>
+                <span class="num" id="mc-usable-${r.key}">${fmtSize(est.usableBytesPerCard)} ${t('usableWord')}</span>
+                <span class="opacity-40">·</span>
+                <span class="num text-[var(--ink-2)]" id="mc-dur-${r.key}">${fmtDuration(est.availableSeconds)} ${t('availPerCard')}</span>
+              </div>
+            </div>
+            <div class="mem-shelf">${cardsHtml}</div>
+          </div>`;
+      }).join('');
+
+      // Animate fills up from 0% on the next frame for a smooth physical card-fill feel
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          updateValuesInPlace();
+        });
+      });
+    }
+
     function renderResultsOnly() {
       const { totals, camSummaries, totalInternalWps, totalExternalWps, totalProxyWps, totalCamUnits } = computeAll();
 
@@ -1212,44 +1696,8 @@
           </div>`;
       }).join('');
 
-      // Memory Card Visual Breakdown
-      const cardsEl = document.getElementById('cards-breakdown');
-      const cardRows = [
-        { label: t('internalShort'), bytes: totals.originalInternalBytes, wps: totalInternalWps, color: '#972587' },
-        { label: t('externalShort'), bytes: totals.externalBytes, wps: totalExternalWps, color: '#D8A234' },
-        { label: 'Proxy', bytes: totals.proxyBytes, wps: totalProxyWps, color: '#1E8A7E' },
-        { label: t('syncShort'), bytes: totals.extraSimultaneousBytes, wps: totalInternalWps, color: '#64748B' },
-      ].filter((r) => r.bytes > 0);
-
-      if (!cardRows.length) {
-        cardsEl.innerHTML = `<div class="sm:col-span-2 text-xs text-[var(--ink-3)] text-center py-4 bento-well">${t('noCardsNeeded')}</div>`;
-      } else {
-        cardsEl.innerHTML = cardRows.map((r) => {
-          const est = ENG.calcCardEstimate(r.bytes, r.wps, activeProject.cardCapacityGB, activeProject.cardUsablePct);
-          const capLabel = activeProject.cardCapacityGB >= 1000 ? `${activeProject.cardCapacityGB / 1000}TB` : `${activeProject.cardCapacityGB}GB`;
-          const dotsCount = Math.min(est.cardsNeeded, 8);
-          const dots = Array.from({ length: dotsCount }, (_, i) => {
-            const isLast = i === est.cardsNeeded - 1;
-            const fill = isLast ? Math.max(12, Math.round(((r.bytes % est.usableBytesPerCard) / est.usableBytesPerCard) * 100) || 100) : 100;
-            return `<span class="w-4 h-5 rounded-[4px] border border-[var(--hairline-strong)] overflow-hidden flex items-end bg-[var(--surface)]"><span class="w-full" style="height:${fill}%;background:${r.color}"></span></span>`;
-          }).join('');
-          return `
-            <div class="bento-well p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="flex items-center gap-1.5 text-xs font-extrabold"><span class="w-2 h-2 rounded-full" style="background:${r.color}"></span>${r.label}</span>
-                <span class="num text-[10px] font-bold text-[var(--ink-3)]">${capLabel}</span>
-              </div>
-              <div class="flex items-baseline justify-between gap-2">
-                <div>
-                  <span class="num text-2xl font-bold leading-none">${est.cardsNeeded}</span>
-                  <span class="text-[11px] font-bold text-[var(--ink-2)] ms-1">${est.cardsNeeded === 1 ? t('cardWord') : t('cardsWord')}</span>
-                </div>
-                <span class="num text-[11px] font-bold text-[var(--ink-2)]">${fmtDuration(est.availableSeconds)} ${t('availPerCard')}</span>
-              </div>
-              <div class="flex items-center gap-1 flex-wrap">${dots}${est.cardsNeeded > 8 ? `<span class="num text-[10px] font-bold text-[var(--ink-3)]">+${est.cardsNeeded - 8}</span>` : ''}</div>
-            </div>`;
-        }).join('');
-      }
+      // Memory Card Visual Breakdown (Realistic SDXC / CFexpress cards with smooth in-place fill)
+      renderCardsBreakdown(totals, totalInternalWps, totalExternalWps, totalProxyWps);
 
       // Update live inline numbers inside camera cards without full re-render
       camSummaries.forEach((cs) => {
