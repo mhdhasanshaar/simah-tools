@@ -1306,6 +1306,38 @@
             </div>
           </div>
 
+          <!-- Highlights Control Card -->
+          <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-extrabold">أيقونات الهايلايت (Highlights)</h3>
+                <span id="ig-hl-count" class="font-latin text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">0</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-bold">
+                <button id="btn-hl-samples" type="button" class="text-[#972587] dark:text-[#D8A234] hover:underline">تحميل أمثلة</button>
+                <button id="btn-hl-clear" type="button" class="text-rose-500 hover:underline">مسح الكل</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="ig-hl-files" type="file" accept="image/*" multiple class="hidden" />
+              <button id="btn-hl-upload" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#972587] hover:bg-[#7D1E70] text-white text-xs font-extrabold transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span>رفع صور أغلفة</span>
+              </button>
+              <button id="btn-hl-add" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 text-xs font-extrabold transition active:scale-95">
+                <span>+ إضافة أيقونة</span>
+              </button>
+              <label class="ms-auto inline-flex items-center gap-1.5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 cursor-pointer select-none">
+                <input id="ig-hl-toggle-show" type="checkbox" checked class="rounded accent-[#972587]" />
+                <span>إظهار بالمعاينة</span>
+              </label>
+            </div>
+
+            <!-- Highlights List Editor -->
+            <div id="ig-hl-editor-list" class="space-y-2 max-h-60 overflow-y-auto pe-0.5"></div>
+          </div>
+
           <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm p-5 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold">معاينة الكابشن والقص</h3>
@@ -1346,6 +1378,22 @@
                   <div>
                     <p id="ig-preview-name" class="text-xs font-extrabold">وكالة سِمة للتسويق</p>
                     <p id="ig-preview-bio" class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-snug mt-0.5">نصنع محتوى يُلفت الانتباه ويحقق النتائج ✨</p>
+                  </div>
+                </div>
+                <!-- Story Highlights Strip -->
+                <div id="ig-highlights-wrap" class="px-3 pb-3 pt-0.5">
+                  <div id="ig-highlights-bar" class="flex items-start gap-3 overflow-x-auto no-scrollbar pb-0.5"></div>
+                </div>
+                <!-- Profile Grid Tab Divider -->
+                <div class="grid grid-cols-3 border-t border-zinc-200/80 dark:border-zinc-800/80">
+                  <div class="py-2 flex justify-center border-b-2 border-zinc-900 dark:border-white text-zinc-900 dark:text-white">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                  </div>
+                  <div class="py-2 flex justify-center text-zinc-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>
+                  </div>
+                  <div class="py-2 flex justify-center text-zinc-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                   </div>
                 </div>
                 <div id="ig-grid-container" class="grid grid-cols-3 gap-0.5 bg-zinc-100 dark:bg-zinc-900 min-h-[300px]"></div>
@@ -3387,7 +3435,207 @@
         let capExp = false;
         capInput.addEventListener('input', () => { capPrev.textContent = capInput.value; });
         capBtn.addEventListener('click', () => { capExp = !capExp; capPrev.classList.toggle('line-clamp-2-custom', !capExp); capBtn.textContent = capExp ? 'أقل' : '...المزيد'; });
+        // ---------------------------------------------------------
+        // Story Highlights Manager (Upload / Edit / Color / Reorder)
+        // ---------------------------------------------------------
+        const HL_COLORS = ['#972587', '#D8A234', '#18181B', '#6D286D', '#1E8A7E', '#EC4899'];
+        const HL_ICONS = [
+          { key: 'spark', label: '✨', svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1L12 3z"/>' },
+          { key: 'brief', label: '💼', svg: '<rect x="3" y="7" width="18" height="13" rx="2"/><path stroke-linecap="round" d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/>' },
+          { key: 'cam', label: '🎥', svg: '<rect x="2" y="6" width="14" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l6-3v10l-6-3v-4z"/>' },
+          { key: 'chat', label: '💬', svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5m-9 5l1.5-4.5A8 8 0 1112 20a8.1 8.1 0 01-3.5-.8L4 19z"/>' },
+          { key: 'team', label: '👥', svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2m10-10a4 4 0 11-8 0 4 4 0 018 0zm6 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>' },
+        ];
+
+        function makeSampleHlSvg(svgInner, bg) {
+          const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2"/><g transform="translate(56,56) scale(3.67)" fill="none" stroke="#FFFFFF" stroke-width="1.8">${svgInner}</g></svg>`;
+          return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
+        }
+
+        let highlights = [
+          { id: 1, title: 'أعمالنا', img: makeSampleHlSvg(HL_ICONS[0].svg, '#972587'), color: '#972587', emoji: '✨' },
+          { id: 2, title: 'خدماتنا', img: makeSampleHlSvg(HL_ICONS[1].svg, '#18181B'), color: '#18181B', emoji: '💼' },
+          { id: 3, title: 'كواليس', img: makeSampleHlSvg(HL_ICONS[2].svg, '#D8A234'), color: '#D8A234', emoji: '🎥' },
+          { id: 4, title: 'آراء', img: makeSampleHlSvg(HL_ICONS[3].svg, '#6D286D'), color: '#6D286D', emoji: '💬' },
+          { id: 5, title: 'تواصل', img: makeSampleHlSvg(HL_ICONS[4].svg, '#1E8A7E'), color: '#1E8A7E', emoji: '👥' },
+        ];
+        let hlNextId = 6;
+        let hlShow = true;
+        let hlDragIdx = null;
+
+        const hlCountEl = document.getElementById('ig-hl-count');
+        const hlWrapEl = document.getElementById('ig-highlights-wrap');
+        const hlBarEl = document.getElementById('ig-highlights-bar');
+        const hlEditorEl = document.getElementById('ig-hl-editor-list');
+        const hlFileInput = document.getElementById('ig-hl-files');
+        const hlShowToggle = document.getElementById('ig-hl-toggle-show');
+
+        function escHtml(s) {
+          return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function renderHighlights() {
+          hlCountEl.textContent = highlights.length;
+          hlWrapEl.classList.toggle('hidden', !hlShow || highlights.length === 0);
+
+          // Render realistic Instagram story highlight circles inside phone mockup
+          hlBarEl.innerHTML = highlights.map((h, idx) => `
+            <div draggable="true" data-hl-drag="${idx}" class="flex flex-col items-center gap-1 flex-shrink-0 w-[60px] cursor-grab active:cursor-grabbing group" title="${escHtml(h.title)}">
+              <div class="w-[54px] h-[54px] rounded-full p-[2px] border border-zinc-300 dark:border-zinc-700 group-hover:border-[#972587] dark:group-hover:border-[#D8A234] transition">
+                <div data-hl-circle="${idx}" class="w-full h-full rounded-full overflow-hidden border-[1.5px] border-white dark:border-zinc-950 flex items-center justify-center" style="background:${h.color}">
+                  ${h.img
+                    ? `<img src="${h.img}" alt="${escHtml(h.title)}" class="w-full h-full object-cover pointer-events-none" />`
+                    : `<span class="text-lg leading-none select-none">${escHtml(h.emoji || '✨')}</span>`}
+                </div>
+              </div>
+              <span data-hl-lbl="${idx}" class="text-[10px] font-semibold text-zinc-800 dark:text-zinc-200 max-w-[60px] truncate text-center leading-tight">${escHtml(h.title || 'هايلايت')}</span>
+            </div>
+          `).join('') + `
+            <button type="button" id="ig-hl-phone-add" class="flex flex-col items-center gap-1 flex-shrink-0 w-[60px] opacity-75 hover:opacity-100 transition" title="إضافة هايلايت">
+              <div class="w-[54px] h-[54px] rounded-full border border-dashed border-zinc-300 dark:border-zinc-700 flex items-center justify-center text-zinc-400 text-lg font-light">+</div>
+              <span class="text-[10px] font-semibold text-zinc-500 max-w-[60px] truncate text-center leading-tight">جديد</span>
+            </button>`;
+
+          const phoneAddBtn = document.getElementById('ig-hl-phone-add');
+          if (phoneAddBtn) phoneAddBtn.addEventListener('click', () => hlFileInput.click());
+
+          // Drag & drop reorder right inside phone bar
+          hlBarEl.querySelectorAll('[data-hl-drag]').forEach((node) => {
+            const idx = Number(node.dataset.hlDrag);
+            node.addEventListener('dragstart', () => { hlDragIdx = idx; });
+            node.addEventListener('dragover', (e) => e.preventDefault());
+            node.addEventListener('drop', (e) => {
+              e.preventDefault();
+              if (hlDragIdx === null || hlDragIdx === idx) return;
+              const [moved] = highlights.splice(hlDragIdx, 1);
+              highlights.splice(idx, 0, moved);
+              hlDragIdx = null;
+              renderHighlights();
+            });
+          });
+
+          // Render editor rows on the left panel
+          if (!highlights.length) {
+            hlEditorEl.innerHTML = `<div class="text-center text-xs text-zinc-400 font-bold py-4 rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-800">لا توجد أيقونات هايلايت بعد — ارفع صور أغلفة أو اضغط «تحميل أمثلة»</div>`;
+            return;
+          }
+
+          hlEditorEl.innerHTML = highlights.map((h, idx) => `
+            <div class="flex items-center gap-2 p-2 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800">
+              <label class="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 cursor-pointer border border-zinc-300 dark:border-zinc-700 flex items-center justify-center group" style="background:${h.color}" title="اضغط لتغيير الصورة">
+                ${h.img
+                  ? `<img src="${h.img}" alt="" class="w-full h-full object-cover" />`
+                  : `<span class="text-sm select-none">${escHtml(h.emoji || '✨')}</span>`}
+                <span class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-[9px] font-bold transition">تغيير</span>
+                <input type="file" accept="image/*" data-hl-cover="${idx}" class="hidden" />
+              </label>
+
+              <input type="text" value="${escHtml(h.title)}" data-hl-title="${idx}" maxlength="18" placeholder="عنوان الهايلايت" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-bold focus:outline-none focus:border-[#972587]" />
+
+              <div class="flex items-center gap-1 flex-shrink-0">
+                <input type="color" value="${h.color}" data-hl-color="${idx}" title="لون الخلفية" class="w-6 h-6 rounded-md border border-zinc-200 dark:border-zinc-700 cursor-pointer bg-transparent p-0" />
+                <button type="button" data-hl-move="${idx}:-1" ${idx === 0 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold disabled:opacity-30 hover:border-[#972587]" title="تحريك لليمين">→</button>
+                <button type="button" data-hl-move="${idx}:1" ${idx === highlights.length - 1 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold disabled:opacity-30 hover:border-[#972587]" title="تحريك لليسار">←</button>
+                <button type="button" data-hl-del="${idx}" class="w-6 h-6 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition" title="حذف">×</button>
+              </div>
+            </div>
+          `).join('');
+
+          hlEditorEl.querySelectorAll('[data-hl-title]').forEach((inp) => {
+            inp.addEventListener('input', (e) => {
+              const i = Number(e.target.dataset.hlTitle);
+              highlights[i].title = e.target.value;
+              const barLbl = hlBarEl.querySelector(`[data-hl-lbl="${i}"]`);
+              if (barLbl) barLbl.textContent = e.target.value || 'هايلايت';
+            });
+          });
+          hlEditorEl.querySelectorAll('[data-hl-cover]').forEach((inp) => {
+            inp.addEventListener('change', (e) => {
+              const file = e.target.files[0];
+              if (!file || !file.type.startsWith('image/')) return;
+              highlights[Number(e.target.dataset.hlCover)].img = URL.createObjectURL(file);
+              renderHighlights();
+              showToast('تم تحديث صورة الهايلايت');
+            });
+          });
+          hlEditorEl.querySelectorAll('[data-hl-color]').forEach((inp) => {
+            inp.addEventListener('input', (e) => {
+              const i = Number(e.target.dataset.hlColor);
+              highlights[i].color = e.target.value;
+              const barCircle = hlBarEl.querySelector(`[data-hl-circle="${i}"]`);
+              if (barCircle) barCircle.style.background = e.target.value;
+            });
+          });
+          hlEditorEl.querySelectorAll('[data-hl-move]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const [i, dir] = b.dataset.hlMove.split(':').map(Number);
+              if (i + dir < 0 || i + dir >= highlights.length) return;
+              [highlights[i], highlights[i + dir]] = [highlights[i + dir], highlights[i]];
+              renderHighlights();
+            });
+          });
+          hlEditorEl.querySelectorAll('[data-hl-del]').forEach((b) => {
+            b.addEventListener('click', () => {
+              highlights.splice(Number(b.dataset.hlDel), 1);
+              renderHighlights();
+            });
+          });
+        }
+
+        document.getElementById('btn-hl-upload').addEventListener('click', () => hlFileInput.click());
+        hlFileInput.addEventListener('change', (e) => {
+          const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
+          if (!files.length) return;
+          files.forEach((f) => {
+            const cleanName = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 14) || 'هايلايت';
+            highlights.push({
+              id: hlNextId++,
+              title: cleanName,
+              img: URL.createObjectURL(f),
+              color: HL_COLORS[highlights.length % HL_COLORS.length],
+              emoji: '✨',
+            });
+          });
+          hlFileInput.value = '';
+          renderHighlights();
+          showToast(`تمت إضافة ${files.length} أيقونة هايلايت`);
+        });
+        document.getElementById('btn-hl-add').addEventListener('click', () => {
+          const color = HL_COLORS[highlights.length % HL_COLORS.length];
+          const ic = HL_ICONS[highlights.length % HL_ICONS.length];
+          highlights.push({
+            id: hlNextId++,
+            title: `هايلايت ${highlights.length + 1}`,
+            img: makeSampleHlSvg(ic.svg, color),
+            color,
+            emoji: ic.label,
+          });
+          renderHighlights();
+        });
+        document.getElementById('btn-hl-samples').addEventListener('click', () => {
+          highlights = [
+            { id: hlNextId++, title: 'أعمالنا', img: makeSampleHlSvg(HL_ICONS[0].svg, '#972587'), color: '#972587', emoji: '✨' },
+            { id: hlNextId++, title: 'خدماتنا', img: makeSampleHlSvg(HL_ICONS[1].svg, '#18181B'), color: '#18181B', emoji: '💼' },
+            { id: hlNextId++, title: 'كواليس', img: makeSampleHlSvg(HL_ICONS[2].svg, '#D8A234'), color: '#D8A234', emoji: '🎥' },
+            { id: hlNextId++, title: 'آراء', img: makeSampleHlSvg(HL_ICONS[3].svg, '#6D286D'), color: '#6D286D', emoji: '💬' },
+            { id: hlNextId++, title: 'تواصل', img: makeSampleHlSvg(HL_ICONS[4].svg, '#1E8A7E'), color: '#1E8A7E', emoji: '👥' },
+          ];
+          hlShow = true;
+          hlShowToggle.checked = true;
+          renderHighlights();
+          showToast('تم تحميل أيقونات هايلايت تجريبية');
+        });
+        document.getElementById('btn-hl-clear').addEventListener('click', () => {
+          highlights = [];
+          renderHighlights();
+        });
+        hlShowToggle.addEventListener('change', (e) => {
+          hlShow = e.target.checked;
+          renderHighlights();
+        });
+
         capPrev.textContent = capInput.value;
+        renderHighlights();
         renderGrid();
       }
 
