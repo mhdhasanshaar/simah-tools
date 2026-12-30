@@ -397,10 +397,61 @@
       transform: translateY(0) scale(1);
     }
 
+    /* First-Load Entrance Choreography (Center Hub -> Branches -> Nodes -> Pulses) */
+    @keyframes cfHubEnter {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.72); }
+      65% { opacity: 1; transform: translate(-50%, -50%) scale(1.045); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes cfLineDraw {
+      0% { stroke-dashoffset: 100; opacity: 0.2; }
+      15% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes cfNodeEnter {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.62); }
+      70% { opacity: 1; transform: translate(-50%, -50%) scale(1.07); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes cfMobEnter {
+      0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cfPulsesFadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    .cf-stage.is-entering .cf-hub {
+      animation: cfHubEnter 0.58s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    .cf-stage.is-entering .cf-link-base {
+      stroke-dasharray: 100;
+      animation: cfLineDraw 0.52s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(0.16s + var(--idx, 0) * 0.048s);
+    }
+    .cf-stage.is-entering .cf-node {
+      animation: cfNodeEnter 0.46s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(0.36s + var(--idx, 0) * 0.048s);
+    }
+    .cf-stage.is-entering .cf-link-pulse {
+      animation: cfPulsesFadeIn 0.5s ease 0.85s backwards, cfPulseFlow var(--pulse-dur, 4.8s) cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.9s infinite;
+    }
+    .cf-mob-enter {
+      animation: cfMobEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(var(--idx, 0) * 0.045s);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .cf-link-pulse {
         animation: none !important;
         opacity: 0 !important;
+      }
+      .cf-stage.is-entering .cf-hub,
+      .cf-stage.is-entering .cf-link-base,
+      .cf-stage.is-entering .cf-node,
+      .cf-mob-enter {
+        animation: none !important;
       }
       .cf-hub, .cf-tile, .cf-node, .cf-tooltip {
         transition-duration: 0.01ms !important;
@@ -1920,15 +1971,15 @@
         });
 
         // Render SVG Curved Connections + Traveling Pulses
-        linksLayer.innerHTML = positioned.map((t) => {
+        linksLayer.innerHTML = positioned.map((t, idx) => {
           const d = buildCurvedPath(CX, CY, t.x, t.y, t.bend);
           return `
-            <path id="cf-base-${t.id}" class="cf-link-base" data-cat="${t.cat}" d="${d}" style="--node-color:${t.color}" />
+            <path id="cf-base-${t.id}" class="cf-link-base" data-cat="${t.cat}" pathLength="100" d="${d}" style="--node-color:${t.color};--idx:${idx}" />
             <path id="cf-pulse-${t.id}" class="cf-link-pulse" data-cat="${t.cat}" pathLength="100" d="${d}" style="--node-color:${t.color};--pulse-dur:${t.dur}s;--pulse-delay:${t.delay}s" />`;
         }).join('');
 
         // Render Outer Tool Nodes
-        nodesLayer.innerHTML = positioned.map((t) => {
+        nodesLayer.innerHTML = positioned.map((t, idx) => {
           const isExt = Boolean(t.href);
           const tag = isExt ? 'a' : 'button';
           const attrs = isExt
@@ -1941,7 +1992,7 @@
               data-cf-id="${t.id}"
               data-cat="${t.cat}"
               aria-label="${t.name}: ${t.desc}"
-              style="left:${(t.x / W * 100).toFixed(2)}%;top:${(t.y / H * 100).toFixed(2)}%;--node-color:${t.color}"
+              style="left:${(t.x / W * 100).toFixed(2)}%;top:${(t.y / H * 100).toFixed(2)}%;--node-color:${t.color};--idx:${idx}"
             >
               <span class="cf-tile">
                 ${t.badge ? '<span class="cf-dot-badge" title="مُحدّثة"></span>' : ''}
@@ -2036,14 +2087,15 @@
 
         // Mobile Grid + Tap-to-Preview Docked Card
         let mobSelectedId = CF_TOOLS[0].id;
+        let mobEntered = false;
         function renderMobileFlow() {
           if (!mobGrid || !mobCard) return;
           const visible = activeCat === 'all' ? CF_TOOLS : CF_TOOLS.filter((x) => x.cat === activeCat);
           if (!visible.some((x) => x.id === mobSelectedId)) mobSelectedId = visible[0].id;
-          mobGrid.innerHTML = visible.map((t) => {
+          mobGrid.innerHTML = visible.map((t, idx) => {
             const sel = t.id === mobSelectedId;
             return `
-              <button type="button" data-mob-id="${t.id}" class="flex flex-col items-center gap-1.5 py-1 transition" style="--node-color:${t.color}">
+              <button type="button" data-mob-id="${t.id}" class="flex flex-col items-center gap-1.5 py-1 transition ${mobEntered ? '' : 'cf-mob-enter'}" style="--node-color:${t.color};--idx:${idx}">
                 <span class="w-14 h-14 rounded-2xl flex items-center justify-center relative border transition ${sel ? 'bg-white dark:bg-zinc-800 scale-105 shadow-md' : 'bg-white/75 dark:bg-zinc-900 border-zinc-200/80 dark:border-zinc-800'}" style="color:${t.color};${sel ? `border-color:${t.color};box-shadow:0 0 0 4px ${t.color}20;` : ''}">
                   ${t.badge ? '<span class="cf-dot-badge"></span>' : ''}
                   <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${t.icon}</svg>
@@ -2104,7 +2156,12 @@
           });
         });
 
+        // Trigger staggered Center Flow entrance animation on first open
+        stage.classList.add('is-entering');
+        setTimeout(() => stage.classList.remove('is-entering'), 1550);
+
         renderMobileFlow();
+        mobEntered = true;
         renderRecentToolChip();
       }
 
