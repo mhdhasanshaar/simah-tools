@@ -148,6 +148,264 @@
       transform: translateY(-2px);
     }
 
+    /* ========================================================= */
+    /* CENTER FLOW HOME (Preview Branch: preview/center-flow-home) */
+    /* ========================================================= */
+    .cf-stage-wrap {
+      position: relative;
+      border-radius: 2rem;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(151, 37, 135, 0.08) 0%, rgba(216, 162, 52, 0.03) 34%, transparent 66%),
+        #ffffff;
+      border: 1px solid rgba(24, 24, 27, 0.08);
+      box-shadow: 0 20px 60px -30px rgba(24, 24, 27, 0.14);
+    }
+    .dark .cf-stage-wrap {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(151, 37, 135, 0.22) 0%, rgba(216, 162, 52, 0.06) 34%, transparent 66%),
+        #111114;
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 64px -28px rgba(0, 0, 0, 0.8);
+    }
+    .cf-dots-bg {
+      background-image: radial-gradient(rgba(24, 24, 27, 0.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .dark .cf-dots-bg {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+    }
+
+    .cf-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1060px;
+      aspect-ratio: 1060 / 620;
+      margin: 0 auto;
+    }
+
+    /* Hub (Center Logo Tile) */
+    .cf-hub {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 138px;
+      height: 138px;
+      transform: translate(-50%, -50%);
+      border-radius: 36px;
+      background: linear-gradient(145deg, #ffffff 0%, #faf6fa 100%);
+      border: 1.5px solid rgba(151, 37, 135, 0.28);
+      box-shadow:
+        0 0 0 8px rgba(151, 37, 135, 0.05),
+        0 18px 42px -16px rgba(151, 37, 135, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 15;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.32s ease;
+    }
+    .dark .cf-hub {
+      background: linear-gradient(145deg, #1f1720 0%, #151519 100%);
+      border-color: rgba(216, 162, 52, 0.40);
+      box-shadow:
+        0 0 0 8px rgba(216, 162, 52, 0.05),
+        0 20px 52px -16px rgba(151, 37, 135, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .cf-hub.is-ping {
+      transform: translate(-50%, -50%) scale(1.055);
+      border-color: #972587;
+      box-shadow:
+        0 0 0 14px rgba(151, 37, 135, 0.12),
+        0 22px 58px -12px rgba(151, 37, 135, 0.55);
+    }
+    .dark .cf-hub.is-ping {
+      border-color: #D8A234;
+      box-shadow:
+        0 0 0 14px rgba(216, 162, 52, 0.14),
+        0 22px 58px -12px rgba(216, 162, 52, 0.45);
+    }
+
+    /* Curved SVG Connections & Traveling Pulses */
+    .cf-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+    .cf-link-base {
+      fill: none;
+      stroke: rgba(151, 37, 135, 0.18);
+      stroke-width: 1.75;
+      transition: stroke 0.28s ease, stroke-width 0.28s ease, opacity 0.28s ease;
+    }
+    .dark .cf-link-base {
+      stroke: rgba(255, 255, 255, 0.13);
+    }
+    .cf-link-base.is-active {
+      stroke: var(--node-color, #972587);
+      stroke-width: 2.6;
+      opacity: 1 !important;
+    }
+    .cf-link-pulse {
+      fill: none;
+      stroke: var(--node-color, #972587);
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-dasharray: 22 100;
+      stroke-dashoffset: 22;
+      opacity: 0.9;
+      filter: drop-shadow(0 0 4px var(--node-color, #972587));
+      animation: cfPulseFlow var(--pulse-dur, 4.8s) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      animation-delay: var(--pulse-delay, 0s);
+      transition: opacity 0.28s ease, stroke-width 0.28s ease;
+    }
+    .cf-link-pulse.is-active {
+      stroke-width: 3.6;
+      opacity: 1 !important;
+      animation-duration: 1.8s;
+    }
+    @keyframes cfPulseFlow {
+      0% { stroke-dashoffset: 24; opacity: 0; }
+      12% { opacity: 0.95; }
+      72% { opacity: 0.95; }
+      100% { stroke-dashoffset: -102; opacity: 0; }
+    }
+
+    /* Outer Tool Node */
+    .cf-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      outline: none;
+    }
+    .cf-stage.has-focus .cf-node:not(.is-active),
+    .cf-stage.has-cat .cf-node.is-dimmed {
+      opacity: 0.28;
+    }
+    .cf-stage.has-focus .cf-link-base:not(.is-active),
+    .cf-stage.has-focus .cf-link-pulse:not(.is-active),
+    .cf-stage.has-cat .cf-link-base.is-dimmed,
+    .cf-stage.has-cat .cf-link-pulse.is-dimmed {
+      opacity: 0.14;
+    }
+
+    .cf-tile {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 1.5px solid rgba(24, 24, 27, 0.10);
+      box-shadow: 0 10px 26px -14px rgba(24, 24, 27, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--node-color, #972587);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, background 0.24s ease;
+    }
+    .dark .cf-tile {
+      background: #1a1a1f;
+      border-color: rgba(255, 255, 255, 0.10);
+      box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .cf-node:hover .cf-tile,
+    .cf-node:focus-visible .cf-tile,
+    .cf-node.is-active .cf-tile {
+      transform: scale(1.13) translateY(-2px);
+      border-color: var(--node-color, #972587);
+      box-shadow:
+        0 0 0 6px color-mix(in srgb, var(--node-color, #972587) 14%, transparent),
+        0 18px 34px -14px color-mix(in srgb, var(--node-color, #972587) 55%, transparent);
+    }
+    .cf-node.is-active {
+      z-index: 25;
+    }
+
+    .cf-dot-badge {
+      position: absolute;
+      top: -4px;
+      inset-inline-end: -4px;
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: #D8A234;
+      border: 2px solid #ffffff;
+    }
+    .dark .cf-dot-badge {
+      border-color: #1a1a1f;
+    }
+
+    .cf-node-label {
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #18181b;
+      white-space: nowrap;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(6px);
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .dark .cf-node-label {
+      color: #f4f4f5;
+      background: rgba(17, 17, 20, 0.82);
+    }
+    .cf-node.is-active .cf-node-label {
+      color: var(--node-color, #972587);
+    }
+
+    /* Floating Description Card on Hover / Focus */
+    .cf-tooltip {
+      position: absolute;
+      width: 268px;
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(24, 24, 27, 0.12);
+      box-shadow: 0 24px 56px -18px rgba(24, 24, 27, 0.28);
+      backdrop-filter: blur(16px);
+      padding: 16px;
+    }
+    .dark .cf-tooltip {
+      background: rgba(24, 24, 29, 0.95);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 26px 60px -18px rgba(0, 0, 0, 0.85);
+    }
+    .cf-tooltip.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cf-link-pulse {
+        animation: none !important;
+        opacity: 0 !important;
+      }
+      .cf-hub, .cf-tile, .cf-node, .cf-tooltip {
+        transition-duration: 0.01ms !important;
+      }
+    }
+
     /* Neutral Dotted Studio Backdrop for QR Preview */
     .preview-backdrop {
       background-color: #d4d4d8;
@@ -265,312 +523,88 @@
   <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 w-full">
 
     <!-- ======================================================= -->
-    <!-- VIEW 0: LANDING HOME PAGE ("الصفحة الرئيسية")           -->
+    <!-- VIEW 0: CENTER FLOW HOME (BRANCH: preview/center-flow)  -->
     <!-- ======================================================= -->
-    <section id="view-home" class="view-panel space-y-6 sm:space-y-7">
-      <!-- Compact Focused Hero with Live Search (No Duplicate Tool Pills) -->
-      <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-bl from-[#972587] via-[#5E1A58] to-zinc-950 text-white p-6 sm:p-10 shadow-xl shadow-[#972587]/15">
-        <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#D8A234]/15 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-fuchsia-400/20 blur-3xl"></div>
+    <section id="view-home" class="view-panel space-y-5">
 
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div class="max-w-xl space-y-3">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-amber-100">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span id="home-tool-count-badge">9 أدوات جاهزة · بدون تسجيل</span>
-            </span>
-            <h1 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
-              أدوات <span class="text-[#F0C964]">سِمة</span>
-            </h1>
-            <p class="text-sm sm:text-[15px] text-purple-100/90 leading-relaxed font-medium">
-              مساحة عمل سريعة للتصوير والمونتاج والسوشيال ميديا — تعمل مباشرة من متصفحك مع حفظ تلقائي محلي.
-            </p>
-          </div>
+      <!-- Subtle Preview Banner (Only on preview branch) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D8A234]/15 border border-[#D8A234]/35 text-[11px] font-extrabold text-[#9A6B12] dark:text-[#F0C964]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#D8A234]"></span>
+          <span>معاينة مقترح جديد (Center Flow) — على فرع تجريبي فقط</span>
+        </div>
 
-          <!-- Search & Last-Used Quick Resume -->
-          <div class="w-full lg:max-w-md space-y-2.5">
-            <div class="relative">
-              <svg class="w-4 h-4 text-white/75 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="7" />
-                <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+        <!-- Category Highlight Pills -->
+        <div id="cf-cat-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="تصنيفات الأدوات">
+          <button type="button" data-cf-cat="all" class="home-cat-pill is-active !py-1.5 !px-3 !text-xs">الكل</button>
+          <button type="button" data-cf-cat="production" class="home-cat-pill !py-1.5 !px-3 !text-xs">إنتاج وفيديو</button>
+          <button type="button" data-cf-cat="social" class="home-cat-pill !py-1.5 !px-3 !text-xs">سوشيال وتصميم</button>
+          <button type="button" data-cf-cat="utility" class="home-cat-pill !py-1.5 !px-3 !text-xs">روابط وتحميل</button>
+        </div>
+      </div>
+
+      <!-- DESKTOP CENTER FLOW CONSTELLATION (md+) -->
+      <div class="hidden md:block cf-stage-wrap cf-dots-bg overflow-hidden py-4 px-3">
+        <div id="cf-stage" class="cf-stage">
+          <!-- Curved SVG Connections & Traveling Pulses -->
+          <svg id="cf-svg" class="cf-svg" viewBox="0 0 1060 620" aria-hidden="true">
+            <circle cx="530" cy="310" r="150" fill="none" stroke="currentColor" class="text-zinc-900/[0.04] dark:text-white/[0.045]" stroke-dasharray="5 7" />
+            <ellipse cx="530" cy="310" rx="355" ry="222" fill="none" stroke="currentColor" class="text-zinc-900/[0.035] dark:text-white/[0.04]" />
+            <g id="cf-links-layer"></g>
+          </svg>
+
+          <!-- Central Simah Hub -->
+          <div id="cf-hub" class="cf-hub">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#972587] to-[#6B1A60] flex items-center justify-center shadow-lg shadow-[#972587]/35">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
               </svg>
-              <input
-                id="home-search-input"
-                type="text"
-                inputmode="search"
-                autocomplete="off"
-                placeholder="ابحث عن أداة أو مهمة (مثل: QR، كاميرات، ريلز...)"
-                class="w-full ps-10 pe-14 py-3 rounded-2xl bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/20 focus:border-[#F0C964]/80 text-sm font-bold text-white placeholder-white/70 focus:outline-none backdrop-blur-md transition"
-              />
-              <div class="absolute end-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1 z-10">
-                <button id="home-search-clear" type="button" aria-label="مسح البحث" class="hidden w-6 h-6 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold flex items-center justify-center transition">×</button>
-                <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md bg-white/10 border border-white/15 text-[10px] font-bold text-white/75 font-latin">/</kbd>
-              </div>
             </div>
+            <div class="text-center leading-tight">
+              <span class="block text-sm font-black text-zinc-900 dark:text-white">أدوات <span class="text-[#972587] dark:text-[#D8A234]">سِمة</span></span>
+              <span class="block text-[9.5px] font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">9 أدوات متصلة</span>
+            </div>
+          </div>
 
-            <div id="home-recent-wrap" class="hidden">
-              <button id="home-recent-btn" type="button" class="inline-flex items-center gap-2 text-xs font-bold text-purple-100/90 hover:text-white transition">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#F0C964]"></span>
-                <span class="opacity-80">آخر أداة:</span>
-                <span id="home-recent-name" class="underline decoration-[#F0C964]/60 underline-offset-4"></span>
-                <span>←</span>
-              </button>
-            </div>
+          <!-- Outer Tool Nodes injected cleanly by JS -->
+          <div id="cf-nodes-layer"></div>
+
+          <!-- Floating Description Card (appears smartly next to hovered/focused node) -->
+          <div id="cf-tooltip" class="cf-tooltip" role="tooltip" aria-hidden="true"></div>
+        </div>
+
+        <!-- Calm 1-line hint & recent resume bar -->
+        <div class="flex items-center justify-between gap-3 px-4 pt-1 pb-2 text-xs text-zinc-500 dark:text-zinc-400 font-semibold">
+          <span>مرّر المؤشر فوق أي أيقونة لعرض شرح الأداة — واضغط عليها لفتحها مباشرة</span>
+          <div id="home-recent-wrap" class="hidden">
+            <button id="home-recent-btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#972587] dark:text-[#D8A234] hover:opacity-80 transition">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#D8A234]"></span>
+              <span>آخر أداة:</span>
+              <span id="home-recent-name" class="underline underline-offset-4"></span>
+              <span>←</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Category Filter Tabs -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div id="home-cat-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="تصنيفات الأدوات">
-          <button type="button" data-cat="all" class="home-cat-pill is-active" role="tab" aria-selected="true">
-            <span>الكل</span><span class="home-cat-count" data-cat-count="all">9</span>
-          </button>
-          <button type="button" data-cat="production" class="home-cat-pill" role="tab" aria-selected="false">
-            <span>إنتاج وفيديو</span><span class="home-cat-count" data-cat-count="production">4</span>
-          </button>
-          <button type="button" data-cat="social" class="home-cat-pill" role="tab" aria-selected="false">
-            <span>سوشيال وتصميم</span><span class="home-cat-count" data-cat-count="social">3</span>
-          </button>
-          <button type="button" data-cat="utility" class="home-cat-pill" role="tab" aria-selected="false">
-            <span>روابط وتحميل</span><span class="home-cat-count" data-cat-count="utility">2</span>
-          </button>
+      <!-- MOBILE CENTER FLOW COMPACT LAYOUT (< md) -->
+      <div class="md:hidden cf-stage-wrap p-5 space-y-5">
+        <div class="flex flex-col items-center text-center gap-2.5 pb-1">
+          <div class="w-16 h-16 rounded-[22px] bg-gradient-to-br from-[#972587] to-[#6B1A60] flex items-center justify-center shadow-lg shadow-[#972587]/35">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-black text-zinc-900 dark:text-white">أدوات <span class="text-[#972587] dark:text-[#D8A234]">سِمة</span></h1>
+            <p class="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">اضغط على أي أيقونة لمعاينة شرحها</p>
+          </div>
         </div>
-        <span id="home-results-status" class="hidden text-xs font-bold text-zinc-500 dark:text-zinc-400"></span>
-      </div>
 
-      <!-- Balanced 3x3 Tools Grid -->
-      <div id="home-tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div id="cf-mobile-grid" class="grid grid-cols-3 gap-x-2 gap-y-4"></div>
 
-        <!-- 1: حاسبة أحجام التصوير (Standalone) -->
-        <a href="footage.html" data-tool-card data-cat="production" data-tool-id="footage" data-tool-name="حاسبة أحجام التصوير" data-keywords="حاسبة أحجام التصوير كاميرات تخزين بطاقات ذاكرة نقل رفع ملفات offload upload proxy sony canon sd cfexpress" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-[#972587]/10 dark:bg-[#972587]/25 text-[#972587] dark:text-[#f0abfc] flex items-center justify-center group-hover:scale-105 transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <rect x="2" y="6" width="14" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l6-3v10l-6-3v-4z"/>
-                </svg>
-              </div>
-              <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                <span class="px-2 py-0.5 rounded-full bg-[#D8A234]/15 text-[#9A6B12] dark:text-[#F0C964] text-[10px] font-extrabold">مُحدّثة</span>
-                <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">إنتاج وفيديو</span>
-              </div>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">حاسبة أحجام التصوير</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                تقدير أحجام الفيديو وProxy وسعات بطاقات الذاكرة لـ 10 كاميرات موثقة، مع حاسبة وقت نقل ورفع الملفات.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
-            <span>افتح مساحة العمل</span>
-            <span class="flex items-center gap-1 text-[11px] opacity-80 group-hover:opacity-100"><span>صفحة مستقلة</span><span class="font-latin">↗</span></span>
-          </div>
-        </a>
-
-        <!-- 2: منسق السيناريو (Standalone) -->
-        <a href="scenario.html" data-tool-card data-cat="production" data-tool-id="scenario" data-tool-name="منسق السيناريو" data-keywords="منسق السيناريو سكربت مشاهد جدول pdf excel موشن ai صوت كادر" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-violet-500/10 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center justify-center group-hover:scale-105 transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">إنتاج وفيديو</span>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">منسق السيناريو</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                بناء وتنسيق المشاهد بجدول منظم مع أمثلة جاهزة وحفظ تلقائي وتصدير إلى PDF وExcel.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
-            <span>افتح مساحة العمل</span>
-            <span class="flex items-center gap-1 text-[11px] opacity-80 group-hover:opacity-100"><span>صفحة مستقلة</span><span class="font-latin">↗</span></span>
-          </div>
-        </a>
-
-        <!-- 3: سِمة QR -->
-        <button type="button" data-launch="view-qr" data-tool-card data-cat="social" data-tool-id="view-qr" data-tool-name="سِمة QR" data-keywords="سِمة qr باركود رمز استجابة سريعة رابط واتساب واي فاي wifi vcard موقع طباعة" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300 flex items-center justify-center group-hover:scale-105 transition">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                  <circle cx="17.5" cy="17.5" r="3" fill="currentColor" stroke="none" />
-                </svg>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">سوشيال وتصميم</span>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">سِمة QR</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                توليد رموز QR مخصصة للروابط والواتساب والواي فاي وبطاقات العمل مع فحص التباين وجاهزية للطباعة.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </button>
-
-        <!-- 4: مؤقت السكربت -->
-        <button type="button" data-launch="view-script" data-tool-card data-cat="production" data-tool-id="view-script" data-tool-name="مؤقت السكربت" data-keywords="مؤقت السكربت حاسبة مدة سكربت script timer تعليق صوتي voiceover ثواني كلمات إلقاء" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-105 transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">إنتاج وفيديو</span>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">مؤقت السكربت</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                حساب مدة التعليق الصوتي بالثواني حسب سرعة الإلقاء والوقفات مع مؤشر للمدة المستهدفة.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </button>
-
-        <!-- 5: ملاحظات تعديل الفيديو -->
-        <button type="button" data-launch="view-video" data-tool-card data-cat="production" data-tool-id="view-video" data-tool-name="ملاحظات تعديل الفيديو" data-keywords="ملاحظات تعديل الفيديو timecode مونتاج مونتير تعديلات مراجعة فيديو تايم كود" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-105 transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">إنتاج وفيديو</span>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">ملاحظات تعديل الفيديو</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                تشغيل الفيديو محلياً وتدوين التعديلات بالـ Timecode ونسخها برسالة مرتّبة للمونتير.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </button>
-
-        <!-- 6: معاينة شبكة إنستغرام -->
-        <button type="button" data-launch="view-grid" data-tool-card data-cat="social" data-tool-id="view-grid" data-tool-name="معاينة شبكة إنستغرام" data-keywords="معاينة شبكة إنستغرام instagram grid بوستات صور ترتيب 3:4 1:1 كابشن" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-pink-500/10 dark:bg-pink-500/20 text-pink-600 dark:text-pink-400 flex items-center justify-center group-hover:scale-105 transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
-                </svg>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">سوشيال وتصميم</span>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">معاينة شبكة إنستغرام</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                ترتيب صور الحساب بالسحب والإفلات ومعاينة القص (3:4 و1:1) والكابشن قبل النشر.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </button>
-
-        <!-- 7: فاحص مناطق الأمان -->
-        <button type="button" data-launch="view-safezone" data-tool-card data-cat="social" data-tool-id="view-safezone" data-tool-name="فاحص مناطق الأمان" data-keywords="فاحص مناطق الأمان safe zone ريلز reels ستوري تيك توك tiktok شورتس shorts 9:16 تصميم" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center group-hover:scale-105 transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">سوشيال وتصميم</span>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">فاحص مناطق الأمان</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                التأكد من بقاء النصوص والشعار بعيداً عن أزرار ريلز وستوري وتيك توك وشورتس (9:16).
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </button>
-
-        <!-- 8: روابط واتساب واختصارها -->
-        <button type="button" data-launch="view-links" data-tool-card data-cat="utility" data-tool-id="view-links" data-tool-name="روابط واتساب واختصارها" data-keywords="روابط واتساب whatsapp اختصار تنظيف تتبع utm رابط قصير shortener" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                </svg>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">روابط وتحميل</span>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">روابط واتساب واختصارها</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                إنشاء رابط واتساب برسالة جاهزة، تنظيف الروابط من أكواد التتبع، واختصارها برابط قصير.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </button>
-
-        <!-- 9: سِمة للتحميل (Standalone) -->
-        <a href="downloader.html" data-tool-card data-cat="utility" data-tool-id="downloader" data-tool-name="سِمة للتحميل" data-keywords="سِمة للتحميل downloader تحميل فيديو صوت صور ترانسكربت srt txt md يوتيوب تيك توك تويتر" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center group-hover:scale-105 transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">روابط وتحميل</span>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">سِمة للتحميل</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                تحميل المقاطع والصوت والصور والترانسكربت (TXT / SRT / MD) من الخدمات المتاحة حالياً.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
-            <span>افتح مساحة العمل</span>
-            <span class="flex items-center gap-1 text-[11px] opacity-80 group-hover:opacity-100"><span>صفحة مستقلة</span><span class="font-latin">↗</span></span>
-          </div>
-        </a>
-
-      </div>
-
-      <!-- Empty Search State -->
-      <div id="home-empty-state" class="hidden bg-white dark:bg-zinc-900 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-3xl p-10 text-center space-y-3">
-        <div class="text-sm font-black text-zinc-800 dark:text-zinc-100">ما لقينا أداة مطابقة لبحثك</div>
-        <p class="text-xs text-zinc-500 dark:text-zinc-400">جرّب كلمة أبسط أو اعرض جميع الأدوات.</p>
-        <button id="home-reset-filters" type="button" class="px-4 py-2 rounded-xl bg-[#972587] hover:bg-[#7D1E70] text-white text-xs font-extrabold transition">عرض كل الأدوات</button>
+        <!-- Mobile Docked Description Card -->
+        <div id="cf-mobile-card" class="rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-2.5"></div>
       </div>
     </section>
 
@@ -1724,105 +1758,352 @@
         }
       }
 
+      const CF_TOOLS = [
+        {
+          id: 'footage',
+          name: 'حاسبة أحجام التصوير',
+          short: 'أحجام التصوير',
+          cat: 'production',
+          catLabel: 'إنتاج وفيديو',
+          href: 'footage.html',
+          badge: 'مُحدّثة',
+          color: '#972587',
+          desc: 'تقدير أحجام الفيديو وProxy وسعات بطاقات الذاكرة لـ 10 كاميرات موثقة، مع حاسبة وقت نقل ورفع الملفات.',
+          icon: '<rect x="2" y="6" width="14" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l6-3v10l-6-3v-4z"/>',
+        },
+        {
+          id: 'scenario',
+          name: 'منسق السيناريو',
+          short: 'منسق السيناريو',
+          cat: 'production',
+          catLabel: 'إنتاج وفيديو',
+          href: 'scenario.html',
+          color: '#8B5CF6',
+          desc: 'بناء وتنسيق المشاهد بجدول منظم مع أمثلة جاهزة وحفظ تلقائي وتصدير إلى PDF وExcel.',
+          icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />',
+        },
+        {
+          id: 'view-qr',
+          name: 'سِمة QR',
+          short: 'سِمة QR',
+          cat: 'social',
+          catLabel: 'سوشيال وتصميم',
+          view: 'view-qr',
+          color: '#A855F7',
+          desc: 'توليد رموز QR مخصصة للروابط والواتساب والواي فاي وبطاقات العمل مع فحص التباين وجاهزية للطباعة.',
+          icon: '<rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><circle cx="17.5" cy="17.5" r="3" fill="currentColor" stroke="none" />',
+        },
+        {
+          id: 'view-script',
+          name: 'مؤقت السكربت',
+          short: 'مؤقت السكربت',
+          cat: 'production',
+          catLabel: 'إنتاج وفيديو',
+          view: 'view-script',
+          color: '#D8A234',
+          desc: 'حساب مدة التعليق الصوتي بالثواني حسب سرعة الإلقاء والوقفات مع مؤشر للمدة المستهدفة.',
+          icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />',
+        },
+        {
+          id: 'view-video',
+          name: 'ملاحظات تعديل الفيديو',
+          short: 'تعديلات الفيديو',
+          cat: 'production',
+          catLabel: 'إنتاج وفيديو',
+          view: 'view-video',
+          color: '#3B82F6',
+          desc: 'تشغيل الفيديو محلياً وتدوين التعديلات بالـ Timecode ونسخها برسالة مرتّبة للمونتير.',
+          icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />',
+        },
+        {
+          id: 'view-grid',
+          name: 'معاينة شبكة إنستغرام',
+          short: 'شبكة إنستغرام',
+          cat: 'social',
+          catLabel: 'سوشيال وتصميم',
+          view: 'view-grid',
+          color: '#EC4899',
+          desc: 'ترتيب صور الحساب بالسحب والإفلات ومعاينة القص (3:4 و1:1) والكابشن قبل النشر.',
+          icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />',
+        },
+        {
+          id: 'view-safezone',
+          name: 'فاحص مناطق الأمان',
+          short: 'مناطق الأمان',
+          cat: 'social',
+          catLabel: 'سوشيال وتصميم',
+          view: 'view-safezone',
+          color: '#F43F5E',
+          desc: 'التأكد من بقاء النصوص والشعار بعيداً عن أزرار ريلز وستوري وتيك توك وشورتس (9:16).',
+          icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />',
+        },
+        {
+          id: 'view-links',
+          name: 'روابط واتساب واختصارها',
+          short: 'روابط واتساب',
+          cat: 'utility',
+          catLabel: 'روابط وتحميل',
+          view: 'view-links',
+          color: '#10B981',
+          desc: 'إنشاء رابط واتساب برسالة جاهزة، تنظيف الروابط من أكواد التتبع، واختصارها برابط قصير.',
+          icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />',
+        },
+        {
+          id: 'downloader',
+          name: 'سِمة للتحميل',
+          short: 'سِمة للتحميل',
+          cat: 'utility',
+          catLabel: 'روابط وتحميل',
+          href: 'downloader.html',
+          color: '#06B6D4',
+          desc: 'تحميل المقاطع والصوت والصور والترانسكربت (TXT / SRT / MD) من الخدمات المتاحة حالياً.',
+          icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />',
+        },
+      ];
+
+      function buildCurvedPath(x1, y1, x2, y2, bendSign = 1) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const dist = Math.hypot(dx, dy) || 1;
+        const nx = -dy / dist;
+        const ny = dx / dist;
+        const bend = Math.min(58, dist * 0.22) * bendSign;
+        const cx = (x1 + x2) / 2 + nx * bend;
+        const cy = (y1 + y2) / 2 + ny * bend;
+        return `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      }
+
       function initHomeHubControls() {
-        const cards = Array.from(document.querySelectorAll('[data-tool-card]'));
-        const catBtns = Array.from(document.querySelectorAll('#home-cat-bar .home-cat-pill'));
-        const searchInput = document.getElementById('home-search-input');
-        const clearBtn = document.getElementById('home-search-clear');
-        const emptyEl = document.getElementById('home-empty-state');
-        const resetBtn = document.getElementById('home-reset-filters');
-        const statusEl = document.getElementById('home-results-status');
-        const countBadge = document.getElementById('home-tool-count-badge');
+        const stage = document.getElementById('cf-stage');
+        const linksLayer = document.getElementById('cf-links-layer');
+        const nodesLayer = document.getElementById('cf-nodes-layer');
+        const tooltip = document.getElementById('cf-tooltip');
+        const hub = document.getElementById('cf-hub');
+        const mobGrid = document.getElementById('cf-mobile-grid');
+        const mobCard = document.getElementById('cf-mobile-card');
+        if (!stage || !linksLayer || !nodesLayer) return;
 
-        // Dynamic counts so numbers can never drift out of date
-        if (countBadge) countBadge.textContent = `${cards.length} أدوات جاهزة · بدون تسجيل`;
-        document.querySelectorAll('[data-cat-count]').forEach((el) => {
-          const c = el.dataset.catCount;
-          el.textContent = c === 'all' ? cards.length : cards.filter((x) => x.dataset.cat === c).length;
-        });
-
+        const W = 1060, H = 620, CX = 530, CY = 310;
+        const RX = 355, RY = 222;
+        let pingTimer = null;
+        let activeToolId = null;
         let activeCat = 'all';
 
-        function applyHomeFilter() {
-          const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
-          if (clearBtn) clearBtn.classList.toggle('hidden', !q);
-          let shown = 0;
-          cards.forEach((card) => {
-            const catMatch = activeCat === 'all' || card.dataset.cat === activeCat;
-            const hay = `${card.dataset.toolName || ''} ${card.dataset.keywords || ''} ${card.textContent || ''}`.toLowerCase();
-            const qMatch = !q || hay.includes(q);
-            const show = catMatch && qMatch;
-            card.classList.toggle('hidden', !show);
-            if (show) shown++;
-          });
-          if (emptyEl) emptyEl.classList.toggle('hidden', shown > 0);
-          if (statusEl) {
-            const filtered = activeCat !== 'all' || Boolean(q);
-            statusEl.classList.toggle('hidden', !filtered);
-            statusEl.textContent = `عرض ${shown} من ${cards.length}`;
+        function pingHub() {
+          if (!hub) return;
+          hub.classList.add('is-ping');
+          clearTimeout(pingTimer);
+          pingTimer = setTimeout(() => hub.classList.remove('is-ping'), 480);
+        }
+
+        function launchTool(tool) {
+          saveLastTool(tool.id, tool.name, tool.href || '');
+          if (tool.href) {
+            window.location.href = tool.href;
+          } else {
+            navigateTo(tool.view);
           }
         }
 
-        catBtns.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            activeCat = btn.dataset.cat;
-            catBtns.forEach((b) => {
-              const on = b.dataset.cat === activeCat;
-              b.classList.toggle('is-active', on);
-              b.setAttribute('aria-selected', on ? 'true' : 'false');
-            });
-            applyHomeFilter();
-          });
+        // Compute elliptical node positions (clockwise starting at top center)
+        const positioned = CF_TOOLS.map((tool, i) => {
+          const angle = (-Math.PI / 2) + (i * (Math.PI * 2)) / CF_TOOLS.length;
+          return {
+            ...tool,
+            x: CX + RX * Math.cos(angle),
+            y: CY + RY * Math.sin(angle),
+            bend: i % 2 === 0 ? 1 : -1,
+            delay: (i * -0.75).toFixed(2),
+            dur: (4.2 + (i % 3) * 0.65).toFixed(2),
+          };
         });
 
-        if (searchInput) {
-          searchInput.addEventListener('input', applyHomeFilter);
-          searchInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-              searchInput.value = '';
-              applyHomeFilter();
-              searchInput.blur();
+        // Render SVG Curved Connections + Traveling Pulses
+        linksLayer.innerHTML = positioned.map((t) => {
+          const d = buildCurvedPath(CX, CY, t.x, t.y, t.bend);
+          return `
+            <path id="cf-base-${t.id}" class="cf-link-base" data-cat="${t.cat}" d="${d}" style="--node-color:${t.color}" />
+            <path id="cf-pulse-${t.id}" class="cf-link-pulse" data-cat="${t.cat}" pathLength="100" d="${d}" style="--node-color:${t.color};--pulse-dur:${t.dur}s;--pulse-delay:${t.delay}s" />`;
+        }).join('');
+
+        // Render Outer Tool Nodes
+        nodesLayer.innerHTML = positioned.map((t) => {
+          const isExt = Boolean(t.href);
+          const tag = isExt ? 'a' : 'button';
+          const attrs = isExt
+            ? `href="${t.href}"`
+            : `type="button" data-launch="${t.view}"`;
+          return `
+            <${tag} ${attrs}
+              id="cf-node-${t.id}"
+              class="cf-node"
+              data-cf-id="${t.id}"
+              data-cat="${t.cat}"
+              aria-label="${t.name}: ${t.desc}"
+              style="left:${(t.x / W * 100).toFixed(2)}%;top:${(t.y / H * 100).toFixed(2)}%;--node-color:${t.color}"
+            >
+              <span class="cf-tile">
+                ${t.badge ? '<span class="cf-dot-badge" title="مُحدّثة"></span>' : ''}
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.95" viewBox="0 0 24 24">${t.icon}</svg>
+              </span>
+              <span class="cf-node-label">${t.short}</span>
+            </${tag}>`;
+        }).join('');
+
+        function showTooltipFor(t) {
+          activeToolId = t.id;
+          stage.classList.add('has-focus');
+          positioned.forEach((p) => {
+            const on = p.id === t.id;
+            document.getElementById(`cf-node-${p.id}`)?.classList.toggle('is-active', on);
+            document.getElementById(`cf-base-${p.id}`)?.classList.toggle('is-active', on);
+            document.getElementById(`cf-pulse-${p.id}`)?.classList.toggle('is-active', on);
+          });
+          pingHub();
+
+          // Render crisp floating description card
+          const isExt = Boolean(t.href);
+          tooltip.innerHTML = `
+            <div class="space-y-2.5 text-start">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:${t.color}1F;color:${t.color}">
+                    <svg class="w-4.5 h-4.5 w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${t.icon}</svg>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-black text-zinc-900 dark:text-white leading-tight truncate">${t.name}</div>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                      <span class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400">${t.catLabel}</span>
+                      ${t.badge ? '<span class="px-1.5 py-0.2 rounded-full bg-[#D8A234]/20 text-[#9A6B12] dark:text-[#F0C964] text-[9px] font-extrabold">' + t.badge + '</span>' : ''}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 font-medium">${t.desc}</p>
+              <div class="pt-2 border-t border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between text-[11px] font-extrabold" style="color:${t.color}">
+                <span>${isExt ? 'اضغط لفتح مساحة العمل' : 'اضغط لفتح الأداة'}</span>
+                <span>${isExt ? 'صفحة مستقلة ↗' : '←'}</span>
+              </div>
+            </div>`;
+
+          // Smart positioning so card stays inside stage bounds & right beside the hovered icon
+          const cardW = 268, cardH = 148;
+          let tx = t.x - cardW / 2;
+          let ty = t.y < CY ? t.y + 66 : t.y - cardH - 58;
+          if (t.y < CY - 40 && Math.abs(t.x - CX) >= 60) { tx = t.x > CX ? t.x + 54 : t.x - cardW - 54; ty = Math.max(14, t.y - 28); }
+          // Push top-center node slightly sidewards so it never sits squarely on the Hub
+          if (Math.abs(t.x - CX) < 60 && t.y < CY) {
+            tx = t.x + 76;
+            ty = t.y - 36;
+          }
+          tx = Math.max(14, Math.min(W - cardW - 14, tx));
+          ty = Math.max(12, Math.min(H - cardH - 12, ty));
+          tooltip.style.left = `${(tx / W * 100).toFixed(2)}%`;
+          tooltip.style.top = `${(ty / H * 100).toFixed(2)}%`;
+          tooltip.style.borderColor = `${t.color}55`;
+          tooltip.setAttribute('aria-hidden', 'false');
+          tooltip.classList.add('is-open');
+        }
+
+        function hideTooltip() {
+          activeToolId = null;
+          stage.classList.remove('has-focus');
+          positioned.forEach((p) => {
+            document.getElementById(`cf-node-${p.id}`)?.classList.remove('is-active');
+            document.getElementById(`cf-base-${p.id}`)?.classList.remove('is-active');
+            document.getElementById(`cf-pulse-${p.id}`)?.classList.remove('is-active');
+          });
+          tooltip.setAttribute('aria-hidden', 'true');
+          tooltip.classList.remove('is-open');
+        }
+
+        positioned.forEach((t) => {
+          const el = document.getElementById(`cf-node-${t.id}`);
+          if (!el) return;
+          el.addEventListener('mouseenter', () => showTooltipFor(t));
+          el.addEventListener('mouseleave', hideTooltip);
+          el.addEventListener('focus', () => showTooltipFor(t));
+          el.addEventListener('blur', hideTooltip);
+          el.addEventListener('click', (e) => {
+            saveLastTool(t.id, t.name, t.href || '');
+            if (!t.href) {
+              e.preventDefault();
+              navigateTo(t.view);
             }
           });
-        }
-        if (clearBtn) {
-          clearBtn.addEventListener('click', () => {
-            if (searchInput) searchInput.value = '';
-            applyHomeFilter();
-            if (searchInput) searchInput.focus();
-          });
-        }
-        if (resetBtn) {
-          resetBtn.addEventListener('click', () => {
-            activeCat = 'all';
-            if (searchInput) searchInput.value = '';
-            catBtns.forEach((b) => {
-              const on = b.dataset.cat === 'all';
-              b.classList.toggle('is-active', on);
-              b.setAttribute('aria-selected', on ? 'true' : 'false');
-            });
-            applyHomeFilter();
-          });
-        }
-
-        // Save last used when clicking standalone tool links
-        cards.forEach((card) => {
-          if (card.tagName === 'A') {
-            card.addEventListener('click', () => {
-              saveLastTool(card.dataset.toolId, card.dataset.toolName, card.getAttribute('href') || '');
-            });
-          }
         });
 
-        // Keyboard shortcut '/' to jump straight to tool search on Home
-        document.addEventListener('keydown', (e) => {
-          if (currentView !== 'view-home' || !searchInput) return;
-          if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
-            e.preventDefault();
-            searchInput.focus();
+        // Mobile Grid + Tap-to-Preview Docked Card
+        let mobSelectedId = CF_TOOLS[0].id;
+        function renderMobileFlow() {
+          if (!mobGrid || !mobCard) return;
+          const visible = activeCat === 'all' ? CF_TOOLS : CF_TOOLS.filter((x) => x.cat === activeCat);
+          if (!visible.some((x) => x.id === mobSelectedId)) mobSelectedId = visible[0].id;
+          mobGrid.innerHTML = visible.map((t) => {
+            const sel = t.id === mobSelectedId;
+            return `
+              <button type="button" data-mob-id="${t.id}" class="flex flex-col items-center gap-1.5 py-1 transition" style="--node-color:${t.color}">
+                <span class="w-14 h-14 rounded-2xl flex items-center justify-center relative border transition ${sel ? 'bg-white dark:bg-zinc-800 scale-105 shadow-md' : 'bg-white/75 dark:bg-zinc-900 border-zinc-200/80 dark:border-zinc-800'}" style="color:${t.color};${sel ? `border-color:${t.color};box-shadow:0 0 0 4px ${t.color}20;` : ''}">
+                  ${t.badge ? '<span class="cf-dot-badge"></span>' : ''}
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${t.icon}</svg>
+                </span>
+                <span class="text-[11px] font-extrabold text-zinc-800 dark:text-zinc-200 leading-tight text-center">${t.short}</span>
+              </button>`;
+          }).join('');
+          mobGrid.querySelectorAll('[data-mob-id]').forEach((b) => {
+            b.onclick = () => {
+              mobSelectedId = b.dataset.mobId;
+              renderMobileFlow();
+            };
+          });
+          const cur = CF_TOOLS.find((x) => x.id === mobSelectedId) || CF_TOOLS[0];
+          const isExt = Boolean(cur.href);
+          mobCard.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:${cur.color}1F;color:${cur.color}">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${cur.icon}</svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-black text-zinc-900 dark:text-white truncate">${cur.name}</div>
+                  <div class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400">${cur.catLabel}${cur.badge ? ` · ${cur.badge}` : ''}</div>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 font-medium">${cur.desc}</p>
+            ${isExt
+              ? `<a href="${cur.href}" id="mob-cf-launch" class="w-full py-2.5 rounded-xl text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition" style="background:${cur.color}"><span>افتح مساحة العمل</span><span class="font-latin">↗</span></a>`
+              : `<button type="button" id="mob-cf-launch" class="w-full py-2.5 rounded-xl text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition" style="background:${cur.color}"><span>افتح الأداة</span><span>←</span></button>`}`;
+          const lbtn = document.getElementById('mob-cf-launch');
+          if (lbtn) {
+            lbtn.addEventListener('click', (e) => {
+              saveLastTool(cur.id, cur.name, cur.href || '');
+              if (!isExt) { e.preventDefault(); navigateTo(cur.view); }
+            });
           }
+        }
+
+        // Category Filter Highlighting (dims non-matching routes cleanly!)
+        document.querySelectorAll('#cf-cat-bar [data-cf-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeCat = btn.dataset.cfCat;
+            document.querySelectorAll('#cf-cat-bar [data-cf-cat]').forEach((b) => {
+              b.classList.toggle('is-active', b.dataset.cfCat === activeCat);
+            });
+            const hasCat = activeCat !== 'all';
+            stage.classList.toggle('has-cat', hasCat);
+            positioned.forEach((p) => {
+              const dim = hasCat && p.cat !== activeCat;
+              document.getElementById(`cf-node-${p.id}`)?.classList.toggle('is-dimmed', dim);
+              document.getElementById(`cf-base-${p.id}`)?.classList.toggle('is-dimmed', dim);
+              document.getElementById(`cf-pulse-${p.id}`)?.classList.toggle('is-dimmed', dim);
+            });
+            renderMobileFlow();
+            pingHub();
+          });
         });
 
+        renderMobileFlow();
         renderRecentToolChip();
       }
 
