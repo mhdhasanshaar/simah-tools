@@ -149,7 +149,7 @@
     }
 
     /* ========================================================= */
-    /* CENTER FLOW HOME (Preview Branch: preview/center-flow-home) */
+    /* CENTER FLOW HOME */
     /* ========================================================= */
     .cf-stage-wrap {
       position: relative;
@@ -188,43 +188,44 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 138px;
-      height: 138px;
+      width: 142px;
+      height: 142px;
       transform: translate(-50%, -50%);
       border-radius: 36px;
-      background: linear-gradient(145deg, #ffffff 0%, #faf6fa 100%);
-      border: 1.5px solid rgba(151, 37, 135, 0.28);
+      background: linear-gradient(155deg, #2B102B 0%, #150C17 58%, #0E0B10 100%);
+      border: 1.5px solid rgba(151, 37, 135, 0.60);
       box-shadow:
-        0 0 0 8px rgba(151, 37, 135, 0.05),
-        0 18px 42px -16px rgba(151, 37, 135, 0.35);
+        0 0 0 8px rgba(151, 37, 135, 0.09),
+        0 22px 48px -14px rgba(20, 10, 24, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       z-index: 15;
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.32s ease;
     }
     .dark .cf-hub {
-      background: linear-gradient(145deg, #1f1720 0%, #151519 100%);
-      border-color: rgba(216, 162, 52, 0.40);
+      background: linear-gradient(155deg, #43143F 0%, #200C21 56%, #0F0911 100%);
+      border-color: rgba(216, 162, 52, 0.62);
       box-shadow:
-        0 0 0 8px rgba(216, 162, 52, 0.05),
-        0 20px 52px -16px rgba(151, 37, 135, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        0 0 0 9px rgba(216, 162, 52, 0.08),
+        0 24px 60px -12px rgba(151, 37, 135, 0.65),
+        inset 0 1px 0 rgba(240, 201, 100, 0.25);
     }
     .cf-hub.is-ping {
       transform: translate(-50%, -50%) scale(1.055);
-      border-color: #972587;
-      box-shadow:
-        0 0 0 14px rgba(151, 37, 135, 0.12),
-        0 22px 58px -12px rgba(151, 37, 135, 0.55);
-    }
-    .dark .cf-hub.is-ping {
       border-color: #D8A234;
       box-shadow:
-        0 0 0 14px rgba(216, 162, 52, 0.14),
-        0 22px 58px -12px rgba(216, 162, 52, 0.45);
+        0 0 0 14px rgba(151, 37, 135, 0.16),
+        0 24px 60px -10px rgba(151, 37, 135, 0.55);
+    }
+    .dark .cf-hub.is-ping {
+      border-color: #F0C964;
+      box-shadow:
+        0 0 0 14px rgba(216, 162, 52, 0.18),
+        0 26px 64px -10px rgba(216, 162, 52, 0.45);
     }
 
     /* Curved SVG Connections & Traveling Pulses */
@@ -523,15 +524,15 @@
   <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 w-full">
 
     <!-- ======================================================= -->
-    <!-- VIEW 0: CENTER FLOW HOME (BRANCH: preview/center-flow)  -->
+    <!-- VIEW 0: CENTER FLOW HOME                                -->
     <!-- ======================================================= -->
     <section id="view-home" class="view-panel space-y-5">
 
-      <!-- Subtle Preview Banner (Only on preview branch) -->
+      <!-- Status Badge & Category Filter Bar -->
       <div class="flex flex-wrap items-center justify-between gap-3 px-1">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D8A234]/15 border border-[#D8A234]/35 text-[11px] font-extrabold text-[#9A6B12] dark:text-[#F0C964]">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#D8A234]"></span>
-          <span>معاينة مقترح جديد (Center Flow) — على فرع تجريبي فقط</span>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#972587]/10 dark:bg-[#972587]/25 border border-[#972587]/20 dark:border-[#972587]/40 text-[11px] font-extrabold text-[#972587] dark:text-[#f0abfc]">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>9 أدوات جاهزة · بدون تسجيل</span>
         </div>
 
         <!-- Category Highlight Pills -->
@@ -553,16 +554,16 @@
             <g id="cf-links-layer"></g>
           </svg>
 
-          <!-- Central Simah Hub -->
+          <!-- Central Simah Hub (Always Deep Dark for Strong Contrast) -->
           <div id="cf-hub" class="cf-hub">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#972587] to-[#6B1A60] flex items-center justify-center shadow-lg shadow-[#972587]/35">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#A92C98] to-[#6B1A60] flex items-center justify-center shadow-lg shadow-black/40 border border-white/15">
               <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
               </svg>
             </div>
             <div class="text-center leading-tight">
-              <span class="block text-sm font-black text-zinc-900 dark:text-white">أدوات <span class="text-[#972587] dark:text-[#D8A234]">سِمة</span></span>
-              <span class="block text-[9.5px] font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">9 أدوات متصلة</span>
+              <span class="block text-sm font-black text-white">أدوات <span class="text-[#F0C964]">سِمة</span></span>
+              <span class="block text-[9.5px] font-bold text-purple-200/75 mt-0.5">9 أدوات متصلة</span>
             </div>
           </div>
 
@@ -589,15 +590,15 @@
 
       <!-- MOBILE CENTER FLOW COMPACT LAYOUT (< md) -->
       <div class="md:hidden cf-stage-wrap p-5 space-y-5">
-        <div class="flex flex-col items-center text-center gap-2.5 pb-1">
-          <div class="w-16 h-16 rounded-[22px] bg-gradient-to-br from-[#972587] to-[#6B1A60] flex items-center justify-center shadow-lg shadow-[#972587]/35">
-            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <div class="flex flex-col items-center text-center gap-2.5 py-4 px-5 rounded-[24px] border border-[#972587]/45 dark:border-[#D8A234]/50 shadow-xl" style="background: linear-gradient(155deg, #2B102B 0%, #150C17 62%, #0E0B10 100%);">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#A92C98] to-[#6B1A60] flex items-center justify-center shadow-lg shadow-black/40 border border-white/15">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
             </svg>
           </div>
           <div>
-            <h1 class="text-xl font-black text-zinc-900 dark:text-white">أدوات <span class="text-[#972587] dark:text-[#D8A234]">سِمة</span></h1>
-            <p class="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">اضغط على أي أيقونة لمعاينة شرحها</p>
+            <h1 class="text-xl font-black text-white">أدوات <span class="text-[#F0C964]">سِمة</span></h1>
+            <p class="text-[11px] font-bold text-purple-200/75">اضغط على أي أيقونة لمعاينة شرحها</p>
           </div>
         </div>
 
