@@ -82,6 +82,72 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* Home Hub Refinements (Unified Simah Plum #972587 & Gold #D8A234) */
+    .home-cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 1px solid rgba(24, 24, 27, 0.09);
+      background: #ffffff;
+      color: #52525b;
+      transition: all 0.18s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dark .home-cat-pill {
+      background: #18181b;
+      border-color: rgba(255, 255, 255, 0.09);
+      color: #a1a1aa;
+    }
+    .home-cat-pill:hover {
+      border-color: rgba(151, 37, 135, 0.45);
+      color: #18181b;
+    }
+    .dark .home-cat-pill:hover {
+      border-color: rgba(216, 162, 52, 0.5);
+      color: #f4f4f5;
+    }
+    .home-cat-pill.is-active {
+      background: #972587;
+      border-color: #972587;
+      color: #ffffff;
+      box-shadow: 0 6px 16px -6px rgba(151, 37, 135, 0.5);
+    }
+    .dark .home-cat-pill.is-active {
+      background: #D8A234;
+      border-color: #D8A234;
+      color: #141416;
+      box-shadow: 0 6px 16px -6px rgba(216, 162, 52, 0.45);
+    }
+    .home-cat-count {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.08rem 0.42rem;
+      border-radius: 9999px;
+      background: rgba(24, 24, 27, 0.07);
+      color: inherit;
+    }
+    .dark .home-cat-count {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .home-cat-pill.is-active .home-cat-count {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .dark .home-cat-pill.is-active .home-cat-count {
+      background: rgba(20, 20, 22, 0.16);
+    }
+    .home-card-modern {
+      transition: border-color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+    .home-card-modern:hover {
+      transform: translateY(-2px);
+    }
+
     /* Neutral Dotted Studio Backdrop for QR Preview */
     .preview-backdrop {
       background-color: #d4d4d8;
@@ -161,14 +227,14 @@
   <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-zinc-900/85 border-b border-zinc-200/80 dark:border-zinc-800/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
       <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-right group focus:outline-none">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-[#4E1D4E] to-[#863286] flex items-center justify-center shadow-md shadow-[#4E1D4E]/25 flex-shrink-0 group-hover:scale-105 transition">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-[#972587] to-[#6B1A60] flex items-center justify-center shadow-md shadow-[#972587]/25 flex-shrink-0 group-hover:scale-105 transition">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
           </svg>
         </div>
         <div>
           <span class="block text-lg font-black tracking-tight text-zinc-900 dark:text-white leading-none">
-            أدوات <span class="text-[#4E1D4E] dark:text-purple-400">سِمة</span>
+            أدوات <span class="text-[#972587] dark:text-[#D8A234]">سِمة</span>
           </span>
           <span class="hidden sm:block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mt-0.5">حزمة التسويق وصناعة المحتوى</span>
         </div>
@@ -201,221 +267,150 @@
     <!-- ======================================================= -->
     <!-- VIEW 0: LANDING HOME PAGE ("الصفحة الرئيسية")           -->
     <!-- ======================================================= -->
-    <section id="view-home" class="view-panel space-y-10">
-      <!-- Hero Section -->
-      <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-bl from-[#4E1D4E] via-[#3B153B] to-zinc-950 text-white p-7 sm:p-12 shadow-xl shadow-[#4E1D4E]/15">
-        <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-purple-500/20 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-fuchsia-500/15 blur-3xl"></div>
-        <div class="relative z-10 max-w-2xl space-y-4">
-          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-purple-200">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            8 أدوات احترافية في مكان واحد
-          </span>
-          <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-            أدوات <span class="text-purple-300">سِمة</span>
-          </h1>
-          <p class="text-sm sm:text-base text-purple-100/85 leading-relaxed font-medium">
-            مجموعة أدوات تسويقية وإبداعية سريعة لفريق العمل — اختر الأداة التي تحتاجها وابدأ فوراً بدون تسجيل أو تعقيد.
-          </p>
-          <div class="pt-2 flex flex-wrap gap-2">
-            <button type="button" data-launch="view-qr" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition active:scale-95">سِمة QR</button>
-            <button type="button" data-launch="view-links" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition active:scale-95">الروابط والواتساب</button>
-            <button type="button" data-launch="view-grid" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition active:scale-95">شبكة إنستغرام</button>
-            <button type="button" data-launch="view-safezone" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition active:scale-95">مناطق الأمان</button>
-            <button type="button" data-launch="view-script" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition active:scale-95">مدة السكربت</button>
-            <button type="button" data-launch="view-video" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition active:scale-95">تعديلات الفيديو</button>
-            <a href="scenario.html" class="px-3.5 py-2 rounded-xl bg-white text-[#4E1D4E] hover:bg-purple-50 text-xs font-extrabold shadow-sm transition active:scale-95">منسق السيناريو</a>
-            <a href="downloader.html" class="px-3.5 py-2 rounded-xl bg-purple-400/30 hover:bg-purple-400/45 border border-purple-200/35 text-xs font-bold text-white transition active:scale-95">سِمة للتحميل</a>
+    <section id="view-home" class="view-panel space-y-6 sm:space-y-7">
+      <!-- Compact Focused Hero with Live Search (No Duplicate Tool Pills) -->
+      <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-bl from-[#972587] via-[#5E1A58] to-zinc-950 text-white p-6 sm:p-10 shadow-xl shadow-[#972587]/15">
+        <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#D8A234]/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-fuchsia-400/20 blur-3xl"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-xl space-y-3">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-amber-100">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="home-tool-count-badge">9 أدوات جاهزة · بدون تسجيل</span>
+            </span>
+            <h1 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
+              أدوات <span class="text-[#F0C964]">سِمة</span>
+            </h1>
+            <p class="text-sm sm:text-[15px] text-purple-100/90 leading-relaxed font-medium">
+              مساحة عمل سريعة للتصوير والمونتاج والسوشيال ميديا — تعمل مباشرة من متصفحك مع حفظ تلقائي محلي.
+            </p>
+          </div>
+
+          <!-- Search & Last-Used Quick Resume -->
+          <div class="w-full lg:max-w-md space-y-2.5">
+            <div class="relative">
+              <svg class="w-4 h-4 text-white/75 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+              </svg>
+              <input
+                id="home-search-input"
+                type="text"
+                inputmode="search"
+                autocomplete="off"
+                placeholder="ابحث عن أداة أو مهمة (مثل: QR، كاميرات، ريلز...)"
+                class="w-full ps-10 pe-14 py-3 rounded-2xl bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/20 focus:border-[#F0C964]/80 text-sm font-bold text-white placeholder-white/70 focus:outline-none backdrop-blur-md transition"
+              />
+              <div class="absolute end-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1 z-10">
+                <button id="home-search-clear" type="button" aria-label="مسح البحث" class="hidden w-6 h-6 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold flex items-center justify-center transition">×</button>
+                <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md bg-white/10 border border-white/15 text-[10px] font-bold text-white/75 font-latin">/</kbd>
+              </div>
+            </div>
+
+            <div id="home-recent-wrap" class="hidden">
+              <button id="home-recent-btn" type="button" class="inline-flex items-center gap-2 text-xs font-bold text-purple-100/90 hover:text-white transition">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#F0C964]"></span>
+                <span class="opacity-80">آخر أداة:</span>
+                <span id="home-recent-name" class="underline decoration-[#F0C964]/60 underline-offset-4"></span>
+                <span>←</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 8-Card Interactive Tools Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+      <!-- Category Filter Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="home-cat-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="تصنيفات الأدوات">
+          <button type="button" data-cat="all" class="home-cat-pill is-active" role="tab" aria-selected="true">
+            <span>الكل</span><span class="home-cat-count" data-cat-count="all">9</span>
+          </button>
+          <button type="button" data-cat="production" class="home-cat-pill" role="tab" aria-selected="false">
+            <span>إنتاج وفيديو</span><span class="home-cat-count" data-cat-count="production">4</span>
+          </button>
+          <button type="button" data-cat="social" class="home-cat-pill" role="tab" aria-selected="false">
+            <span>سوشيال وتصميم</span><span class="home-cat-count" data-cat-count="social">3</span>
+          </button>
+          <button type="button" data-cat="utility" class="home-cat-pill" role="tab" aria-selected="false">
+            <span>روابط وتحميل</span><span class="home-cat-count" data-cat-count="utility">2</span>
+          </button>
+        </div>
+        <span id="home-results-status" class="hidden text-xs font-bold text-zinc-500 dark:text-zinc-400"></span>
+      </div>
 
-        <!-- Card 1: سِمة QR -->
-        <button type="button" data-launch="view-qr" class="home-card group text-right bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#4E1D4E] dark:hover:border-purple-500 shadow-sm hover:shadow-xl hover:shadow-[#4E1D4E]/10 transition-all duration-300 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300 flex items-center justify-center group-hover:scale-110 transition">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                <circle cx="17.5" cy="17.5" r="3" fill="currentColor" stroke="none" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#4E1D4E] dark:group-hover:text-purple-300 transition">سِمة QR</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                توليد رموز QR حديثة وقابلة للمسح الفوري مع شعارات السوشيال ميديا وأطر احترافية للطباعة.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#4E1D4E] dark:text-purple-300">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </button>
+      <!-- Balanced 3x3 Tools Grid -->
+      <div id="home-tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
 
-        <!-- Card 2: روابط واتساب واختصار وتنظيف الروابط -->
-        <button type="button" data-launch="view-links" class="home-card group text-right bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#4E1D4E] dark:hover:border-purple-500 shadow-sm hover:shadow-xl hover:shadow-[#4E1D4E]/10 transition-all duration-300 flex flex-col justify-between gap-5">
+        <!-- 1: حاسبة أحجام التصوير (Standalone) -->
+        <a href="footage.html" data-tool-card data-cat="production" data-tool-id="footage" data-tool-name="حاسبة أحجام التصوير" data-keywords="حاسبة أحجام التصوير كاميرات تخزين بطاقات ذاكرة نقل رفع ملفات offload upload proxy sony canon sd cfexpress" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
           <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#4E1D4E] dark:group-hover:text-purple-300 transition">روابط واتساب واختصار وتنظيف الروابط</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                إنشاء روابط واتساب مع اختصار مباشر + تنظيف الروابط من أكواد التتبع + اختصار الروابط فعلياً.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#4E1D4E] dark:text-purple-300">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </button>
-
-        <!-- Card 3: معاينة شبكة إنستغرام -->
-        <button type="button" data-launch="view-grid" class="home-card group text-right bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#4E1D4E] dark:hover:border-purple-500 shadow-sm hover:shadow-xl hover:shadow-[#4E1D4E]/10 transition-all duration-300 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-pink-500/10 dark:bg-pink-500/20 text-pink-600 dark:text-pink-400 flex items-center justify-center group-hover:scale-110 transition">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#4E1D4E] dark:group-hover:text-purple-300 transition">معاينة شبكة إنستغرام (Grid)</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                ترتيب صور الشهر بالسحب والإفلات ومعاينة الكابشن والقص (3:4 و 1:1) على الموبايل قبل النشر.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#4E1D4E] dark:text-purple-300">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </button>
-
-        <!-- Card 4: فاحص مناطق الأمان -->
-        <button type="button" data-launch="view-safezone" class="home-card group text-right bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#4E1D4E] dark:hover:border-purple-500 shadow-sm hover:shadow-xl hover:shadow-[#4E1D4E]/10 transition-all duration-300 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center group-hover:scale-110 transition">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#4E1D4E] dark:group-hover:text-purple-300 transition">فاحص مناطق الأمان (Safe Zone)</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                معاينة أزرار ريلز وستوري وتيك توك وشورتس فوق تصميمك أو فيديوك (9:16) لحماية النصوص واللوغو.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#4E1D4E] dark:text-purple-300">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </button>
-
-        <!-- Card 5: حاسبة مدة السكربت -->
-        <button type="button" data-launch="view-script" class="home-card group text-right bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#4E1D4E] dark:hover:border-purple-500 shadow-sm hover:shadow-xl hover:shadow-[#4E1D4E]/10 transition-all duration-300 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#4E1D4E] dark:group-hover:text-purple-300 transition">حاسبة مدة السكربت (Script Timer)</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                حساب مدة التعليق الصوتي بالثواني حسب سرعة الإلقاء والوقفات مع مؤشر للمدة المستهدفة.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#4E1D4E] dark:text-purple-300">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </button>
-
-        <!-- Card 6: ملاحظات تعديل الفيديو -->
-        <button type="button" data-launch="view-video" class="home-card group text-right bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#4E1D4E] dark:hover:border-purple-500 shadow-sm hover:shadow-xl hover:shadow-[#4E1D4E]/10 transition-all duration-300 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#4E1D4E] dark:group-hover:text-purple-300 transition">ملاحظات تعديل الفيديو (Timecode)</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                تشغيل الفيديو محلياً من جهازك وتدوين التعديلات بالثانية ونسخها برسالة مرتّبة للمونتير.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#4E1D4E] dark:text-purple-300">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </button>
-
-        <!-- Card 7: منسق السيناريو -->
-        <a href="scenario.html" class="home-card group text-right bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#4E1D4E] dark:hover:border-purple-500 shadow-sm hover:shadow-xl hover:shadow-[#4E1D4E]/10 transition-all duration-300 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-violet-500/10 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center justify-center group-hover:scale-110 transition">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#4E1D4E] dark:group-hover:text-purple-300 transition">منسق السيناريو</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                بناء وتنسيق سكريبتات الفيديو والمشاهد بجدول احترافي مع حفظ تلقائي وتصدير PDF و Excel.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#4E1D4E] dark:text-purple-300">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </a>
-
-        <!-- Card 8: سِمة للتحميل -->
-        <a href="downloader.html" class="home-card group text-right bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#4E1D4E] dark:hover:border-purple-500 shadow-sm hover:shadow-xl hover:shadow-[#4E1D4E]/10 transition-all duration-300 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center group-hover:scale-110 transition">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#4E1D4E] dark:group-hover:text-purple-300 transition">سِمة للتحميل</h2>
-              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                تحميل الفيديو والصوت والصور والترانسكربت (TXT / SRT / MD) من أشهر المنصات مباشرة.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#4E1D4E] dark:text-purple-300">
-            <span>افتح الأداة</span>
-            <span class="group-hover:-translate-x-1 transition">←</span>
-          </div>
-        </a>
-
-        <!-- Card 9: حاسبة أحجام التصوير والتخزين -->
-        <a href="footage.html" class="home-card group text-right bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 transition-all duration-300 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-[#972587]/10 dark:bg-[#972587]/25 text-[#972587] dark:text-[#f0abfc] flex items-center justify-center group-hover:scale-110 transition">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <rect x="2" y="6" width="14" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l6-3v10l-6-3v-4z"/>
-              </svg>
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-[#972587]/10 dark:bg-[#972587]/25 text-[#972587] dark:text-[#f0abfc] flex items-center justify-center group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="2" y="6" width="14" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l6-3v10l-6-3v-4z"/>
+                </svg>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                <span class="px-2 py-0.5 rounded-full bg-[#D8A234]/15 text-[#9A6B12] dark:text-[#F0C964] text-[10px] font-extrabold">مُحدّثة</span>
+                <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">إنتاج وفيديو</span>
+              </div>
             </div>
             <div>
               <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">حاسبة أحجام التصوير</h2>
               <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                تقدير أحجام ملفات الفيديو الأصلية وProxy والتسجيل الخارجي وسعات البطاقات والنسخ الاحتياطية لـ 10 كاميرات موثقة.
+                تقدير أحجام الفيديو وProxy وسعات بطاقات الذاكرة لـ 10 كاميرات موثقة، مع حاسبة وقت نقل ورفع الملفات.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
+            <span>افتح مساحة العمل</span>
+            <span class="flex items-center gap-1 text-[11px] opacity-80 group-hover:opacity-100"><span>صفحة مستقلة</span><span class="font-latin">↗</span></span>
+          </div>
+        </a>
+
+        <!-- 2: منسق السيناريو (Standalone) -->
+        <a href="scenario.html" data-tool-card data-cat="production" data-tool-id="scenario" data-tool-name="منسق السيناريو" data-keywords="منسق السيناريو سكربت مشاهد جدول pdf excel موشن ai صوت كادر" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-violet-500/10 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center justify-center group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">إنتاج وفيديو</span>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">منسق السيناريو</h2>
+              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                بناء وتنسيق المشاهد بجدول منظم مع أمثلة جاهزة وحفظ تلقائي وتصدير إلى PDF وExcel.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
+            <span>افتح مساحة العمل</span>
+            <span class="flex items-center gap-1 text-[11px] opacity-80 group-hover:opacity-100"><span>صفحة مستقلة</span><span class="font-latin">↗</span></span>
+          </div>
+        </a>
+
+        <!-- 3: سِمة QR -->
+        <button type="button" data-launch="view-qr" data-tool-card data-cat="social" data-tool-id="view-qr" data-tool-name="سِمة QR" data-keywords="سِمة qr باركود رمز استجابة سريعة رابط واتساب واي فاي wifi vcard موقع طباعة" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[#4E1D4E] dark:text-purple-300 flex items-center justify-center group-hover:scale-105 transition">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                  <circle cx="17.5" cy="17.5" r="3" fill="currentColor" stroke="none" />
+                </svg>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">سوشيال وتصميم</span>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">سِمة QR</h2>
+              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                توليد رموز QR مخصصة للروابط والواتساب والواي فاي وبطاقات العمل مع فحص التباين وجاهزية للطباعة.
               </p>
             </div>
           </div>
@@ -423,8 +418,159 @@
             <span>افتح الأداة</span>
             <span class="group-hover:-translate-x-1 transition">←</span>
           </div>
+        </button>
+
+        <!-- 4: مؤقت السكربت -->
+        <button type="button" data-launch="view-script" data-tool-card data-cat="production" data-tool-id="view-script" data-tool-name="مؤقت السكربت" data-keywords="مؤقت السكربت حاسبة مدة سكربت script timer تعليق صوتي voiceover ثواني كلمات إلقاء" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">إنتاج وفيديو</span>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">مؤقت السكربت</h2>
+              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                حساب مدة التعليق الصوتي بالثواني حسب سرعة الإلقاء والوقفات مع مؤشر للمدة المستهدفة.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
+            <span>افتح الأداة</span>
+            <span class="group-hover:-translate-x-1 transition">←</span>
+          </div>
+        </button>
+
+        <!-- 5: ملاحظات تعديل الفيديو -->
+        <button type="button" data-launch="view-video" data-tool-card data-cat="production" data-tool-id="view-video" data-tool-name="ملاحظات تعديل الفيديو" data-keywords="ملاحظات تعديل الفيديو timecode مونتاج مونتير تعديلات مراجعة فيديو تايم كود" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">إنتاج وفيديو</span>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">ملاحظات تعديل الفيديو</h2>
+              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                تشغيل الفيديو محلياً وتدوين التعديلات بالـ Timecode ونسخها برسالة مرتّبة للمونتير.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
+            <span>افتح الأداة</span>
+            <span class="group-hover:-translate-x-1 transition">←</span>
+          </div>
+        </button>
+
+        <!-- 6: معاينة شبكة إنستغرام -->
+        <button type="button" data-launch="view-grid" data-tool-card data-cat="social" data-tool-id="view-grid" data-tool-name="معاينة شبكة إنستغرام" data-keywords="معاينة شبكة إنستغرام instagram grid بوستات صور ترتيب 3:4 1:1 كابشن" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-pink-500/10 dark:bg-pink-500/20 text-pink-600 dark:text-pink-400 flex items-center justify-center group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+                </svg>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">سوشيال وتصميم</span>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">معاينة شبكة إنستغرام</h2>
+              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                ترتيب صور الحساب بالسحب والإفلات ومعاينة القص (3:4 و1:1) والكابشن قبل النشر.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
+            <span>افتح الأداة</span>
+            <span class="group-hover:-translate-x-1 transition">←</span>
+          </div>
+        </button>
+
+        <!-- 7: فاحص مناطق الأمان -->
+        <button type="button" data-launch="view-safezone" data-tool-card data-cat="social" data-tool-id="view-safezone" data-tool-name="فاحص مناطق الأمان" data-keywords="فاحص مناطق الأمان safe zone ريلز reels ستوري تيك توك tiktok شورتس shorts 9:16 تصميم" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">سوشيال وتصميم</span>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">فاحص مناطق الأمان</h2>
+              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                التأكد من بقاء النصوص والشعار بعيداً عن أزرار ريلز وستوري وتيك توك وشورتس (9:16).
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
+            <span>افتح الأداة</span>
+            <span class="group-hover:-translate-x-1 transition">←</span>
+          </div>
+        </button>
+
+        <!-- 8: روابط واتساب واختصارها -->
+        <button type="button" data-launch="view-links" data-tool-card data-cat="utility" data-tool-id="view-links" data-tool-name="روابط واتساب واختصارها" data-keywords="روابط واتساب whatsapp اختصار تنظيف تتبع utm رابط قصير shortener" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">روابط وتحميل</span>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">روابط واتساب واختصارها</h2>
+              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                إنشاء رابط واتساب برسالة جاهزة، تنظيف الروابط من أكواد التتبع، واختصارها برابط قصير.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
+            <span>افتح الأداة</span>
+            <span class="group-hover:-translate-x-1 transition">←</span>
+          </div>
+        </button>
+
+        <!-- 9: سِمة للتحميل (Standalone) -->
+        <a href="downloader.html" data-tool-card data-cat="utility" data-tool-id="downloader" data-tool-name="سِمة للتحميل" data-keywords="سِمة للتحميل downloader تحميل فيديو صوت صور ترانسكربت srt txt md يوتيوب تيك توك تويتر" class="home-card-modern group text-start bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 hover:border-[#972587] dark:hover:border-[#D8A234] shadow-sm hover:shadow-xl hover:shadow-[#972587]/10 dark:hover:shadow-black/40 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold">روابط وتحميل</span>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-zinc-900 dark:text-white group-hover:text-[#972587] dark:group-hover:text-[#D8A234] transition">سِمة للتحميل</h2>
+              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                تحميل المقاطع والصوت والصور والترانسكربت (TXT / SRT / MD) من الخدمات المتاحة حالياً.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-extrabold text-[#972587] dark:text-[#D8A234]">
+            <span>افتح مساحة العمل</span>
+            <span class="flex items-center gap-1 text-[11px] opacity-80 group-hover:opacity-100"><span>صفحة مستقلة</span><span class="font-latin">↗</span></span>
+          </div>
         </a>
 
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="home-empty-state" class="hidden bg-white dark:bg-zinc-900 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-3xl p-10 text-center space-y-3">
+        <div class="text-sm font-black text-zinc-800 dark:text-zinc-100">ما لقينا أداة مطابقة لبحثك</div>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">جرّب كلمة أبسط أو اعرض جميع الأدوات.</p>
+        <button id="home-reset-filters" type="button" class="px-4 py-2 rounded-xl bg-[#972587] hover:bg-[#7D1E70] text-white text-xs font-extrabold transition">عرض كل الأدوات</button>
       </div>
     </section>
 
@@ -1418,19 +1564,20 @@
 
   </main>
 
-  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-zinc-500 dark:text-zinc-400 border-t border-zinc-200/70 dark:border-zinc-800/70 mt-8 w-full">
-    <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mb-2 font-bold">
-      <a href="index.html" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">الرئيسية</a>
-      <a href="index.html#qr" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">سِمة QR</a>
-      <a href="index.html#links" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">الروابط والواتساب</a>
-      <a href="index.html#grid" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">شبكة إنستغرام</a>
-      <a href="index.html#safezone" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">مناطق الأمان</a>
-      <a href="index.html#script" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">مدة السكربت</a>
-      <a href="index.html#video" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">تعديلات الفيديو</a>
-      <a href="scenario.html" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">منسق السيناريو</a>
-      <a href="downloader.html" class="hover:text-[#4E1D4E] dark:hover:text-purple-400 transition">سِمة للتحميل</a>
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-zinc-500 dark:text-zinc-400 border-t border-zinc-200/70 dark:border-zinc-800/70 mt-10 w-full space-y-2.5">
+    <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-bold">
+      <a href="footage.html" class="hover:text-[#972587] dark:hover:text-[#D8A234] transition">حاسبة أحجام التصوير</a>
+      <a href="scenario.html" class="hover:text-[#972587] dark:hover:text-[#D8A234] transition">منسق السيناريو</a>
+      <a href="downloader.html" class="hover:text-[#972587] dark:hover:text-[#D8A234] transition">سِمة للتحميل</a>
+      <span class="opacity-30 hidden sm:inline">•</span>
+      <a href="#qr" class="hover:text-[#972587] dark:hover:text-[#D8A234] transition">سِمة QR</a>
+      <a href="#links" class="hover:text-[#972587] dark:hover:text-[#D8A234] transition">روابط واتساب</a>
+      <a href="#grid" class="hover:text-[#972587] dark:hover:text-[#D8A234] transition">شبكة إنستغرام</a>
+      <a href="#safezone" class="hover:text-[#972587] dark:hover:text-[#D8A234] transition">مناطق الأمان</a>
+      <a href="#script" class="hover:text-[#972587] dark:hover:text-[#D8A234] transition">مؤقت السكربت</a>
+      <a href="#video" class="hover:text-[#972587] dark:hover:text-[#D8A234] transition">تعديلات الفيديو</a>
     </div>
-    © <span id="year"></span> أدوات سِمة — جميع الحقوق محفوظة
+    <div>© <span id="simah-year"></span> <strong class="text-[#972587] dark:text-[#D8A234]">أدوات سِمة</strong> — جميع الحقوق محفوظة</div>
   </footer>
 
   <!-- ========================================================= -->
@@ -1439,8 +1586,6 @@
   <script>
     (function () {
       'use strict';
-
-      document.getElementById('year').textContent = new Date().getFullYear();
 
       // ---------------------------------------------------------
       // SHARED UTILITIES
@@ -1514,8 +1659,16 @@
         'view-video': '#video',
       };
 
+      const LAST_TOOL_KEY = 'simah_last_tool_v1';
+      function saveLastTool(id, name, href = '') {
+        if (!id || id === 'view-home') return;
+        try {
+          localStorage.setItem(LAST_TOOL_KEY, JSON.stringify({ id, name, href }));
+        } catch (_) {}
+      }
+
       let currentView = 'view-home';
-      function navigateTo(viewId, updateHash = true) {
+      function navigateTo(viewId, updateHash = true, isInitial = false) {
         if (!document.getElementById(viewId)) viewId = 'view-home';
         currentView = viewId;
         document.querySelectorAll('.view-panel').forEach((p) => p.classList.add('hidden'));
@@ -1529,17 +1682,148 @@
         if (updateHash) {
           const desired = VIEW_TO_HASH[viewId] || '';
           if ((location.hash || '') !== desired) {
-            history.replaceState(null, '', desired || location.pathname);
+            history.pushState({ viewId }, '', desired || location.pathname);
           }
         }
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (viewId === 'view-home') {
+          renderRecentToolChip();
+        } else {
+          const card = document.querySelector(`[data-tool-id="${viewId}"]`);
+          if (card) saveLastTool(viewId, card.dataset.toolName || viewId, '');
+        }
+
+        window.scrollTo({ top: 0, behavior: isInitial ? 'auto' : 'smooth' });
       }
 
-      function applyHashRoute() {
+      function applyHashRoute(isInitial = false) {
         const key = (location.hash || '').replace(/^#/, '').toLowerCase();
         const viewId = HASH_TO_VIEW[key] || 'view-home';
-        navigateTo(viewId, false);
+        navigateTo(viewId, false, isInitial);
+      }
+
+      function renderRecentToolChip() {
+        const wrap = document.getElementById('home-recent-wrap');
+        const btn = document.getElementById('home-recent-btn');
+        const nameEl = document.getElementById('home-recent-name');
+        if (!wrap || !btn || !nameEl) return;
+        try {
+          const saved = JSON.parse(localStorage.getItem(LAST_TOOL_KEY) || 'null');
+          if (!saved || !saved.name) { wrap.classList.add('hidden'); return; }
+          nameEl.textContent = saved.name;
+          wrap.classList.remove('hidden');
+          btn.onclick = () => {
+            if (saved.href) {
+              window.location.href = saved.href;
+            } else {
+              navigateTo(saved.id);
+            }
+          };
+        } catch (_) {
+          wrap.classList.add('hidden');
+        }
+      }
+
+      function initHomeHubControls() {
+        const cards = Array.from(document.querySelectorAll('[data-tool-card]'));
+        const catBtns = Array.from(document.querySelectorAll('#home-cat-bar .home-cat-pill'));
+        const searchInput = document.getElementById('home-search-input');
+        const clearBtn = document.getElementById('home-search-clear');
+        const emptyEl = document.getElementById('home-empty-state');
+        const resetBtn = document.getElementById('home-reset-filters');
+        const statusEl = document.getElementById('home-results-status');
+        const countBadge = document.getElementById('home-tool-count-badge');
+
+        // Dynamic counts so numbers can never drift out of date
+        if (countBadge) countBadge.textContent = `${cards.length} أدوات جاهزة · بدون تسجيل`;
+        document.querySelectorAll('[data-cat-count]').forEach((el) => {
+          const c = el.dataset.catCount;
+          el.textContent = c === 'all' ? cards.length : cards.filter((x) => x.dataset.cat === c).length;
+        });
+
+        let activeCat = 'all';
+
+        function applyHomeFilter() {
+          const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+          if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+          let shown = 0;
+          cards.forEach((card) => {
+            const catMatch = activeCat === 'all' || card.dataset.cat === activeCat;
+            const hay = `${card.dataset.toolName || ''} ${card.dataset.keywords || ''} ${card.textContent || ''}`.toLowerCase();
+            const qMatch = !q || hay.includes(q);
+            const show = catMatch && qMatch;
+            card.classList.toggle('hidden', !show);
+            if (show) shown++;
+          });
+          if (emptyEl) emptyEl.classList.toggle('hidden', shown > 0);
+          if (statusEl) {
+            const filtered = activeCat !== 'all' || Boolean(q);
+            statusEl.classList.toggle('hidden', !filtered);
+            statusEl.textContent = `عرض ${shown} من ${cards.length}`;
+          }
+        }
+
+        catBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeCat = btn.dataset.cat;
+            catBtns.forEach((b) => {
+              const on = b.dataset.cat === activeCat;
+              b.classList.toggle('is-active', on);
+              b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            applyHomeFilter();
+          });
+        });
+
+        if (searchInput) {
+          searchInput.addEventListener('input', applyHomeFilter);
+          searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              searchInput.value = '';
+              applyHomeFilter();
+              searchInput.blur();
+            }
+          });
+        }
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            if (searchInput) searchInput.value = '';
+            applyHomeFilter();
+            if (searchInput) searchInput.focus();
+          });
+        }
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            activeCat = 'all';
+            if (searchInput) searchInput.value = '';
+            catBtns.forEach((b) => {
+              const on = b.dataset.cat === 'all';
+              b.classList.toggle('is-active', on);
+              b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            applyHomeFilter();
+          });
+        }
+
+        // Save last used when clicking standalone tool links
+        cards.forEach((card) => {
+          if (card.tagName === 'A') {
+            card.addEventListener('click', () => {
+              saveLastTool(card.dataset.toolId, card.dataset.toolName, card.getAttribute('href') || '');
+            });
+          }
+        });
+
+        // Keyboard shortcut '/' to jump straight to tool search on Home
+        document.addEventListener('keydown', (e) => {
+          if (currentView !== 'view-home' || !searchInput) return;
+          if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+            e.preventDefault();
+            searchInput.focus();
+          }
+        });
+
+        renderRecentToolChip();
       }
 
       function initNavigation() {
@@ -1551,8 +1835,10 @@
         document.querySelectorAll('.simah-service-pill[data-nav]').forEach((btn) => {
           btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
         });
-        window.addEventListener('hashchange', applyHashRoute);
-        applyHashRoute();
+        window.addEventListener('hashchange', () => applyHashRoute(false));
+        window.addEventListener('popstate', () => applyHashRoute(false));
+        initHomeHubControls();
+        applyHashRoute(true);
       }
 
       // ---------------------------------------------------------
