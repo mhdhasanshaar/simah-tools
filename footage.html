@@ -519,6 +519,97 @@
       background: var(--surface);
     }
 
+    /* Side Tab Rail & Offload/Upload Timer */
+    .num-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .ws-tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-2);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      text-align: start;
+      cursor: pointer;
+    }
+    @media (min-width: 1024px) {
+      .ws-tab-btn {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 11px 13px;
+      }
+    }
+    .ws-tab-btn:hover {
+      color: var(--ink);
+      background: var(--surface-well);
+    }
+    .ws-tab-btn.is-active {
+      background: var(--ink);
+      color: var(--surface);
+      box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.35);
+    }
+    .ws-tab-badge {
+      font-family: 'JetBrains Mono', 'Inter', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: var(--surface-well);
+      color: var(--ink-2);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ws-tab-btn.is-active .ws-tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+    html.dark .ws-tab-btn.is-active .ws-tab-badge {
+      background: rgba(20, 20, 22, 0.16);
+      color: #141416;
+    }
+
+    .drive-row {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      background: var(--surface-well);
+      border: 1px solid var(--hairline);
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
+      cursor: pointer;
+      text-align: start;
+    }
+    .drive-row:hover {
+      border-color: var(--hairline-strong);
+    }
+    .drive-row.is-selected {
+      background: color-mix(in srgb, #972587 8%, var(--surface));
+      border-color: #972587;
+      box-shadow: 0 6px 16px -12px rgba(151, 37, 135, 0.45);
+    }
+    html.dark .drive-row.is-selected {
+      background: color-mix(in srgb, #D8A234 10%, var(--surface));
+      border-color: #D8A234;
+    }
+    .drive-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     @media print {
       header, footer, .no-print { display: none !important; }
       body { background: #fff !important; color: #111 !important; }
@@ -537,7 +628,7 @@
 
   <!-- Minimal Floating Command Rail -->
   <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3 no-print">
-    <div class="max-w-[1340px] mx-auto bento !rounded-2xl px-3 sm:px-4 h-14 flex items-center justify-between gap-2" style="background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(14px);">
+    <div class="max-w-[1440px] mx-auto bento !rounded-2xl px-3 sm:px-4 h-14 flex items-center justify-between gap-2" style="background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(14px);">
       <!-- Start: Brand + Project Switcher -->
       <div class="flex items-center gap-2.5 min-w-0">
         <a href="index.html" title="أدوات سِمة" class="w-9 h-9 rounded-xl bg-[#972587] flex items-center justify-center flex-shrink-0 text-white hover:opacity-90 transition active:scale-95">
@@ -576,7 +667,53 @@
   </header>
 
   <!-- Spatial Workspace Canvas -->
-  <main class="flex-1 w-full max-w-[1340px] mx-auto px-3 sm:px-6 pt-5 pb-28 lg:pb-12 space-y-6">
+  <main class="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 pt-5 pb-28 lg:pb-12">
+    <div class="flex flex-col lg:flex-row gap-5 items-stretch lg:items-start">
+
+      <!-- Side Tab Rail (Vertical on Desktop, Horizontal on Mobile) -->
+      <aside class="lg:w-[208px] lg:sticky lg:top-[84px] flex-shrink-0 no-print space-y-3">
+        <nav class="bento !rounded-2xl p-1.5 lg:p-2 grid grid-cols-2 lg:grid-cols-1 gap-1.5" aria-label="Workspace tabs">
+          <button id="ws-tab-storage" type="button" data-ws-tab="storage" class="ws-tab-btn is-active">
+            <span class="flex items-center gap-2 min-w-0">
+              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path stroke-linecap="round" d="M3 10h18M9 15h6"/></svg>
+              <span class="whitespace-nowrap" data-i18n="tabStorage">أحجام التصوير</span>
+            </span>
+            <span id="nav-badge-storage" class="ws-tab-badge num-ltr hidden sm:inline-flex">0 GB</span>
+          </button>
+          <button id="ws-tab-transfer" type="button" data-ws-tab="transfer" class="ws-tab-btn">
+            <span class="flex items-center gap-2 min-w-0">
+              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
+              <span class="whitespace-nowrap" data-i18n="tabTransfer">نقل ورفع</span>
+            </span>
+            <span id="nav-badge-transfer" class="ws-tab-badge hidden sm:inline-flex">—</span>
+          </button>
+        </nav>
+
+        <!-- Compact Live Sync Summary on Desktop -->
+        <div class="hidden lg:block bento-well px-3.5 py-3 space-y-2 text-[11px]">
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span class="micro-label" data-i18n="quickSyncLabel">مزامنة حية</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[var(--ink-3)] font-bold" data-i18n="uniqueMedia">المادة الفريدة</span>
+            <span id="rail-unique-readout" class="num num-ltr font-bold text-[var(--ink)]">0 GB</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[var(--ink-3)] font-bold">SSD 10G</span>
+            <span id="rail-ssd-readout" class="num font-bold text-[#972587] dark:text-[#D8A234]">—</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[var(--ink-3)] font-bold" data-i18n="railUpload">رفع 100M</span>
+            <span id="rail-ul-readout" class="num font-bold text-[#1E8A7E]">—</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Workspace Panes -->
+      <div class="flex-1 min-w-0">
+        <!-- PANE 1: Storage Calculator -->
+        <div id="tab-storage" class="space-y-6">
 
     <!-- Workspace Heading Strip -->
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
@@ -606,8 +743,8 @@
           <div class="space-y-1">
             <span class="micro-label" data-i18n="totalStorageReq">إجمالي التخزين المطلوب</span>
             <div class="flex items-baseline gap-2 flex-wrap">
-              <span id="res-total-num" class="num text-4xl sm:text-5xl font-bold leading-none tracking-tight">0.00</span>
-              <span id="res-total-unit" class="num text-lg font-bold text-[#972587] dark:text-[#D8A234]">GB</span>
+              <span class="inline-flex items-baseline gap-2" dir="ltr"><span id="res-total-num" class="num text-4xl sm:text-5xl font-bold leading-none tracking-tight">0.00</span>
+              <span id="res-total-unit" class="num text-lg font-bold text-[#972587] dark:text-[#D8A234]">GB</span></span>
             </div>
           </div>
           <!-- Unit Toggle -->
@@ -636,15 +773,15 @@
           <div class="flex-1 min-w-0 grid grid-cols-1 gap-2 text-xs">
             <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--hairline)]">
               <span class="text-[var(--ink-2)] font-semibold" data-i18n="uniqueMedia">المادة الفريدة</span>
-              <span id="res-unique-total" class="num font-bold">0 GB</span>
+              <span id="res-unique-total" class="num num-ltr font-bold">0 GB</span>
             </div>
             <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--hairline)]">
               <span class="text-[var(--ink-2)] font-semibold" data-i18n="reserveMargin">هامش الأمان</span>
-              <span id="res-reserve-bytes" class="num font-bold text-[#972587] dark:text-[#D8A234]">0 GB</span>
+              <span id="res-reserve-bytes" class="num num-ltr font-bold text-[#972587] dark:text-[#D8A234]">0 GB</span>
             </div>
             <div class="flex items-center justify-between gap-2">
               <span class="text-[var(--ink-2)] font-semibold" data-i18n="workSpaceLabel">مساحة عمل إضافية</span>
-              <span id="res-work-bytes" class="num font-bold">0 GB</span>
+              <span id="res-work-bytes" class="num num-ltr font-bold">0 GB</span>
             </div>
           </div>
         </div>
@@ -668,19 +805,19 @@
           <div class="grid grid-cols-2 gap-2 text-[11px]">
             <div class="bento-well px-3 py-2 flex items-center justify-between gap-2">
               <span class="flex items-center gap-1.5 text-[var(--ink-2)] font-bold truncate"><span class="w-2 h-2 rounded-full bg-[#972587] flex-shrink-0"></span><span data-i18n="internalShort">الأصل</span></span>
-              <span id="res-internal" class="num font-bold flex-shrink-0">0 GB</span>
+              <span id="res-internal" class="num num-ltr font-bold flex-shrink-0">0 GB</span>
             </div>
             <div class="bento-well px-3 py-2 flex items-center justify-between gap-2">
               <span class="flex items-center gap-1.5 text-[var(--ink-2)] font-bold truncate"><span class="w-2 h-2 rounded-full bg-[#D8A234] flex-shrink-0"></span><span data-i18n="externalShort">خارجي</span></span>
-              <span id="res-external" class="num font-bold flex-shrink-0">0 GB</span>
+              <span id="res-external" class="num num-ltr font-bold flex-shrink-0">0 GB</span>
             </div>
             <div class="bento-well px-3 py-2 flex items-center justify-between gap-2">
               <span class="flex items-center gap-1.5 text-[var(--ink-2)] font-bold truncate"><span class="w-2 h-2 rounded-full bg-[#1E8A7E] flex-shrink-0"></span><span>Proxy</span></span>
-              <span id="res-proxy" class="num font-bold flex-shrink-0">0 GB</span>
+              <span id="res-proxy" class="num num-ltr font-bold flex-shrink-0">0 GB</span>
             </div>
             <div class="bento-well px-3 py-2 flex items-center justify-between gap-2">
               <span class="flex items-center gap-1.5 text-[var(--ink-2)] font-bold truncate"><span class="w-2 h-2 rounded-full bg-[#64748B] flex-shrink-0"></span><span data-i18n="syncShort">متزامن</span></span>
-              <span id="res-audio-dup" class="num font-bold flex-shrink-0">0 GB</span>
+              <span id="res-audio-dup" class="num num-ltr font-bold flex-shrink-0">0 GB</span>
             </div>
           </div>
         </div>
@@ -861,16 +998,196 @@
         </p>
       </div>
     </section>
+        </div>
+
+        <!-- PANE 2: Offload & Upload Timer -->
+        <div id="tab-transfer" class="hidden space-y-5">
+          <!-- Transfer Heading Strip -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#1E8A7E]"></span>
+                <span class="micro-label" data-i18n="transferTag">Offload & Upload Timer</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-black tracking-tight" data-i18n="transferTitle">حاسبة وقت نقل ورفع الملفات</h1>
+            </div>
+            <button id="btn-copy-transfer" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#972587] hover:bg-[#7D1E70] text-white text-xs font-extrabold transition active:scale-95 shadow-sm flex-shrink-0 no-print">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              <span data-i18n="copyTransferSummary">نسخ ملخص النقل</span>
+            </button>
+          </div>
+
+          <!-- ROW 1: Source Size & Featured Live ETA -->
+          <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <!-- Source & Realism Controls (7 cols) -->
+            <div class="bento xl:col-span-7 p-5 sm:p-6 space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="micro-label" data-i18n="transferSourceLabel">حجم البيانات المراد نقلها</span>
+                  <div class="flex items-baseline gap-2 flex-wrap">
+                    <span class="inline-flex items-baseline gap-2" dir="ltr"><span id="tr-size-num" class="num text-4xl sm:text-5xl font-bold leading-none tracking-tight">0.00</span>
+                    <span id="tr-size-unit" class="num text-lg font-bold text-[#972587] dark:text-[#D8A234]">GB</span></span>
+                    <span id="tr-copies-total-chip" class="hidden num text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--surface-well)] border border-[var(--hairline)] text-[var(--ink-2)]"></span>
+                  </div>
+                </div>
+
+                <!-- Copies Stepper -->
+                <div class="bento-well px-3 py-2 flex items-center gap-2.5">
+                  <span class="text-[11px] font-bold text-[var(--ink-2)]" data-i18n="trCopiesLabel">عدد النسخ</span>
+                  <div class="inline-flex items-center gap-1.5">
+                    <button id="tr-copies-dec" type="button" class="stepper-btn">−</button>
+                    <span id="tr-copies-val" class="num text-xs font-extrabold min-w-[26px] text-center">1×</span>
+                    <button id="tr-copies-inc" type="button" class="stepper-btn">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Source Pills -->
+              <div class="space-y-2">
+                <div id="tr-source-pills" class="pill-strip pill-strip-scroll"></div>
+                <div id="tr-custom-size-wrap" class="hidden pt-1 flex items-center gap-2 max-w-xs">
+                  <input id="tr-custom-gb" type="number" min="0" step="10" value="480" class="num flex-1 px-3.5 py-2 rounded-xl bg-[var(--surface-well)] border border-[var(--hairline)] text-sm font-bold focus:outline-none focus:border-[#972587]" />
+                  <span class="num text-xs font-extrabold text-[var(--ink-3)]">GB</span>
+                </div>
+              </div>
+
+              <!-- Workflow Efficiency / Checksum Pills -->
+              <div class="pt-3 border-t border-[var(--hairline)] space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="micro-label" data-i18n="trModeLabel">طبيعة النسخ والملفات</span>
+                  <span id="tr-eff-pct" class="num text-[11px] font-bold text-[#972587] dark:text-[#D8A234]">100%</span>
+                </div>
+                <div id="tr-eff-pills" class="pill-strip pill-strip-scroll"></div>
+              </div>
+            </div>
+
+            <!-- Featured Dual ETA Readout (5 cols) -->
+            <div class="bento xl:col-span-5 p-5 sm:p-6 flex flex-col justify-between gap-4">
+              <!-- Local Offload Hero -->
+              <div class="bento-well p-4 space-y-1.5 border-[#972587]/20">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-1.5 text-[11px] font-extrabold text-[var(--ink-2)]">
+                    <span class="w-2 h-2 rounded-full bg-[#972587] dark:bg-[#D8A234]"></span>
+                    <span data-i18n="trLocalHeroLabel">النقل المحلي (هارد / قارئ)</span>
+                  </span>
+                  <span id="tr-hero-drive-name" class="text-[10px] font-bold text-[var(--ink-3)] truncate max-w-[140px]">USB 3.2 Gen2</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-2 flex-wrap">
+                  <span id="tr-hero-local-time" class="num text-3xl font-bold leading-none text-[var(--ink)]">—</span>
+                  <span id="tr-hero-local-eta" class="num text-[11px] font-bold text-[#972587] dark:text-[#D8A234]"></span>
+                </div>
+                <div class="num num-ltr text-[10px] font-semibold text-[var(--ink-3)]" id="tr-hero-local-rate">0 MB/s</div>
+              </div>
+
+              <!-- Cloud Upload Hero -->
+              <div class="bento-well p-4 space-y-1.5 border-[#1E8A7E]/25">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-1.5 text-[11px] font-extrabold text-[var(--ink-2)]">
+                    <span class="w-2 h-2 rounded-full bg-[#1E8A7E]"></span>
+                    <span data-i18n="trCloudHeroLabel">الرفع على الإنترنت</span>
+                  </span>
+                  <span id="tr-hero-ul-mbps" class="num num-ltr text-[10px] font-bold text-[var(--ink-3)]">100 Mbps</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-2 flex-wrap">
+                  <span id="tr-hero-cloud-time" class="num text-3xl font-bold leading-none text-[var(--ink)]">—</span>
+                  <span id="tr-hero-cloud-eta" class="num text-[11px] font-bold text-[#1E8A7E]"></span>
+                </div>
+                <div class="num num-ltr text-[10px] font-semibold text-[var(--ink-3)]" id="tr-hero-cloud-rate">0 MB/s</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ROW 2: Local Drives Matrix (7) & Cloud Upload Panel (5) -->
+          <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <!-- Local Offload Matrix -->
+            <div class="bento xl:col-span-7 p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-[var(--surface-well)] border border-[var(--hairline)] flex items-center justify-center text-[#972587] dark:text-[#D8A234]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="12" r="1.5"/><path stroke-linecap="round" d="M13 12h4"/></svg>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-black" data-i18n="trLocalMatrixTitle">النقل المحلي عبر الكابلات والوسائط</h3>
+                    <p class="text-[11px] text-[var(--ink-3)] font-semibold" data-i18n="trLocalMatrixSub">السرعات تقديرية واقعية للنقل المتواصل — اضغط لاختيار الوسيط</p>
+                  </div>
+                </div>
+              </div>
+
+              <div id="tr-drives-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+              <!-- Custom Local Speed Row -->
+              <div id="tr-custom-drive-box" class="drive-row">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-[var(--surface)] border border-[var(--hairline)] text-[10px] font-extrabold font-latin">TEST</span>
+                    <span class="text-xs font-extrabold" data-i18n="trCustomLocalTitle">سرعة مخصصة (اختبار القرص)</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <input id="tr-custom-mbps" type="number" min="1" max="10000" step="10" value="650" class="num w-20 px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--hairline)] text-xs font-bold text-center focus:outline-none focus:border-[#972587]" />
+                    <span class="num text-[10px] font-bold text-[var(--ink-3)]">MB/s</span>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs pt-0.5">
+                  <span id="tr-custom-local-time" class="num font-bold text-[var(--ink)]">—</span>
+                  <span id="tr-custom-local-eta" class="num text-[10px] font-semibold text-[var(--ink-3)]"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cloud Upload & Proxy Fast-Track -->
+            <div class="bento xl:col-span-5 p-5 sm:p-6 space-y-4 flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-[var(--surface-well)] border border-[var(--hairline)] flex items-center justify-center text-[#1E8A7E]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M12 12v9m0-9l-3 3m3-3l3 3"/></svg>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-black" data-i18n="trCloudTitle">الرفع إلى الإنترنت / العميل</h3>
+                    <p class="text-[11px] text-[var(--ink-3)] font-semibold" data-i18n="trCloudSub">Google Drive · Frame.io · WeTransfer</p>
+                  </div>
+                </div>
+
+                <!-- Upload Speed Input & Slider -->
+                <div class="bento-well p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="micro-label" data-i18n="trUploadSpeedLabel">سرعة الرفع (Upload)</span>
+                    <div class="flex items-center gap-1.5">
+                      <input id="tr-upload-mbps" type="number" min="1" max="10000" step="5" value="100" class="num w-20 px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--hairline)] text-xs font-bold text-center focus:outline-none focus:border-[#1E8A7E]" />
+                      <span class="num text-[10px] font-bold text-[var(--ink-3)]">Mbps</span>
+                    </div>
+                  </div>
+                  <input id="tr-upload-slider" type="range" min="5" max="1000" step="5" value="100" class="studio-slider w-full" />
+                  <div id="tr-ul-chips" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
+                </div>
+
+                <!-- Smart Proxy Fast-Track Callout -->
+                <div id="tr-proxy-callout" class="bento-well p-3.5 space-y-1 text-[11px] border-[#1E8A7E]/25"></div>
+
+                <!-- Common Internet Tiers Comparison -->
+                <div class="space-y-2 pt-1">
+                  <span class="micro-label block" data-i18n="trUlCompareLabel">مقارنة سرعات الإنترنت الشائعة</span>
+                  <div id="tr-ul-compare" class="space-y-2"></div>
+                </div>
+              </div>
+
+              <p class="text-[10.5px] text-[var(--ink-3)] leading-relaxed pt-2 border-t border-[var(--hairline)]" data-i18n="trDisclaimer">
+                الحساب يعتمد `1 GB = 1,000 MB` وسرعة الرفع `Mbps ÷ 8`. الوقت الفعلي يتأثر ببطء الكابل، حرارة البطاقة، وضغط السيرفر.
+              </p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- Mobile Floating Live Total Pill -->
   <div class="lg:hidden fixed bottom-3 inset-x-3 z-30 no-print">
-    <a href="#telemetry-deck" class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#141416]/95 dark:bg-[#F5F5F7]/95 text-white dark:text-[#141416] shadow-2xl" style="backdrop-filter: blur(12px);">
+    <a id="mob-pill-link" href="#telemetry-deck" class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#141416]/95 dark:bg-[#F5F5F7]/95 text-white dark:text-[#141416] shadow-2xl" style="backdrop-filter: blur(12px);">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="w-2 h-2 rounded-full bg-[#D8A234] flex-shrink-0"></span>
         <span class="text-[11px] font-bold opacity-80 truncate" data-i18n="totalStorageReq">إجمالي التخزين</span>
       </div>
-      <div class="num text-base font-bold flex-shrink-0"><span id="mob-total-readout">0 GB</span></div>
+      <div class="num text-base font-bold flex-shrink-0"><span class="num-ltr" id="mob-total-readout">0 GB</span></div>
     </a>
   </div>
 
@@ -893,6 +1210,39 @@
     const STORAGE_ACTIVE = 'simah_footage_active_id_v1';
     const STORAGE_PRESETS = 'simah_footage_presets_v1';
     const STORAGE_LANG = 'simah_footage_lang_v1';
+    const STORAGE_TRANSFER = 'simah_footage_transfer_v1';
+    let activeWsTab = 'storage';
+    let lastTotalsCache = null;
+
+    const LOCAL_DRIVES = [
+      { id: 'usb2', badge: 'USB2', nameAr: 'USB 2.0 (بطيء)', nameEn: 'USB 2.0 (Legacy)', mbps: 35, color: '#94A3B8' },
+      { id: 'sd-uhs1', badge: 'UHS-I', nameAr: 'بطاقة SD UHS-I (V30)', nameEn: 'SD UHS-I (V30)', mbps: 85, color: '#64748B' },
+      { id: 'hdd', badge: 'HDD', nameAr: 'هارد خارجي HDD', nameEn: 'External HDD', mbps: 130, color: '#64748B' },
+      { id: 'sd-uhs2', badge: 'UHS-II', nameAr: 'بطاقة SD UHS-II (V60/90)', nameEn: 'SD UHS-II (V60/90)', mbps: 240, color: '#1E8A7E' },
+      { id: 'usb3', badge: '5Gbps', nameAr: 'USB 3.0 / 3.1 Gen1', nameEn: 'USB 3.0 / 3.1 Gen1', mbps: 420, color: '#1E8A7E' },
+      { id: 'usb32g2', badge: '10Gbps', nameAr: 'USB 3.2 Gen2 (SSD T7)', nameEn: 'USB 3.2 Gen2 (SSD)', mbps: 950, color: '#972587' },
+      { id: 'nas10g', badge: '10GbE', nameAr: 'شبكة مكتب 10GbE NAS', nameEn: '10GbE Office NAS', mbps: 1050, color: '#972587' },
+      { id: 'cfx', badge: '20Gbps', nameAr: 'CFexpress / Gen2×2', nameEn: 'CFexpress / Gen2×2', mbps: 1600, color: '#D8A234' },
+      { id: 'tb4', badge: 'TB4', nameAr: 'Thunderbolt 3/4 NVMe', nameEn: 'Thunderbolt 3/4 NVMe', mbps: 2600, color: '#D8A234' },
+    ];
+    const UL_TIERS = [10, 25, 50, 100, 300, 1000];
+
+    let transferState = {
+      source: 'unique', // unique | internal | proxy | total | custom
+      customGB: 480,
+      copies: 1,
+      efficiency: 1.0, // 1.0 | 0.75 | 0.50
+      selectedDrive: 'usb32g2',
+      customLocalMBps: 650,
+      uploadMbps: 100,
+    };
+    try {
+      const savedTr = JSON.parse(localStorage.getItem(STORAGE_TRANSFER) || 'null');
+      if (savedTr && typeof savedTr === 'object') transferState = { ...transferState, ...savedTr };
+    } catch {}
+    function saveTransferState() {
+      try { localStorage.setItem(STORAGE_TRANSFER, JSON.stringify(transferState)); } catch {}
+    }
 
     const CAM_IMAGES = {
       'sony-fx5': 'assets/cameras/sony-fx5.webp',
@@ -1001,6 +1351,37 @@
         duplicate: 'تكرار',
         savePreset: 'حفظ بالمفضلة',
         remove: 'حذف',
+        tabStorage: 'أحجام التصوير',
+        tabTransfer: 'نقل ورفع',
+        quickSyncLabel: 'مزامنة حية',
+        railUpload: 'رفع 100M',
+        transferTag: 'Offload & Upload Timer',
+        transferTitle: 'حاسبة وقت نقل ورفع الملفات',
+        copyTransferSummary: 'نسخ ملخص النقل',
+        transferSourceLabel: 'حجم البيانات المراد نقلها',
+        trCopiesLabel: 'عدد النسخ',
+        trModeLabel: 'طبيعة النسخ والملفات',
+        trLocalHeroLabel: 'النقل المحلي (هارد / قارئ)',
+        trCloudHeroLabel: 'الرفع على الإنترنت',
+        trLocalMatrixTitle: 'النقل المحلي عبر الكابلات والوسائط',
+        trLocalMatrixSub: 'السرعات تقديرية واقعية للنقل المتواصل — اضغط لاختيار الوسيط',
+        trCustomLocalTitle: 'سرعة مخصصة (اختبار القرص)',
+        trCloudTitle: 'الرفع إلى الإنترنت / العميل',
+        trCloudSub: 'Google Drive · Frame.io · WeTransfer',
+        trUploadSpeedLabel: 'سرعة الرفع (Upload)',
+        trUlCompareLabel: 'مقارنة سرعات الإنترنت الشائعة',
+        trDisclaimer: 'الحساب يعتمد 1 GB = 1,000 MB وسرعة الرفع Mbps ÷ 8. الوقت الفعلي يتأثر بالكابل وحرارة البطاقة وضغط السيرفر.',
+        trSrcUnique: 'المادة الفريدة',
+        trSrcOriginal: 'الأصل فقط',
+        trSrcProxy: 'Proxy فقط',
+        trSrcTotal: 'الإجمالي بالهامش',
+        trSrcCustom: 'حجم مخصص',
+        trEffLarge: 'ملفات كبيرة (100%)',
+        trEffSmall: 'كليبات كثيرة (75%)',
+        trEffChecksum: 'مع تحقق Checksum (50%)',
+        trEtaPrefix: 'ينتهي',
+        trCopiedMsg: 'تم نسخ ملخص النقل والرفع',
+        trCopiesNote: 'إجمالي النقل',
       },
       en: {
         suiteBack: 'Simah Tools',
@@ -1083,6 +1464,37 @@
         duplicate: 'Duplicate',
         savePreset: 'Save Preset',
         remove: 'Delete',
+        tabStorage: 'Storage Calc',
+        tabTransfer: 'Offload & Upload',
+        quickSyncLabel: 'Live Sync',
+        railUpload: '100M Upload',
+        transferTag: 'Offload & Upload Timer',
+        transferTitle: 'Offload & Upload Timer',
+        copyTransferSummary: 'Copy Transfer Summary',
+        transferSourceLabel: 'Data Size to Transfer',
+        trCopiesLabel: 'Copies',
+        trModeLabel: 'Transfer Workflow',
+        trLocalHeroLabel: 'Local Offload (Drive / Reader)',
+        trCloudHeroLabel: 'Cloud Upload',
+        trLocalMatrixTitle: 'Local Cables & Media Speeds',
+        trLocalMatrixSub: 'Realistic sustained speeds — click any option to feature it',
+        trCustomLocalTitle: 'Custom Speed (Disk Test)',
+        trCloudTitle: 'Internet / Client Upload',
+        trCloudSub: 'Google Drive · Frame.io · WeTransfer',
+        trUploadSpeedLabel: 'Upload Speed',
+        trUlCompareLabel: 'Common Internet Speeds',
+        trDisclaimer: 'Uses 1 GB = 1,000 MB and Upload = Mbps ÷ 8. Actual time varies with cable, thermal throttling, and server limits.',
+        trSrcUnique: 'Unique Media',
+        trSrcOriginal: 'Original Only',
+        trSrcProxy: 'Proxy Only',
+        trSrcTotal: 'Total w/ Reserve',
+        trSrcCustom: 'Custom Size',
+        trEffLarge: 'Large Files (100%)',
+        trEffSmall: 'Many Clips (75%)',
+        trEffChecksum: 'Checksum Verify (50%)',
+        trEtaPrefix: 'ETA',
+        trCopiedMsg: 'Transfer summary copied',
+        trCopiesNote: 'Total moved',
       },
     };
 
@@ -1632,6 +2044,7 @@
 
     function renderResultsOnly() {
       const { totals, camSummaries, totalInternalWps, totalExternalWps, totalProxyWps, totalCamUnits } = computeAll();
+      lastTotalsCache = totals;
 
       const totalParts = splitSize(totals.totalStorageBytes);
       document.getElementById('res-total-num').textContent = totalParts.val;
@@ -1713,6 +2126,285 @@
           if (elTot) elTot.textContent = fmtSize(r.res.totalBytes + r.proxyBytes + r.externalBytes);
         });
       });
+
+      // Live-sync side-tab badges & Transfer tab
+      renderTransferTab(totals);
+    }
+
+    // -------------------------------------------------------------------------
+    // Side Tab Switcher & Offload / Upload Timer Renderer
+    // -------------------------------------------------------------------------
+    function switchWorkspaceTab(tab) {
+      activeWsTab = tab === 'transfer' ? 'transfer' : 'storage';
+      const isTr = activeWsTab === 'transfer';
+      document.getElementById('tab-storage').classList.toggle('hidden', isTr);
+      document.getElementById('tab-transfer').classList.toggle('hidden', !isTr);
+      document.querySelectorAll('.ws-tab-btn').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.wsTab === activeWsTab);
+      });
+      if (isTr && lastTotalsCache) renderTransferTab(lastTotalsCache);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fmtTransferTime(sec) {
+      if (!isFinite(sec) || sec <= 0) return lang === 'ar' ? '0ث' : '0s';
+      if (sec < 60) return lang === 'ar' ? `${Math.max(1, Math.round(sec))}ث` : `${Math.max(1, Math.round(sec))}s`;
+      const s = Math.round(sec);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rSec = s % 60;
+      if (d > 0) return lang === 'ar' ? `${d}ي ${h}س` : `${d}d ${h}h`;
+      if (h > 0) return lang === 'ar' ? `${h}س ${m}د` : `${h}h ${m}m`;
+      if (m < 10 && rSec > 0) return lang === 'ar' ? `${m}د ${rSec}ث` : `${m}m ${rSec}s`;
+      return lang === 'ar' ? `${m}د` : `${m}m`;
+    }
+
+    function fmtClockEta(sec) {
+      if (!isFinite(sec) || sec <= 0) return '';
+      const now = new Date();
+      const target = new Date(now.getTime() + sec * 1000);
+      const daysDiff = Math.floor((target.setHours(0, 0, 0, 0) - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000);
+      const exact = new Date(now.getTime() + sec * 1000);
+      const clock = exact.toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-US', { hour: 'numeric', minute: '2-digit' });
+      const dayTag = daysDiff === 0 ? '' : (daysDiff === 1 ? (lang === 'ar' ? ' (غداً)' : ' (+1d)') : (lang === 'ar' ? ` (+${daysDiff}ي)` : ` (+${daysDiff}d)`));
+      return `${t('trEtaPrefix')} ${clock}${dayTag}`;
+    }
+
+    function getTransferBaseBytes(totals) {
+      if (!totals) return 0;
+      switch (transferState.source) {
+        case 'internal': return totals.originalInternalBytes;
+        case 'proxy': return totals.proxyBytes;
+        case 'total': return totals.totalStorageBytes;
+        case 'custom': return ENG.safeNonNegative(transferState.customGB, 0) * 1_000_000_000;
+        case 'unique':
+        default: return totals.uniqueProjectBytes;
+      }
+    }
+
+    function getSelectedLocalDrive() {
+      if (transferState.selectedDrive === 'custom') {
+        return {
+          id: 'custom',
+          name: t('trCustomLocalTitle'),
+          mbps: Math.max(1, ENG.safeNonNegative(transferState.customLocalMBps, 650)),
+        };
+      }
+      const d = LOCAL_DRIVES.find((x) => x.id === transferState.selectedDrive) || LOCAL_DRIVES[5];
+      return { id: d.id, name: lang === 'ar' ? d.nameAr : d.nameEn, mbps: d.mbps };
+    }
+
+    function renderTransferPills() {
+      const srcEl = document.getElementById('tr-source-pills');
+      const sources = [
+        ['unique', t('trSrcUnique')],
+        ['internal', t('trSrcOriginal')],
+        ['proxy', t('trSrcProxy')],
+        ['total', t('trSrcTotal')],
+        ['custom', t('trSrcCustom')],
+      ];
+      srcEl.innerHTML = sources.map(([k, lbl]) =>
+        `<button type="button" data-tr-src="${k}" class="tr-src-btn seg-pill ${transferState.source === k ? 'is-active' : ''}">${lbl}</button>`
+      ).join('');
+      srcEl.querySelectorAll('.tr-src-btn').forEach((b) => {
+        b.onclick = () => {
+          transferState.source = b.dataset.trSrc;
+          saveTransferState();
+          renderTransferPills();
+          renderTransferTab(lastTotalsCache);
+        };
+      });
+
+      const effEl = document.getElementById('tr-eff-pills');
+      const effs = [
+        [1.0, t('trEffLarge')],
+        [0.75, t('trEffSmall')],
+        [0.5, t('trEffChecksum')],
+      ];
+      effEl.innerHTML = effs.map(([val, lbl]) =>
+        `<button type="button" data-tr-eff="${val}" class="tr-eff-btn seg-pill ${Math.abs(transferState.efficiency - val) < 0.01 ? 'is-active-plum' : ''}">${lbl}</button>`
+      ).join('');
+      effEl.querySelectorAll('.tr-eff-btn').forEach((b) => {
+        b.onclick = () => {
+          transferState.efficiency = Number(b.dataset.trEff);
+          saveTransferState();
+          renderTransferPills();
+          renderTransferTab(lastTotalsCache);
+        };
+      });
+
+      const ulChipsEl = document.getElementById('tr-ul-chips');
+      ulChipsEl.innerHTML = UL_TIERS.map((m) =>
+        `<button type="button" data-ul="${m}" class="tr-ul-chip py-1.5 rounded-full text-[10px] font-bold num transition border ${Number(transferState.uploadMbps) === m ? 'bg-[#1E8A7E] text-white border-[#1E8A7E]' : 'bg-[var(--surface)] border-[var(--hairline)] text-[var(--ink-2)] hover:border-[var(--hairline-strong)]'}">${m >= 1000 ? '1G' : m + 'M'}</button>`
+      ).join('');
+      ulChipsEl.querySelectorAll('.tr-ul-chip').forEach((b) => {
+        b.onclick = () => {
+          transferState.uploadMbps = Number(b.dataset.ul);
+          document.getElementById('tr-upload-mbps').value = transferState.uploadMbps;
+          document.getElementById('tr-upload-slider').value = Math.min(1000, transferState.uploadMbps);
+          saveTransferState();
+          renderTransferPills();
+          renderTransferTab(lastTotalsCache);
+        };
+      });
+    }
+
+    function renderTransferTab(totals) {
+      if (!totals) return;
+      const eff = transferState.efficiency || 1;
+      const copies = Math.max(1, Math.floor(transferState.copies || 1));
+      const baseBytes = getTransferBaseBytes(totals);
+      const totalMoveBytes = baseBytes * copies;
+
+      // Side-tab live badges (always synced with Storage tab!)
+      const navSt = document.getElementById('nav-badge-storage');
+      if (navSt) navSt.textContent = fmtSize(totals.totalStorageBytes);
+      const railUniq = document.getElementById('rail-unique-readout');
+      if (railUniq) railUniq.textContent = fmtSize(totals.uniqueProjectBytes);
+
+      const ssd10 = LOCAL_DRIVES.find((d) => d.id === 'usb32g2');
+      const ssdSec = (totals.uniqueProjectBytes / (ssd10.mbps * 1_000_000 * eff));
+      const ul100Sec = (totals.uniqueProjectBytes / (100 * 125_000 * eff));
+      const railSsd = document.getElementById('rail-ssd-readout');
+      if (railSsd) railSsd.textContent = totals.uniqueProjectBytes > 0 ? fmtTransferTime(ssdSec) : '—';
+      const railUl = document.getElementById('rail-ul-readout');
+      if (railUl) railUl.textContent = totals.uniqueProjectBytes > 0 ? fmtTransferTime(ul100Sec) : '—';
+
+      const selDrive = getSelectedLocalDrive();
+      const selLocalEffMBps = selDrive.mbps * eff;
+      const selLocalSec = totalMoveBytes > 0 ? totalMoveBytes / (selLocalEffMBps * 1_000_000) : 0;
+
+      const navTr = document.getElementById('nav-badge-transfer');
+      if (navTr) navTr.textContent = totalMoveBytes > 0 ? fmtTransferTime(selLocalSec) : '—';
+
+      // Size readout & copies UI
+      const szParts = splitSize(baseBytes);
+      document.getElementById('tr-size-num').textContent = szParts.val;
+      document.getElementById('tr-size-unit').textContent = szParts.unit;
+      document.getElementById('tr-copies-val').textContent = `${copies}×`;
+      const copiesChip = document.getElementById('tr-copies-total-chip');
+      if (copies > 1) {
+        copiesChip.classList.remove('hidden');
+        copiesChip.innerHTML = `${t('trCopiesNote')}: <span class="num-ltr">${fmtSize(totalMoveBytes)}</span>`;
+      } else {
+        copiesChip.classList.add('hidden');
+      }
+      document.getElementById('tr-custom-size-wrap').classList.toggle('hidden', transferState.source !== 'custom');
+      document.getElementById('tr-eff-pct').textContent = `${Math.round(eff * 100)}%`;
+
+      // Featured local hero
+      document.getElementById('tr-hero-drive-name').textContent = selDrive.name;
+      document.getElementById('tr-hero-local-time').textContent = totalMoveBytes > 0 ? fmtTransferTime(selLocalSec) : '—';
+      document.getElementById('tr-hero-local-eta').textContent = totalMoveBytes > 0 ? fmtClockEta(selLocalSec) : '';
+      document.getElementById('tr-hero-local-rate').textContent = `${Math.round(selLocalEffMBps)} MB/s ${eff < 1 ? `(${Math.round(eff * 100)}%)` : ''}`;
+
+      // Featured cloud hero
+      const ulMbps = Math.max(1, ENG.safeNonNegative(transferState.uploadMbps, 100));
+      const ulMBps = (ulMbps / 8) * eff;
+      const ulSec = totalMoveBytes > 0 ? totalMoveBytes / (ulMBps * 1_000_000) : 0;
+      document.getElementById('tr-hero-ul-mbps').textContent = ulMbps >= 1000 ? `${(ulMbps / 1000).toFixed(ulMbps % 1000 ? 1 : 0)} Gbps` : `${ulMbps} Mbps`;
+      document.getElementById('tr-hero-cloud-time').textContent = totalMoveBytes > 0 ? fmtTransferTime(ulSec) : '—';
+      document.getElementById('tr-hero-cloud-eta').textContent = totalMoveBytes > 0 ? fmtClockEta(ulSec) : '';
+      document.getElementById('tr-hero-cloud-rate').textContent = `${ulMBps.toFixed(ulMBps >= 10 ? 1 : 2)} MB/s`;
+
+      // Local drives comparison matrix
+      const listEl = document.getElementById('tr-drives-list');
+      const maxLog = Math.log10(2600 + 1);
+      listEl.innerHTML = LOCAL_DRIVES.map((d) => {
+        const effSpeed = d.mbps * eff;
+        const sec = totalMoveBytes > 0 ? totalMoveBytes / (effSpeed * 1_000_000) : 0;
+        const barPct = Math.min(100, Math.max(6, (Math.log10(d.mbps + 1) / maxLog) * 100));
+        const selected = transferState.selectedDrive === d.id;
+        return `
+          <button type="button" data-drive-id="${d.id}" class="drive-row ${selected ? 'is-selected' : ''}">
+            <div class="w-full flex items-center justify-between gap-2">
+              <span class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded-md bg-[var(--surface)] border border-[var(--hairline)] text-[9.5px] font-extrabold font-latin flex-shrink-0" style="color:${d.color}">${d.badge}</span>
+                <span class="text-xs font-extrabold truncate">${lang === 'ar' ? d.nameAr : d.nameEn}</span>
+              </span>
+              <span class="num num-ltr text-[10px] font-bold text-[var(--ink-3)] flex-shrink-0">${Math.round(effSpeed)} MB/s</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[var(--surface)] overflow-hidden">
+              <div class="drive-bar-fill" style="width:${barPct.toFixed(1)}%;background:${d.color}"></div>
+            </div>
+            <div class="w-full flex items-center justify-between gap-2">
+              <span class="num text-sm font-bold text-[var(--ink)]">${totalMoveBytes > 0 ? fmtTransferTime(sec) : '—'}</span>
+              <span class="num text-[10px] font-semibold text-[var(--ink-3)]">${totalMoveBytes > 0 ? fmtClockEta(sec) : ''}</span>
+            </div>
+          </button>`;
+      }).join('');
+      listEl.querySelectorAll('[data-drive-id]').forEach((b) => {
+        b.onclick = () => {
+          transferState.selectedDrive = b.dataset.driveId;
+          saveTransferState();
+          renderTransferTab(lastTotalsCache);
+        };
+      });
+
+      // Custom local drive box
+      const customBox = document.getElementById('tr-custom-drive-box');
+      customBox.classList.toggle('is-selected', transferState.selectedDrive === 'custom');
+      const customMBps = Math.max(1, ENG.safeNonNegative(transferState.customLocalMBps, 650)) * eff;
+      const customSec = totalMoveBytes > 0 ? totalMoveBytes / (customMBps * 1_000_000) : 0;
+      document.getElementById('tr-custom-local-time').textContent = totalMoveBytes > 0 ? fmtTransferTime(customSec) : '—';
+      document.getElementById('tr-custom-local-eta').textContent = totalMoveBytes > 0 ? fmtClockEta(customSec) : '';
+
+      // Smart Proxy fast-track callout
+      const proxyCallout = document.getElementById('tr-proxy-callout');
+      if (totals.proxyBytes > 0 && baseBytes > totals.proxyBytes) {
+        const pSec = (totals.proxyBytes * copies) / (ulMBps * 1_000_000);
+        const savedRatio = Math.round(ulSec / Math.max(1, pSec));
+        proxyCallout.innerHTML = lang === 'ar'
+          ? `<div class="font-extrabold text-[#1E8A7E]">💡 خيار أسرع للمراجعة (Proxy):</div>
+             <div class="text-[var(--ink-2)] leading-relaxed">رفع ملفات الـ Proxy (<span class="num font-bold">${fmtSize(totals.proxyBytes * copies)}</span>) بيخلص بـ <span class="num font-extrabold text-[var(--ink)]">${fmtTransferTime(pSec)}</span> فقط — أسرع بنحو <span class="num font-bold text-[#1E8A7E]">${savedRatio}×</span> من النسخة الكاملة!</div>`
+          : `<div class="font-extrabold text-[#1E8A7E]">💡 Fast Client Review (Proxy):</div>
+             <div class="text-[var(--ink-2)] leading-relaxed">Uploading Proxy (<span class="num font-bold">${fmtSize(totals.proxyBytes * copies)}</span>) finishes in <span class="num font-extrabold text-[var(--ink)]">${fmtTransferTime(pSec)}</span> — roughly <span class="num font-bold text-[#1E8A7E]">${savedRatio}× faster</span>!</div>`;
+      } else {
+        proxyCallout.innerHTML = lang === 'ar'
+          ? `<div class="font-extrabold text-[#1E8A7E]">💡 نصيحة للرفع السريع</div>
+             <div class="text-[var(--ink-2)] leading-relaxed">إذا كان هدفك معاينة أولية للعميل، فعّل <span class="font-bold">Proxy</span> من إعدادات الكاميرا لتقليص وقت الرفع بشكل كبير.</div>`
+          : `<div class="font-extrabold text-[#1E8A7E]">💡 Tip for faster uploads</div>
+             <div class="text-[var(--ink-2)] leading-relaxed">Enable a compatible <span class="font-bold">Proxy</span> in camera settings for rapid client review uploads.</div>`;
+      }
+
+      // Common internet upload tiers mini bars
+      const ulCompare = document.getElementById('tr-ul-compare');
+      const ulTiers = [10, 50, 100, 300, 1000];
+      ulCompare.innerHTML = ulTiers.map((m) => {
+        const effM = (m / 8) * eff;
+        const sec = totalMoveBytes > 0 ? totalMoveBytes / (effM * 1_000_000) : 0;
+        const pct = Math.min(100, Math.max(8, (Math.log10(m + 1) / Math.log10(1001)) * 100));
+        const active = Math.abs(ulMbps - m) < 1;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="num num-ltr font-bold ${active ? 'text-[#1E8A7E]' : 'text-[var(--ink-2)]'}">${m >= 1000 ? '1 Gbps' : `${m} Mbps`}</span>
+              <span class="num font-bold text-[var(--ink)]">${totalMoveBytes > 0 ? fmtTransferTime(sec) : '—'}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-[var(--surface-well)] overflow-hidden">
+              <div class="drive-bar-fill ${active ? 'bg-[#1E8A7E]' : 'bg-[#1E8A7E]/45'}" style="width:${pct.toFixed(1)}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function buildTransferSummaryText() {
+      const totals = lastTotalsCache || computeAll().totals;
+      const eff = transferState.efficiency || 1;
+      const copies = Math.max(1, Math.floor(transferState.copies || 1));
+      const baseBytes = getTransferBaseBytes(totals);
+      const totalMoveBytes = baseBytes * copies;
+      const drive = getSelectedLocalDrive();
+      const lSec = totalMoveBytes / (drive.mbps * eff * 1_000_000);
+      const ulMbps = Math.max(1, ENG.safeNonNegative(transferState.uploadMbps, 100));
+      const uSec = totalMoveBytes / ((ulMbps / 8) * eff * 1_000_000);
+      return [
+        `⏱ ${lang === 'ar' ? 'ملخص نقل ورفع المشروع' : 'Offload & Upload Summary'}: ${activeProject.name}`,
+        `📦 ${lang === 'ar' ? 'الحجم' : 'Size'}: ${fmtSize(baseBytes)}${copies > 1 ? ` × ${copies} = ${fmtSize(totalMoveBytes)}` : ''}`,
+        `💾 ${drive.name} (${Math.round(drive.mbps * eff)} MB/s): ${fmtTransferTime(lSec)} (${fmtClockEta(lSec)})`,
+        `☁️ ${lang === 'ar' ? 'الرفع' : 'Upload'} ${ulMbps} Mbps: ${fmtTransferTime(uSec)} (${fmtClockEta(uSec)})`,
+      ].join('\n');
     }
 
     function renderProjectBar() {
@@ -2553,7 +3245,7 @@
       document.getElementById('lang-toggle').onclick = () => {
         lang = lang === 'ar' ? 'en' : 'ar';
         localStorage.setItem(STORAGE_LANG, lang);
-        applyLanguage(); renderProjectBar(); renderCameras();
+        applyLanguage(); renderProjectBar(); renderTransferPills(); renderCameras();
       };
 
       document.getElementById('btn-copy-summary').onclick = async () => {
@@ -2566,6 +3258,73 @@
       };
       document.getElementById('btn-export-csv').onclick = exportCSV;
       document.getElementById('btn-export-pdf').onclick = exportPDF;
+      // Side tab switcher & Transfer Timer bindings
+      document.querySelectorAll('.ws-tab-btn').forEach((b) => {
+        b.onclick = () => switchWorkspaceTab(b.dataset.wsTab);
+      });
+      const mobPill = document.getElementById('mob-pill-link');
+      if (mobPill) {
+        mobPill.onclick = (e) => {
+          if (activeWsTab !== 'storage') {
+            e.preventDefault();
+            switchWorkspaceTab('storage');
+          }
+        };
+      }
+      document.getElementById('tr-copies-dec').onclick = () => {
+        transferState.copies = Math.max(1, (transferState.copies || 1) - 1);
+        saveTransferState();
+        renderTransferTab(lastTotalsCache);
+      };
+      document.getElementById('tr-copies-inc').onclick = () => {
+        transferState.copies = Math.min(10, (transferState.copies || 1) + 1);
+        saveTransferState();
+        renderTransferTab(lastTotalsCache);
+      };
+      document.getElementById('tr-custom-gb').value = transferState.customGB;
+      document.getElementById('tr-custom-gb').oninput = (e) => {
+        transferState.customGB = ENG.safeNonNegative(e.target.value, 0);
+        saveTransferState();
+        renderTransferTab(lastTotalsCache);
+      };
+      document.getElementById('tr-custom-mbps').value = transferState.customLocalMBps;
+      document.getElementById('tr-custom-mbps').oninput = (e) => {
+        transferState.customLocalMBps = Math.max(1, ENG.safeNonNegative(e.target.value, 1));
+        transferState.selectedDrive = 'custom';
+        saveTransferState();
+        renderTransferTab(lastTotalsCache);
+      };
+      document.getElementById('tr-custom-drive-box').onclick = (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        transferState.selectedDrive = 'custom';
+        saveTransferState();
+        renderTransferTab(lastTotalsCache);
+      };
+      document.getElementById('tr-upload-mbps').value = transferState.uploadMbps;
+      document.getElementById('tr-upload-slider').value = Math.min(1000, transferState.uploadMbps);
+      document.getElementById('tr-upload-mbps').oninput = (e) => {
+        transferState.uploadMbps = Math.max(1, ENG.safeNonNegative(e.target.value, 1));
+        document.getElementById('tr-upload-slider').value = Math.min(1000, transferState.uploadMbps);
+        saveTransferState();
+        renderTransferPills();
+        renderTransferTab(lastTotalsCache);
+      };
+      document.getElementById('tr-upload-slider').oninput = (e) => {
+        transferState.uploadMbps = Number(e.target.value);
+        document.getElementById('tr-upload-mbps').value = transferState.uploadMbps;
+        saveTransferState();
+        renderTransferPills();
+        renderTransferTab(lastTotalsCache);
+      };
+      document.getElementById('btn-copy-transfer').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(buildTransferSummaryText());
+          showToast(t('trCopiedMsg'));
+        } catch {
+          showToast('تعذر النسخ التلقائي', true);
+        }
+      };
+
       document.getElementById('btn-export-json').onclick = () => {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([JSON.stringify(activeProject, null, 2)], { type: 'application/json' }));
@@ -2579,6 +3338,7 @@
     loadStorage();
     applyLanguage();
     renderProjectBar();
+    renderTransferPills();
     renderCameras();
     bindGlobalEvents();
   })();
