@@ -246,6 +246,7 @@
             <span title="محرك مباشر بدون علامة مائية (TikWM)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">TikTok</span></span>
             <span title="محرك مباشر (FxTwitter API)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">X / Twitter</span></span>
             <span title="يعمل عبر خادم سِمة" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">SoundCloud</span></span>
+            <span title="يعمل عبر خادم سِمة (فيديو MP4 من pinterest و pin.it)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">Pinterest</span></span>
             <span title="الترانسكربت (TXT / SRT / MD) والصورة المصغّرة تعملان فوراً" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-latin">YouTube</span> (ترانسكربت وصورة مصغّرة)</span>
             <span title="تحميل ومعالجة محلية داخل المتصفح" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-800 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>روابط وصور مباشرة</span>
             <label class="px-3 py-1 rounded-full bg-[#4E1D4E]/10 dark:bg-purple-500/20 text-[11px] font-extrabold text-[#4E1D4E] dark:text-purple-300 cursor-pointer hover:bg-[#4E1D4E]/20 transition">
@@ -1215,6 +1216,7 @@
           if (host.includes('instagram.com') || host.includes('instagr.am')) return 'instagram';
           if (host.includes('facebook.com') || host.includes('fb.watch') || host.includes('fb.com')) return 'facebook';
           if (host.includes('soundcloud.com')) return 'soundcloud';
+          if (host.includes('pinterest.') || host === 'pin.it' || host.endsWith('.pin.it')) return 'pinterest';
         } catch {}
         return 'other';
       }
@@ -1408,6 +1410,9 @@
         if (platform === 'youtube') {
           return `خادم التحميل لم يتمكن من استخراج الفيديو من يوتيوب (${msg}). تم تحميل الترانسكربت والصورة المصغّرة إن توفرا؛ ولإصلاح الفيديو حدّث backend/app.py في Hugging Face Space وأضف YT_COOKIES عند الحاجة.`;
         }
+        if (platform === 'pinterest') {
+          return `تعذر استخراج فيديو من رابط Pinterest هذا (${msg}). تأكد أن الـ Pin عام ويحتوي على فيديو (روابط الصور الثابتة لا تُحمّل عبر yt-dlp). إذا كان الرابط مختصراً (pin.it)، افتحه في المتصفح وانسخ الرابط الكامل بصيغة pinterest.com/pin/...`;
+        }
         return msg || 'حدث خطأ غير متوقع.';
       }
 
@@ -1563,6 +1568,9 @@
           }
 
           const data = await res.json();
+          if (platform === 'pinterest' && (!data.title || data.title === 'Simah_Media')) {
+            data.title = data.uploader ? `فيديو Pinterest — ${data.uploader}` : 'فيديو Pinterest';
+          }
           state.currentData = data;
 
           // Guard against old HF Space process=False bug classifying Facebook Reels as audio with empty qualities
@@ -1582,7 +1590,7 @@
             platform: data.extractor || 'Web',
             thumbnail: data.thumbnail || '',
           });
-          showToast('تم تحليل الرابط بنجاح');
+          showToast(platform === 'pinterest' ? 'تم تحليل رابط Pinterest بنجاح' : 'تم تحليل الرابط بنجاح');
         } catch (err) {
           if (err.name === 'AbortError') {
             showError('انتهت مهلة الاتصال بالخادم', 'يبدو أن الخادم يستغرق وقتاً للاستيقاظ من وضع السكون. حاول الضغط على "تحليل الرابط" مرة أخرى بعد لحظات.');

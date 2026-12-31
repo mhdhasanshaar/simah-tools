@@ -91,6 +91,8 @@ def _detect_platform(url):
         return "twitter"
     if "soundcloud.com" in host:
         return "soundcloud"
+    if "pinterest." in host or host == "pin.it" or host.endswith(".pin.it"):
+        return "pinterest"
     return "default"
 
 
@@ -165,6 +167,8 @@ _YT_CLIENT_STRATEGIES = [
 def _extract_with_fallback(url, base_opts, download=False):
     platform = _detect_platform(url)
     if platform == "facebook" and any(x in url for x in ("/share/", "fb.watch")):
+        url = _resolve_redirect(url)
+    elif platform == "pinterest" and "pin.it" in (urlparse(url or "").hostname or "").lower():
         url = _resolve_redirect(url)
 
     strategies = _YT_CLIENT_STRATEGIES if platform == "youtube" else [None]
